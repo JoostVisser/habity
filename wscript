@@ -39,7 +39,7 @@ def build(ctx):
             if os.environ.get(name):
                 ctx.env.append_value('DEFINES', '{}={}'.format(name, os.environ[name]))
         sources = ctx.path.ant_glob('src/c/**/*.c')
-        # `HABITY_DEMO_DAYS=120 pebble build` replaces the habits on the watch with demo habits, once
+        # `HABITY_DEMO_DAYS=120 pebble build` replaces the habits on the emulator with demo habits, once
         # per build: that is what the build time is for.
         if os.environ.get('HABITY_DEMO_DAYS'):
             sources += ctx.path.ant_glob('demo/*.c')
