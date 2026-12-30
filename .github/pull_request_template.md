@@ -18,7 +18,8 @@
 
 ## Try it
 
-<!-- 2-3 numbered steps: a command or action → what you should see. -->
+<!-- 2-3 numbered steps: a command or action → what you should see.
+     Say what you ran yourself, and on which watch or emulator. -->
 
 1.
 
@@ -29,18 +30,13 @@
 
 </details>
 
-<details>
-<summary>Reviews</summary>
+## AI model
 
-<!-- Only for pull requests made by an agent; otherwise delete this block.
-     One block per review: "Review N · Claude <model> (<effort> effort)".
-     One line per finding → "fixed in `sha`" or "kept: why". -->
+<!-- The tool and model that wrote the change, or "None". -->
 
-</details>
+## Reviews
 
----
+<!-- At least one, by a reviewer that didn't write the change: a fresh agent session or a person.
+     Say who or which model. One line per finding → "fixed in `sha`" or "kept: why". -->
 
-<!-- Only for pull requests made by an agent; otherwise delete this footer.
-     "Planned by": copy it from the first line of the plan. -->
-
-Planned by Claude <model> (<effort> effort) · Implemented by Claude <model> (<effort> effort)
+-

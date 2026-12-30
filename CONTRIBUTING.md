@@ -16,8 +16,18 @@ just setup    # installs the git hooks
 just test     # runs all tests; needs no SDK
 ```
 
+## AI use
+
+| Rule | Detail |
+|---|---|
+| Name the model | AI is welcome. The PR names the tool and model that wrote the change; "None" is fine too. |
+| Review before the PR | At least one review by a reviewer that didn't write the change: a fresh agent session or a person. Fix or answer each finding in the PR. CodeRabbit then reviews the PR as the second one. |
+| Report only what ran | Say what you tested, and on which watch or emulator. Say what you couldn't run too. |
+| Keep it short | A few sentences of description. No real habits in screenshots or logs: use the demo habits (`just emulator-demo`). |
+
 ## Pull requests
 
+- One topic per pull request. For a new feature, open an issue first.
 - A pull request needs green CI and a review by Joost, who merges it.
 - Message key numbers in `package.json` never change and are never reused, and neither does the app's UUID:
   a new UUID starts without the user's habits.

@@ -37,4 +37,6 @@ Marking a full day again clears it. A new day starts at 4:00 in the morning, so 
 
 **Licences.** Habity: [MIT](LICENSE). The title font is Silkscreen, under the SIL Open Font License 1.1 ([its licence](resources/fonts/silkscreen/OFL.txt)). The settings page uses Clay (`@rebble/clay`), under the MIT licence.
 
+**AI disclaimer.** I'm a professional software engineer, and I used AI to build Habity the way I use it at work: everything is heavily reviewed.
+
 **Building it yourself, or helping.** See [CONTRIBUTING.md](CONTRIBUTING.md). [Ko-fi link, if wanted]
