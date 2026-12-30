@@ -1019,8 +1019,9 @@ shown and felt. Drawing isn't part of that.
 | `hzlog` | The frame timer; empty in a normal build (see Measuring frames) | no |
 
 The standalone app computes streaks on the watch, where the days are
-([0013](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0013-streaks-on-the-watch-itself.md)). The cases in
-`test/fixtures/streak_cases.json` define the rule, which is Habity's own.
+([0013](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0013-streaks-on-the-watch-itself.md)).
+That record, from habit-tracker, shares the streak cases with its backend. This held until Habity moved to its own
+repository: now the cases in `test/fixtures/streak_cases.json` are Habity's own, and define its rule.
 
 **The overview is the seam for the backend.** The list reads only an `Overview`, shaped like
 `GET /overview`. The standalone app builds it from the store; a version with a backend can fill it

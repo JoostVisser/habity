@@ -44,6 +44,8 @@ just emulator-demo         # replace the emulator's habits with demo habits
 just phone-demo 192.168.1.20 1100   # the same on the watch: deletes every habit and day there
 ```
 
+The emulator commands (`emulator`, `emu-s1`, `emulator-demo`) are for Linux: they need `flock` and `/proc`.
+
 The demo commands take a number of days, 60 to 1500 and 120 by default (docs/architecture.md,
 Demo data). `emu-s1` and `emulator-demo` also take `emery` as their last argument, for the Time 2's
 emulator: `just emulator-demo 120 emery`.

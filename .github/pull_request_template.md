@@ -32,9 +32,9 @@
 <details>
 <summary>Reviews</summary>
 
-<!-- One block per review: "Review N · Claude <model> (<effort> effort)".
-     One line per finding → "fixed in `sha`" or "kept: why".
-     Agents: the implementer writes Review 1; the orchestrator adds later rounds. -->
+<!-- Only for pull requests made by an agent; otherwise delete this block.
+     One block per review: "Review N · Claude <model> (<effort> effort)".
+     One line per finding → "fixed in `sha`" or "kept: why". -->
 
 </details>
 

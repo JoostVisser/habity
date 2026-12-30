@@ -30,11 +30,8 @@ Code reads top to bottom: callers first, the helpers they call below them.
 - Run `just setup` once (installs the git hooks with prek; needs just, prek and Node). At commit they run
   file checks, gitleaks and actionlint, and at push `just test`. CI runs the commit hooks on all files, and
   gitleaks over the full git history.
-- Spokes push a `feature/<KEY>-<slug>` branch (`git push -u origin spoke/<KEY>:feature/<KEY>-<slug>`)
-  and open a PR; the maintainer reviews and merges; agents never merge.
-- PR descriptions follow `.github/pull_request_template.md`. The implementer writes everything except
-  Reviews 2 and later, which the orchestrator fills in after each review round. The footer's "Planned by"
-  part is copied from the first line of the ticket's plan.
+- Push a feature branch and open a PR; the maintainer reviews and merges; agents never merge.
+- PR descriptions follow `.github/pull_request_template.md`.
 
 ## Build and test
 

@@ -3,7 +3,7 @@
 // (test/settings.test.js).
 // The message format and the watch's rules are in docs/architecture.md, Settings.
 
-// The hue names of ADR 0008, in its order.
+// The hue names of habit-tracker's ADR 0008, in its order.
 var PALETTE = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
 
 // The colour of each slot until its habit has one, as in the watch's store.c.
