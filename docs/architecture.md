@@ -2,18 +2,14 @@
 
 The app for the Pebble Round 2 and the Pebble Time 2, in C. Why C: [0012](decisions/0012-c-for-the-watch.md).
 
-## Network path
-
-The watch has no internet of its own. Its requests go through the Pebble app on the phone,
-so the phone needs Tailscale on to reach the backend.
-
 ## Settings
 
 The habits are set on the phone, on a settings page (Clay, `@rebble/clay`) opened from the
 Pebble app. The page and its message are phone-side JavaScript in `src/pkjs/`; the watch
 stores and applies them.
 
-This page is for the standalone app. Once the app has a backend, a setting
+This page is for the standalone app, which uses no network. Later, with a backend, requests would go through
+the Pebble app on the phone, as the watch has no internet of its own. Once the app has a backend, a setting
 chooses where the habits come from: local or remote, never both. With the backend chosen, its
 habits are the ones shown, and the page's are not used.
 
@@ -24,7 +20,7 @@ The page has two tabs, **Habits** and **Settings**, and one bar with **Save** be
 **Habits** has a closed row per habit, in the habit's colour. One row is open at a time. In it:
 
 - Name: at most 24 characters.
-- Colour: one of the eight hue names of [0008](../../docs/decisions/0008-colors-are-hue-names.md), as dots.
+- Colour: one of the eight hue names of [0008](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0008-colors-are-hue-names.md), as dots.
 - "A day can be": "Done" (max level 1) or "Half or fully done" (max level 2).
 
 **Settings** has the settings of the watch, then "Make a backup", "Saved backups" and "Restore a
@@ -580,9 +576,9 @@ What the spike ([report](spike-alloy-or-c.md)) showed for each question asked be
 - **Phone out of range:** the standalone app doesn't need the phone. With Bluetooth off on the
   emulator, Select still stored its level. Whether a version with a backend queues changes is still open; if it
   does, check-ins need a `changed_at` (see
-  [0006](../../docs/decisions/0006-check-ins-are-set-levels.md)).
+  [0006](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0006-check-ins-are-set-levels.md)).
 - **Local time when I travel:** not tested. The habit date
-  ([0005](../../docs/decisions/0005-day-boundary-on-the-client.md)) comes from the watch's
+  ([0005](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0005-day-boundary-on-the-client.md)) comes from the watch's
   `localtime`; with the emulator's clock moved past 04:00 the day changed as it should. The
   `HZ1 day` log line, in a timing build (see Measuring frames), shows both.
 - **Smooth drawing:** yes, in C. On the real watch a frame takes 16 ms to draw and comes every
@@ -647,7 +643,7 @@ read", "Not restored, try again", "Reopen app to restore", "Close and reopen the
   zero. Line two: the week strip. The name line uses the full width at its height; the week strip
   has a fixed width (below).
 - Colours: one shade per hue name from the palette's 64 colours (see
-  [0008](../../docs/decisions/0008-colors-are-hue-names.md)).
+  [0008](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0008-colors-are-hue-names.md)).
 
 ### Week strip
 
@@ -662,7 +658,7 @@ read", "Not restored, try again", "Reopen app to restore", "Close and reopen the
 - 176 px wide, centred, whatever the row's position, so the days keep the same spacing.
 - Markers are the same circles as the dots, 10 px and today 14 px: an empty ring, half (left half
   filled) or full, following the habit's levels
-  ([0006](../../docs/decisions/0006-check-ins-are-set-levels.md)).
+  ([0006](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0006-check-ins-are-set-levels.md)).
 - A day before the habit's first one is a solid 4 px speck around the same centre, so that a new habit
   doesn't look like one that was missed. The first day is the day the habit was added, or an earlier
   one that is filled in (see [Storage](#storage)).
@@ -1023,7 +1019,7 @@ shown and felt. Drawing isn't part of that.
 | `hzlog` | The frame timer; empty in a normal build (see Measuring frames) | no |
 
 The standalone app computes streaks on the watch, where the days are
-([0013](../../docs/decisions/0013-streaks-on-the-watch-itself.md)). The cases in
+([0013](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0013-streaks-on-the-watch-itself.md)). The cases in
 `test/fixtures/streak_cases.json` define the rule, which is Habity's own.
 
 **The overview is the seam for the backend.** The list reads only an `Overview`, shaped like
