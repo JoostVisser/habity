@@ -39,7 +39,3 @@ build-demo days="120":
 # Replace the emulator's habits with demo habits: just emulator-demo [days [emery]]
 emulator-demo days="120" platform="gabbro": (build-demo days)
     tools/emu-lock pebble install --emulator {{platform}} build/demo.pbw
-
-# Replace the habits on the watch, all their days too, with demo habits: just phone-demo 192.168.1.20 [days]
-phone-demo ip days="120": (build-demo days)
-    pebble install --phone {{ip}} build/demo.pbw

@@ -9,6 +9,7 @@
 #define WEEK_META_BYTES 8
 #define LIST_META_BYTES 9
 
+// A habit is stored with its colour's place in here: a new one goes at the end.
 const char *const PALETTE[PALETTE_COUNT] = {"red",  "orange", "yellow", "green",
                                             "teal", "blue",   "purple", "pink"};
 

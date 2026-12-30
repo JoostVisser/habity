@@ -127,7 +127,7 @@ the backup wasn't there in time.
 | `Color[0..9]` | 10116–10125 | string | hue name (`red` … `pink`) |
 | `MaxLevel[0..9]` | 10132–10141 | int | 1 or 2 |
 | `Format` | 10148 | int | 1; a message without it is ignored |
-| `Header` | 10149 | int | 0 dots, 1 none (until 2026-12-29 the date) |
+| `Header` | 10149 | int | 0 dots, 1 none |
 | `BackupStep` … `BackupData` | 10151–10157 | | see [Backup](#messages) |
 | `WeekStart` | 10158 | int | 0 Monday, 5 Saturday, 6 Sunday |
 | `ListDays` | 10159 | int | 0 last 7 days, 1 this week |
@@ -167,8 +167,8 @@ key a 7-byte header and its value. Ten names of 48 bytes plus the terminating ze
 
 ### The phone's retry
 
-What the phone keeps for the app is under `habity-…` in its localStorage: a Save or a restore that waits, and the
-saved backups.
+What the phone keeps for the app is under `habity-…` in its localStorage: a Save or a restore that waits, why
+a restore failed until a page has told it (`habity-import-failed`), and the saved backups.
 
 The phone keeps the message in its localStorage (`habity-pending`) from the save until the
 watch acknowledges it, and tries to send it up to 3 times, 1 s apart. A message still there
@@ -210,13 +210,9 @@ Missing: habit 3
 End of backup, 1 habit, 13 lines
 ```
 
-**The format is for good:** people keep these texts, so an app must go on reading version 1. A change that
-version 1's reader can't read gets another number in the first line. Until the first release in the
-store, a new line may still be added under number 1 when it may be left out: old texts stay readable.
-A build from before that line refuses a text that has it, and says which line it doesn't know.
-The other exception is one new value: `Header: none` came in place of `date` and stays under number 1 too,
-as nothing was released yet. `Header` is `dots` or `none`. Texts from when the date was a header say `date`,
-which reads as `none`; such an older build refuses `none`.
+**The format is for good:** people keep these texts, so an app must go on reading version 1. Every new field or
+value raises the number in the first line. A newer app gives a missing field its default; an older app says
+to update.
 
 - **A month is a line** with a mark for each of its days, in fives: `0`, `1` or `2` for the stored level,
   `.` for no day (before the habit's first one, or after its last), `?` for a day that can't be read. Every
@@ -226,10 +222,10 @@ which reads as `none`; such an older build refuses `none`.
 - `Habit 1` is the watch's first slot. `Colour` is a hue name, or `grey` for one the watch doesn't know.
 - `Added` is the start day. `Streak before` gives the first day of the habit's window, then `carry` and
   `longest_before` (see [Storage](#storage)).
-- `Week starts on` is `Monday`, `Saturday` or `Sunday`. It is always written; a text from before there was a
-  choice hasn't got it, and gives Monday.
-- `List` is `last 7 days` or `this week`, always written too. An older text without it gives the last 7 days.
-- `Text size` is `auto`, `smaller`, `regular` or `larger`, always written too. An older text without it gives
+- `Header` is `dots` or `none`.
+- `Week starts on` is `Monday`, `Saturday` or `Sunday`. It is always written; a text without it gives Monday.
+- `List` is `last 7 days` or `this week`, always written too. A text without it gives the last 7 days.
+- `Text size` is `auto`, `smaller`, `regular` or `larger`, always written too. A text without it gives
   auto.
 - `Last changes: not saved`, below `Text size`, is only there when the watch couldn't save its last changes,
   so that they aren't in the text.
@@ -356,7 +352,7 @@ Known:
 - When meta can't be read at one start and can at the next, the id is 0 in between. A backup kept then counts as
   other habits twice, and the previous copy is lost. It takes two failed reads in a row.
 - An app update puts nothing aside: when one changes days without visible damage, no older copy is left. Accepted.
-- Demo data keeps the id, so the first backup after `just phone-demo` replaces the newest copy, and nothing
+- Demo data keeps the id, so the first backup after a demo build replaces the newest copy, and nothing
   puts that one aside. Copy a backup before it.
 
 ### Putting a backup back
@@ -528,15 +524,15 @@ level back to where it started, for max level 1 or 2.
 
 ## Demo data
 
-`just emulator-demo [days [emery]]` and `just phone-demo <ip> [days]` install the app with six
-demo habits and 60 to 1500 days of history, 120 by default. **They delete every habit and day on
-the watch**, archives included, without asking. Over 365 days fills the archive too.
+`just emulator-demo [days [emery]]` installs the app with six demo habits and 60 to 1500 days of history,
+120 by default, on the emulator. A demo build is only for there: **it replaces the app and deletes every
+habit and day**, archives included, without asking. Over 365 days fills the archive too.
 
-To get your own habits back afterwards, copy a [backup](#backup) from the settings page first. Then install
+To get the emulator's own habits back afterwards, copy a [backup](#backup) from the settings page first. Then install
 the normal app again and [put the backup back](#putting-a-backup-back).
 
-The code is in `demo/`, outside `src/`, and only a build with `HABITY_DEMO_DAYS` compiles it. Both
-commands build it into `build/demo.pbw` and leave the normal app in `build/habity.pbw` (named after the checkout's folder).
+The code is in `demo/`, outside `src/`, and only a build with `HABITY_DEMO_DAYS` compiles it. The
+command builds it into `build/demo.pbw` and leaves the normal app in `build/habity.pbw` (named after the checkout's folder).
 
 The habits, with Read, Meditate, Stretch and Journal in two steps:
 
@@ -559,7 +555,7 @@ the text size stay as they are.
 - **Cut off, or after a failed write,** the next start does it again: key 60, which holds the build's
   number, is deleted first and written last. After a failed write the watch says "Demo not saved": it
   may show only some of the habits, and what is changed then is gone at the next start.
-- **A normal build over it** (`just phone <ip>`) keeps the demo habits as ordinary habits.
+- **A normal build over it** (`just emulator`) keeps the demo habits as ordinary habits.
 - The days don't move along: after 04:00 every habit is open again.
 - The app itself stores the days, a year at a time, so the archive is what real use would leave.
   Known: when a block left behind by an older build can't be read, every start fails with `saved=0` and that notice.
@@ -1037,7 +1033,7 @@ line, which doesn't count the archive):
 
 | Key | Record | Bytes | Holds |
 |---|---|---|---|
-| 3 | meta | 10 | version (3), header (0 dots, 1 none; until 2026-12-29 1 was the date), side (0 or 1), id (4 B), week start (0 Monday, 5 Saturday, 6 Sunday), list's days (0 last 7, 1 this week), text size (0 auto, 1 smaller, 2 regular, 3 larger) |
+| 3 | meta | 10 | version (3), header (0 dots, 1 none), side (0 or 1), id (4 B), week start (0 Monday, 5 Saturday, 6 Sunday), list's days (0 last 7, 1 this week), text size (0 auto, 1 smaller, 2 regular, 3 larger) |
 | 40 + i, or 50 + i | habit i | 103 + name | version (3), colour, max level, anchor day (2 B), start day (2 B), `carry` (2 B), `longest_before` (2 B), days (92 B), name (UTF-8, 1–48 B) |
 | 20000 + 1000 × i + b, or 500 more | block b of habit i's archive | 93 | version (1, the archive's own), days (92 B) |
 
@@ -1053,6 +1049,10 @@ days are 368 levels of 2 bits; day d is in place d % 368, and in
 block d / 368 of the archive. A level is 0 (empty), 1 (half) or 2 (full). A full day is a 2 also when
 the max level is 1, so a change of the max level never touches a day; a half day from before such a
 change shows as done, and is half again when the max level is 2 again.
+
+**A stored value keeps its meaning,** also in a later release: a new choice gets a new number, and a number
+is never used for something else. A habit's colour is its place in `PALETTE` (`src/c/store.c`, and the same
+list in `src/pkjs/settings.js`), so a new colour goes at the end.
 
 **A build that changes the format of a habit or an archive block** writes the new records under new
 keys and leaves the old ones in place, so that an older build still finds its data. A later release

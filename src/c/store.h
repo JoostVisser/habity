@@ -34,8 +34,7 @@
 #define HABIT_FIXED_BYTES (11 + DAYS_BYTES)
 #define HABIT_BYTES_MAX (HABIT_FIXED_BYTES + NAME_BYTES)
 
-// What stands above the list: a dot per habit with today's level, or nothing. HEADER_NONE has the number
-// that was the date's until 2026-12-29.
+// What stands above the list: a dot per habit with today's level, or nothing.
 typedef enum { HEADER_DOTS, HEADER_NONE, HEADER_VALUES } Header;
 
 // The weekday that weeks start on, in the month and in the list's "This week", as weekday() numbers
