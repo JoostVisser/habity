@@ -4,6 +4,10 @@ app := "build/" + file_name(justfile_directory()) + ".pbw"
 default:
     @just --list --unsorted
 
+# Install the git hooks (prek) into the shared .git/config, so all worktrees use them
+setup:
+    prek install --scope repo --prepare-hooks
+
 # Build for the Round 2 (gabbro) and the Time 2 (emery), in one app file
 build:
     pebble build
