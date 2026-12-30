@@ -2,3 +2,6 @@
 build/
 .lock-waf*
 node_modules/
+
+# Personal agent instructions
+CLAUDE.local.md

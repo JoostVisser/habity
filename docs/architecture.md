@@ -2,18 +2,14 @@
 
 The app for the Pebble Round 2 and the Pebble Time 2, in C. Why C: [0012](decisions/0012-c-for-the-watch.md).
 
-## Network path
-
-The watch has no internet of its own. Its requests go through the Pebble app on the phone,
-so the phone needs Tailscale on to reach the backend.
-
 ## Settings
 
 The habits are set on the phone, on a settings page (Clay, `@rebble/clay`) opened from the
 Pebble app. The page and its message are phone-side JavaScript in `src/pkjs/`; the watch
 stores and applies them.
 
-This page is for the standalone app. Once the app has a backend, a setting
+This page is for the standalone app, which uses no network. Later, with a backend, requests would go through
+the Pebble app on the phone, as the watch has no internet of its own. Once the app has a backend, a setting
 chooses where the habits come from: local or remote, never both. With the backend chosen, its
 habits are the ones shown, and the page's are not used.
 
@@ -24,7 +20,7 @@ The page has two tabs, **Habits** and **Settings**, and one bar with **Save** be
 **Habits** has a closed row per habit, in the habit's colour. One row is open at a time. In it:
 
 - Name: at most 24 characters.
-- Colour: one of the eight hue names of [0008](../../docs/decisions/0008-colors-are-hue-names.md), as dots.
+- Colour: one of the eight hue names of [0008](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0008-colors-are-hue-names.md), as dots.
 - "A day can be": "Done" (max level 1) or "Half or fully done" (max level 2).
 
 **Settings** has the settings of the watch, then "Make a backup", "Saved backups" and "Restore a
@@ -360,7 +356,7 @@ Known:
 - When meta can't be read at one start and can at the next, the id is 0 in between. A backup kept then counts as
   other habits twice, and the previous copy is lost. It takes two failed reads in a row.
 - An app update puts nothing aside: when one changes days without visible damage, no older copy is left. Accepted.
-- Demo data keeps the id, so the first backup after `just watch phone-demo` replaces the newest copy, and nothing
+- Demo data keeps the id, so the first backup after `just phone-demo` replaces the newest copy, and nothing
   puts that one aside. Copy a backup before it.
 
 ### Putting a backup back
@@ -524,7 +520,7 @@ otherwise G2's Selects finish the day and start celebrations, which changes the 
 That gives 26 `tw` lines, 8 of them `cut=1` (4 in G4, 4 in G5). Six Selects bring today's
 level back to where it started, for max level 1 or 2.
 
-- Emulator: `just watch emu-s1 <outdir> [emery]` plays it with `pebble emu-button` and summarises
+- Emulator: `just emu-s1 <outdir> [emery]` plays it with `pebble emu-button` and summarises
   `<outdir>/logs/emulator-s1.log`. Its build has 120 days of demo habits, which replace the emulator's.
 - Real watch (`pebble emu-button` is emulator-only): install a timing build, on a watch with such
   habits, press by hand with
@@ -532,7 +528,7 @@ level back to where it started, for max level 1 or 2.
 
 ## Demo data
 
-`just watch emulator-demo [days [emery]]` and `just watch phone-demo <ip> [days]` install the app with six
+`just emulator-demo [days [emery]]` and `just phone-demo <ip> [days]` install the app with six
 demo habits and 60 to 1500 days of history, 120 by default. **They delete every habit and day on
 the watch**, archives included, without asking. Over 365 days fills the archive too.
 
@@ -540,7 +536,7 @@ To get your own habits back afterwards, copy a [backup](#backup) from the settin
 the normal app again and [put the backup back](#putting-a-backup-back).
 
 The code is in `demo/`, outside `src/`, and only a build with `HABITY_DEMO_DAYS` compiles it. Both
-commands build it into `build/demo.pbw` and leave the normal app in `build/watch.pbw`.
+commands build it into `build/demo.pbw` and leave the normal app in `build/habity.pbw` (named after the checkout's folder).
 
 The habits, with Read, Meditate, Stretch and Journal in two steps:
 
@@ -563,7 +559,7 @@ the text size stay as they are.
 - **Cut off, or after a failed write,** the next start does it again: key 60, which holds the build's
   number, is deleted first and written last. After a failed write the watch says "Demo not saved": it
   may show only some of the habits, and what is changed then is gone at the next start.
-- **A normal build over it** (`just watch phone <ip>`) keeps the demo habits as ordinary habits.
+- **A normal build over it** (`just phone <ip>`) keeps the demo habits as ordinary habits.
 - The days don't move along: after 04:00 every habit is open again.
 - The app itself stores the days, a year at a time, so the archive is what real use would leave.
   Known: when a block left behind by an older build can't be read, every start fails with `saved=0` and that notice.
@@ -580,9 +576,9 @@ What the spike ([report](spike-alloy-or-c.md)) showed for each question asked be
 - **Phone out of range:** the standalone app doesn't need the phone. With Bluetooth off on the
   emulator, Select still stored its level. Whether a version with a backend queues changes is still open; if it
   does, check-ins need a `changed_at` (see
-  [0006](../../docs/decisions/0006-check-ins-are-set-levels.md)).
+  [0006](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0006-check-ins-are-set-levels.md)).
 - **Local time when I travel:** not tested. The habit date
-  ([0005](../../docs/decisions/0005-day-boundary-on-the-client.md)) comes from the watch's
+  ([0005](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0005-day-boundary-on-the-client.md)) comes from the watch's
   `localtime`; with the emulator's clock moved past 04:00 the day changed as it should. The
   `HZ1 day` log line, in a timing build (see Measuring frames), shows both.
 - **Smooth drawing:** yes, in C. On the real watch a frame takes 16 ms to draw and comes every
@@ -647,7 +643,7 @@ read", "Not restored, try again", "Reopen app to restore", "Close and reopen the
   zero. Line two: the week strip. The name line uses the full width at its height; the week strip
   has a fixed width (below).
 - Colours: one shade per hue name from the palette's 64 colours (see
-  [0008](../../docs/decisions/0008-colors-are-hue-names.md)).
+  [0008](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0008-colors-are-hue-names.md)).
 
 ### Week strip
 
@@ -662,7 +658,7 @@ read", "Not restored, try again", "Reopen app to restore", "Close and reopen the
 - 176 px wide, centred, whatever the row's position, so the days keep the same spacing.
 - Markers are the same circles as the dots, 10 px and today 14 px: an empty ring, half (left half
   filled) or full, following the habit's levels
-  ([0006](../../docs/decisions/0006-check-ins-are-set-levels.md)).
+  ([0006](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0006-check-ins-are-set-levels.md)).
 - A day before the habit's first one is a solid 4 px speck around the same centre, so that a new habit
   doesn't look like one that was missed. The first day is the day the habit was added, or an earlier
   one that is filled in (see [Storage](#storage)).
@@ -1023,9 +1019,9 @@ shown and felt. Drawing isn't part of that.
 | `hzlog` | The frame timer; empty in a normal build (see Measuring frames) | no |
 
 The standalone app computes streaks on the watch, where the days are
-([0013](../../docs/decisions/0013-streaks-on-the-watch-itself.md)). The cases that define the rule
-are the backend's; `test/fixtures/streak_cases.json` is a copy, and `test/streak-cases.test.js`
-fails when the two differ.
+([0013](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0013-streaks-on-the-watch-itself.md)).
+That record, from habit-tracker, shares the streak cases with its backend. This held until Habity moved to its own
+repository: now the cases in `test/fixtures/streak_cases.json` are Habity's own, and define its rule.
 
 **The overview is the seam for the backend.** The list reads only an `Overview`, shaped like
 `GET /overview`. The standalone app builds it from the store; a version with a backend can fill it

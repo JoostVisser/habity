@@ -3,7 +3,7 @@
 // front of each rule to win from Clay's. No "$" in it, for the reason in habits-page.js. For old web
 // views, no `gap` in a flex box, `inset`, `clamp`, `:has` or `:is`.
 
-// The colour of each hue name of ADR 0008 on the page.
+// The colour of each hue name of habit-tracker's ADR 0008 on the page.
 var HUES = {
   red: '#e65c6c',
   orange: '#f27a55',

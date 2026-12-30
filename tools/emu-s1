@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Plays press sequence S1 on an emulator, the Round 2's (gabbro) or the Time 2's (emery), and
 # summarises the log:
-#   tools/emu-s1 <outdir> [emery]   writes <outdir>/logs/emulator-s1.log (outdir relative to watch/)
+#   tools/emu-s1 <outdir> [emery]   writes <outdir>/logs/emulator-s1.log (outdir relative to the repository root)
 # The build has demo habits (HABITY_DEMO_DAYS), which replace the emulator's: S1 starts on the opening screen
 # and needs six habits, one besides the sixth not full today (or the Selects start the celebration). Groups
 # 1.5 s apart:

@@ -81,7 +81,7 @@ typedef struct {
 } Store;
 
 #define PALETTE_COUNT 8
-// The hue names of ADR 0008, in its order.
+// The hue names of habit-tracker's ADR 0008, in its order.
 extern const char *const PALETTE[PALETTE_COUNT];
 uint8_t color_index(const char *hue);
 

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+tone_instructions: >-
+  Be brief and direct: the problem, its impact, then the fix. No praise, no filler.
+knowledge_base:
+  code_guidelines:
+    # CLAUDE.md is read by default
+    filePatterns:
+      - CONTRIBUTING.md
+reviews:
+  # Inline comments only for the findings that matter most
+  profile: quiet
+  auto_review:
+    drafts: false
+  collapse_walkthrough: true
+  poem: false
