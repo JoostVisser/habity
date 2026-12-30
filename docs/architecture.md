@@ -210,9 +210,9 @@ Missing: habit 3
 End of backup, 1 habit, 13 lines
 ```
 
-**The format is for good:** people keep these texts, so an app must go on reading version 1. Every new field or
-value raises the number in the first line. A newer app gives a missing field its default; an older app says
-to update.
+**The format is for good:** people keep these texts, so an app reads every earlier version of it. Every new
+field or value raises the number in the first line. A newer app gives a field that an older text doesn't have
+its default; an older app says to update.
 
 - **A month is a line** with a mark for each of its days, in fives: `0`, `1` or `2` for the stored level,
   `.` for no day (before the habit's first one, or after its last), `?` for a day that can't be read. Every
@@ -518,8 +518,8 @@ level back to where it started, for max level 1 or 2.
 
 - Emulator: `just emu-s1 <outdir> [emery]` plays it with `pebble emu-button` and summarises
   `<outdir>/logs/emulator-s1.log`. Its build has 120 days of demo habits, which replace the emulator's.
-- Real watch (`pebble emu-button` is emulator-only): install a timing build, on a watch with such
-  habits, press by hand with
+- Real watch (`pebble emu-button` is emulator-only): install a timing build, on a watch with at least six
+  habits, one besides the sixth not full today, press by hand with
   `pebble logs --phone <ip>` running into a file, then `node tools/hz-summary.mjs <file>`.
 
 ## Demo data
@@ -1053,6 +1053,8 @@ change shows as done, and is half again when the max level is 2 again.
 **A stored value keeps its meaning,** also in a later release: a new choice gets a new number, and a number
 is never used for something else. A habit's colour is its place in `PALETTE` (`src/c/store.c`, and the same
 list in `src/pkjs/settings.js`), so a new colour goes at the end.
+It is a new value in the [backup's text](#backup) too: it goes in `COLORS` of `src/pkjs/backup-text.js`, and
+raises the text's number.
 
 **A build that changes the format of a habit or an archive block** writes the new records under new
 keys and leaves the old ones in place, so that an older build still finds its data. A later release

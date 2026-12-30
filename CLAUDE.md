@@ -10,10 +10,10 @@ A habit tracker for the Pebble Round 2 (`gabbro`) and the Pebble Time 2 (`emery`
   `PBL_RECT`, in `screen`, the constants of `layout`, `month_layout` and `metrics`, and the font of
   `storage_error`: a change there needs both, and a look at both emulators.
 - The backup's text is for good: an app reads every earlier version of it. Every new field or value raises
-  the number in the text's first line. A newer app gives a missing field its default; an older app says to
-  update.
+  the number in the text's first line. A newer app gives a field that an older text doesn't have its
+  default; an older app says to update.
 - A stored value keeps its meaning. A new colour goes at the end of `PALETTE`, on the watch and in
-  `settings.js`: a habit is stored with its colour's place in it.
+  `settings.js`: a habit is stored with its colour's place in it. It is a new value in the backup's text too.
 - The app's UUID never changes: a new one starts without the user's habits.
 - A message about a failure says what to do next.
 - Anything the settings page starts on the watch ends with a notice on the watch, also when it is
