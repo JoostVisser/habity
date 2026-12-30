@@ -59,12 +59,6 @@ test('a restore sends begin, the parts from 0 and the end, with the backup\'s ha
   assert.equal(phone.restore.takeFailure(), '');
 });
 
-test('a text with the date as header, from an earlier build, gives none on the watch', () => {
-  const phone = start();
-  phone.restore.start(BACKUP.replace('Header: none', 'Header: date'));
-  assert.equal(phone.watch.header, 1);
-});
-
 test('a text from before these choices gives Monday, the last 7 days and Auto on the watch', () => {
   const phone = start();
   Object.assign(phone.watch, { weekStart: 6, listDays: 1, textSize: 3 });

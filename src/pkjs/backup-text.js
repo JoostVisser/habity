@@ -174,10 +174,7 @@ function readBackup(text) {
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(match[2])) return 'There is no such time.';
       return set(backup, 'made', match[1] + ' ' + match[2]);
     }
-    // The date was a header until it gave way to none.
-    if ((match = line.match(/^Header: (dots|none|date)$/))) {
-      return set(backup, 'header', match[1] === 'date' ? 'none' : match[1]);
-    }
+    if ((match = line.match(/^Header: (dots|none)$/))) return set(backup, 'header', match[1]);
     if ((match = line.match(/^Week starts on:(.*)$/))) return readWeekStart(match[1].trim());
     if ((match = line.match(/^List:(.*)$/))) return readList(match[1].trim());
     if ((match = line.match(/^Text size:(.*)$/))) return readTextSize(match[1].trim());
