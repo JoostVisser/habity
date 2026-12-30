@@ -1,42 +1,39 @@
 ## Summary
 
-<!-- 2-3 sentences: what was wrong or missing, and what this PR does. -->
-
-## What changes
-
-<!-- One row per situation a user or developer would notice. No file lists. -->
+<!-- 2-4 sentences: what was wrong or missing, and what this PR does. Link the issue if there is one ("Closes #12").
+     Then one row per change that a user or developer notices; no file lists. A changed screen: a picture of it,
+     with the demo habits. Everything else goes in the parts below, which stay collapsed. -->
 
 | Situation | Before | After |
 | --------- | ------ | ----- |
 |           |        |       |
 
-## Decisions
+---
 
-<!-- At most ~5 bullets: **choice**: why, in a few words. -->
+<details><summary>Decisions</summary>
 
--
-
-## Try it
-
-<!-- 2-3 numbered steps: a command or action → what you should see.
-     Say what you ran yourself, and on which watch or emulator. -->
-
-1.
-
-<details>
-<summary>Out of scope</summary>
-
-<!-- One line each; say where deferred items went. -->
+<!-- At most 5, only those someone could have made differently: **choice**: why, in a few words.
+     Also what you left out on purpose. None: delete this part. -->
 
 </details>
 
-## AI model
+<details><summary>Tests</summary>
+
+<!-- Ran: the commands, and what you tried by hand, on which watch or emulator.
+     Not run: what you couldn't.
+     Try it: 1-3 steps for the reviewer, with what they should see. -->
+
+</details>
+
+<details><summary>Reviews</summary>
+
+<!-- At least two, before the PR opens, each by a reviewer that didn't write the change (CONTRIBUTING.md, AI use).
+     Per review: who or which model. Then one line per finding: fixed, or not fixed and why. -->
+
+</details>
+
+<details><summary>AI model</summary>
 
 <!-- The tool and model that wrote the change, or "None". -->
 
-## Reviews
-
-<!-- At least one, by a reviewer that didn't write the change: a fresh agent session or a person.
-     Say who or which model. One line per finding → "fixed in `sha`" or "kept: why". -->
-
--
+</details>

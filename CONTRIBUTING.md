@@ -21,9 +21,9 @@ just test     # runs all tests; needs no SDK
 | Rule | Detail |
 |---|---|
 | Name the model | AI is welcome. The PR names the tool and model that wrote the change; "None" is fine too. |
-| Review before the PR | At least one review by a reviewer that didn't write the change: a fresh agent session or a person. Fix or answer each finding in the PR. CodeRabbit then reviews the PR as the second one. |
+| Review before the PR | At least two independent reviews of the whole change, each by a reviewer that didn't write it: a fresh agent session or a person. The second one reads the change after the first one's fixes. Fix or answer each finding in the PR. CodeRabbit comes on top of these two. |
 | Report only what ran | Say what you tested, and on which watch or emulator. Say what you couldn't run too. |
-| Keep it short | A few sentences of description. No real habits in screenshots or logs: use the demo habits (`just emulator-demo`). |
+| Keep it short | A summary of a few sentences and a before/after table. The rest goes in the template's collapsed parts, in short lines. No real habits in screenshots or logs: use the demo habits (`just emulator-demo`). |
 
 ## Pull requests
 
