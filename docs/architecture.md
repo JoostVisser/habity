@@ -360,7 +360,7 @@ Known:
 - When meta can't be read at one start and can at the next, the id is 0 in between. A backup kept then counts as
   other habits twice, and the previous copy is lost. It takes two failed reads in a row.
 - An app update puts nothing aside: when one changes days without visible damage, no older copy is left. Accepted.
-- Demo data keeps the id, so the first backup after `just watch phone-demo` replaces the newest copy, and nothing
+- Demo data keeps the id, so the first backup after `just phone-demo` replaces the newest copy, and nothing
   puts that one aside. Copy a backup before it.
 
 ### Putting a backup back
@@ -524,7 +524,7 @@ otherwise G2's Selects finish the day and start celebrations, which changes the 
 That gives 26 `tw` lines, 8 of them `cut=1` (4 in G4, 4 in G5). Six Selects bring today's
 level back to where it started, for max level 1 or 2.
 
-- Emulator: `just watch emu-s1 <outdir> [emery]` plays it with `pebble emu-button` and summarises
+- Emulator: `just emu-s1 <outdir> [emery]` plays it with `pebble emu-button` and summarises
   `<outdir>/logs/emulator-s1.log`. Its build has 120 days of demo habits, which replace the emulator's.
 - Real watch (`pebble emu-button` is emulator-only): install a timing build, on a watch with such
   habits, press by hand with
@@ -532,7 +532,7 @@ level back to where it started, for max level 1 or 2.
 
 ## Demo data
 
-`just watch emulator-demo [days [emery]]` and `just watch phone-demo <ip> [days]` install the app with six
+`just emulator-demo [days [emery]]` and `just phone-demo <ip> [days]` install the app with six
 demo habits and 60 to 1500 days of history, 120 by default. **They delete every habit and day on
 the watch**, archives included, without asking. Over 365 days fills the archive too.
 
@@ -540,7 +540,7 @@ To get your own habits back afterwards, copy a [backup](#backup) from the settin
 the normal app again and [put the backup back](#putting-a-backup-back).
 
 The code is in `demo/`, outside `src/`, and only a build with `HABITY_DEMO_DAYS` compiles it. Both
-commands build it into `build/demo.pbw` and leave the normal app in `build/watch.pbw`.
+commands build it into `build/demo.pbw` and leave the normal app in `build/habity.pbw` (named after the checkout's folder).
 
 The habits, with Read, Meditate, Stretch and Journal in two steps:
 
@@ -563,7 +563,7 @@ the text size stay as they are.
 - **Cut off, or after a failed write,** the next start does it again: key 60, which holds the build's
   number, is deleted first and written last. After a failed write the watch says "Demo not saved": it
   may show only some of the habits, and what is changed then is gone at the next start.
-- **A normal build over it** (`just watch phone <ip>`) keeps the demo habits as ordinary habits.
+- **A normal build over it** (`just phone <ip>`) keeps the demo habits as ordinary habits.
 - The days don't move along: after 04:00 every habit is open again.
 - The app itself stores the days, a year at a time, so the archive is what real use would leave.
   Known: when a block left behind by an older build can't be read, every start fails with `saved=0` and that notice.
@@ -1023,9 +1023,8 @@ shown and felt. Drawing isn't part of that.
 | `hzlog` | The frame timer; empty in a normal build (see Measuring frames) | no |
 
 The standalone app computes streaks on the watch, where the days are
-([0013](../../docs/decisions/0013-streaks-on-the-watch-itself.md)). The cases that define the rule
-are the backend's; `test/fixtures/streak_cases.json` is a copy, and `test/streak-cases.test.js`
-fails when the two differ.
+([0013](../../docs/decisions/0013-streaks-on-the-watch-itself.md)). The cases in
+`test/fixtures/streak_cases.json` define the rule, which is Habity's own.
 
 **The overview is the seam for the backend.** The list reads only an `Overview`, shaped like
 `GET /overview`. The standalone app builds it from the store; a version with a backend can fill it

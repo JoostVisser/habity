@@ -14,25 +14,23 @@ uv tool install pebble-tool==5.5.0
 pebble sdk install 4.44
 ```
 
-From the repository root:
-
 ```sh
-just watch build                 # build, for both watches in one app file
-just watch emulator              # build, then install on the Round 2's emulator
-just watch emulator emery        # the same on the Time 2's
-just watch phone 192.168.1.20    # build, then install on the watch paired with this phone
-just watch test                  # Node tests and C host tests; needs no SDK
-just watch emu-s1 build/s1       # press sequence S1 on the emulator with demo habits, log in build/s1/logs
-just watch emulator-demo         # replace the emulator's habits with demo habits
-just watch phone-demo 192.168.1.20 1100   # the same on the watch: deletes every habit and day there
+just build                 # build, for both watches in one app file
+just emulator              # build, then install on the Round 2's emulator
+just emulator emery        # the same on the Time 2's
+just phone 192.168.1.20    # build, then install on the watch paired with this phone
+just test                  # Node tests and C host tests; needs no SDK
+just emu-s1 build/s1       # press sequence S1 on the emulator with demo habits, log in build/s1/logs
+just emulator-demo         # replace the emulator's habits with demo habits
+just phone-demo 192.168.1.20 1100   # the same on the watch: deletes every habit and day there
 ```
 
 The demo commands take a number of days, 60 to 1500 and 120 by default (docs/architecture.md,
 Demo data). `emu-s1` and `emulator-demo` also take `emery` as their last argument, for the Time 2's
-emulator: `just watch emulator-demo 120 emery`.
+emulator: `just emulator-demo 120 emery`.
 
 `emu-s1` measures frame times; its build replaces the emulator's habits with demo habits. For a
-developer build by hand, from `watch/`:
+developer build by hand:
 
 ```sh
 HABITY_TIMING=1 pebble build     # logs every frame (docs/architecture.md, Measuring frames)
@@ -40,7 +38,7 @@ TWEEN_MS=12000 pebble build      # slow tweens, to take a screenshot halfway
 pebble build                     # the normal app again
 ```
 
-From `watch/`, with `tools/emu-own` in front (`tools/emu-own just emulator`), a command runs on
+With `tools/emu-own` in front (`tools/emu-own just emulator`), a command runs on
 an emulator of this checkout's own, without a window; `tools/emu-own --stop` ends it and removes
 its data. Agents always use it. Without it, commands use the shared emulators, one per platform, under the
 `tools/emu-lock` lock.
@@ -73,7 +71,7 @@ test/*_host.c                  C tests of src/c, on this computer
 test/fake-page.js              The settings page without a browser, for its tests
 test/sample_habits.h           Six habits with a week of days, for the C tests
 test/fakes/                    The Pebble SDK calls those need, faked
-test/fixtures/                 Test data, with a copy of the backend's streak cases
+test/fixtures/                 Test data, with the streak cases
 tools/emu-own                  Runs a command on this checkout's own emulators, without a window
 tools/emu-touch                Plays a tap, a long press or a swipe on one of those
 tools/emu-lock                 Runs a command under the shared emulator lock
