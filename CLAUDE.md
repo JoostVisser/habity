@@ -1,6 +1,6 @@
-# Watch
+# Habity
 
-The app for the Pebble Round 2 (`gabbro`) and the Pebble Time 2 (`emery`): C on the watch
+A habit tracker for the Pebble Round 2 (`gabbro`) and the Pebble Time 2 (`emery`): C on the watch
 (`src/c/`), JavaScript on the phone (`src/pkjs/`, the settings page). How the app is built is in
 `docs/architecture.md`, and its decisions are in `docs/decisions/`.
 
@@ -13,6 +13,28 @@ The app for the Pebble Round 2 (`gabbro`) and the Pebble Time 2 (`emery`): C on 
 - A message about a failure says what to do next.
 - Anything the settings page starts on the watch ends with a notice on the watch, also when it is
   given up.
+
+## Code
+
+Code reads top to bottom: callers first, the helpers they call below them.
+
+## Documentation
+
+- **`docs/architecture.md`** describes the app as it is now. Update it in place when something changes.
+- **Decision records** keep the significant choices and why they were made. Read the index and rules in
+  `docs/decisions/README.md` before writing one. Never rewrite an accepted one: supersede it.
+- **Rules for agents** go in this file.
+
+## Branches and pull requests
+
+- Run `just setup` once (installs the git hooks with prek; needs just, prek and Node). At commit they run
+  file checks, gitleaks and actionlint, and at push `just test`. CI runs the commit hooks on all files, and
+  gitleaks over the full git history.
+- Spokes push a `feature/<KEY>-<slug>` branch (`git push -u origin spoke/<KEY>:feature/<KEY>-<slug>`)
+  and open a PR; the maintainer reviews and merges; agents never merge.
+- PR descriptions follow `.github/pull_request_template.md`. The implementer writes everything except
+  Reviews 2 and later, which the orchestrator fills in after each review round. The footer's "Planned by"
+  part is copied from the first line of the ticket's plan.
 
 ## Build and test
 
@@ -27,18 +49,15 @@ packages. It runs `main.c`, `motion.c`, `touch.c` and `moment.c` on a fake of th
 call in any of them needs its fake in `test/fakes`. That whole-app test (`test/main_host.c`) and the
 layout tests run for both watches, with `BY_SHAPE` for a number that differs. For a screenshot
 halfway through a tween, build with `TWEEN_MS=12000`; end with a plain `pebble build`. The project
-layout is in `README.md`.
+layout is in `CONTRIBUTING.md`.
 
-CI (`.github/workflows/ci.yml`) runs `just test` in the job `watch`, and `just build` in
-`watch-build`, which installs the SDK and keeps the built `habity.pbw` with the run for 7 days. It
+CI (`.github/workflows/ci.yml`) runs `just test` in the job `test`, and `just build` in
+`build`, which installs the SDK and keeps the built `habity.pbw` with the run for 7 days. It
 also makes a demo build and checks that its log text (`HZ1 demo`) and one of its habits
 (`No social media`) aren't in the normal app, for both watches and the settings page.
-`watch-build` runs on every push to `main`, and on a pull request only when the job `changes` finds
-a change in `watch/`, `ci.yml`, the root `justfile` or `backend/justfile` (`just` reads it too): add
-to that list whatever else the build starts to read. A compile error or warning turns it red, except
-the kinds of warning the SDK lets through (such as an unused variable or function): those only show
-in the build's output. On an SDK update, the versions, checksums and package date at the top of
-`watch-build` move together, and so do the versions that `README.md` repeats under "Building and
+A compile error or warning turns it red, except the kinds of warning the SDK lets through (such as an
+unused variable or function): those only show in the build's output. On an SDK update, the versions, checksums and package date at the top of
+`build` move together, and so do the versions that `CONTRIBUTING.md` repeats under "Building and
 running". A new uv version there needs its new `checksum`.
 
 Run every command that touches the emulator through `tools/emu-own` (emulators of
