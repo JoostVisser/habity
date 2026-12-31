@@ -7,6 +7,7 @@ your streaks and your months.
 ![The month view of the habit Read: every day of December, empty, half or full, and its streak](docs/images/month-round-2.png)
 
 Supports both Pebble Round 2 and Pebble Time 2.
+(The Time 2 version was only tried on the emulator so far. Reports are welcome!)
 
 Get it from the Pebble store: [store link].
 
@@ -39,8 +40,8 @@ It's also very adjustable to your needs:
 
 (The big title makes room for your habits once you add more. Otherwise the screen looked so empty.)
 
-Then, on the watch, press Select or tap the chosen habit to mark today. Hold Select to go to the
-month view of that habit. For more controls, check the settings, under **Habity controls**.
+Then, on the watch, press Select or tap the chosen habit to mark today. Do it again on a full
+day to clear it. Hold Select to go to the month view of that habit. For more controls, check the settings, under **Habity controls**.
 
 A new day starts at 4:00 in the morning, so a late evening still counts.
 
@@ -55,7 +56,9 @@ just build                 # one app file for both watches, in build/
 just phone 192.168.1.20    # build, then install through the Pebble app: use your phone's IP address
 ```
 
-For `just phone`, first turn on the [developer connection](https://developer.repebble.com/guides/tools-and-resources/developer-connection/) in the Pebble app.
+For `just phone`, first turn on the
+[developer connection](https://developer.repebble.com/guides/tools-and-resources/developer-connection/)
+in the Pebble app.
 
 The SDK version, the emulators and the tests are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
