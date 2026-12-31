@@ -18,9 +18,9 @@ static const SampleHabit SAMPLES[SAMPLE_HABITS] = {
     {"Read", "purple", 2, {2, 1, 2, 2, 0, 2, 1}},
     {"Meditate", "teal", 2, {2, 2, 0, 1, 2, 2, 0}},
     {"Stretch", "orange", 2, {0, 1, 1, 2, 2, 1, 0}},
-    {"Journal", "blue", 2, {2, 2, 2, 0, 1, 2, 0}},
+    {"Journal", "yellow", 2, {2, 2, 2, 0, 1, 2, 0}},
     {"No snooze", "pink", 1, {1, 0, 1, 1, 1, 1, 1}},
-    {"Water", "yellow", 1, {1, 1, 1, 0, 1, 1, 1}},
+    {"Water", "blue", 1, {1, 1, 1, 0, 1, 1, 1}},
 };
 
 static inline Habit sample_habit(int i, int32_t start);

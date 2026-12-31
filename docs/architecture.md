@@ -66,7 +66,7 @@ Underneath are ten fixed slots, shown in the list's order; the page hides the em
   has neither. The order goes to the watch on Save, in a hidden field of Clay's.
 - **Add habit** opens an empty slot as the last habit: the next empty one in the order, or else one from higher
   up, which then goes below the last habit. It starts with "Done" and the first colour no other habit has, in
-  the slot colours' order (`SLOT_COLORS`: purple, teal, orange, blue, pink, yellow, red, green), so habits added
+  the slot colours' order (`SLOT_COLORS`: purple, teal, orange, yellow, pink, blue, red, green), so habits added
   one after the other don't look alike. With every colour in use, it is the first of those that the fewest
   habits have. With ten habits it gives way to a line saying so.
 - **Remove habit** asks for a second tap, then hides the row. A line below the button says what

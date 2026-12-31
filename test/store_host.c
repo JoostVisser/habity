@@ -131,8 +131,8 @@ static void check_start_codec(void) {
 
 // A new habit gets its slot's colour. The settings page has the same ones: message-keys.test.js.
 static void check_default_habits(void) {
-  static const char *const COLORS[SLOTS] = {"purple", "teal", "orange", "blue", "pink",
-                                            "yellow", "red", "green", "purple", "teal"};
+  static const char *const COLORS[SLOTS] = {"purple", "teal", "orange", "yellow", "pink",
+                                            "blue", "red", "green", "purple", "teal"};
   for (int i = 0; i < SLOTS; i++) {
     Habit habit, expected = {.color = color_index(COLORS[i]), .max_level = 1, .start = DAY, .anchor = DAY};
     store_default_habit(&habit, i, DAY);

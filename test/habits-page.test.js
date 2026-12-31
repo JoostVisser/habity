@@ -566,6 +566,7 @@ test('page: from no habits, Add goes through the slot colours, and the picker ke
     return env.valuesOf(i)[1];
   });
   assert.deepEqual(added, SLOT_COLORS);
+  assert.deepEqual([added[3], added[5]], ['yellow', 'blue']);
   assert.deepEqual(env.items['Color[0]'].$element[0].querySelectorAll('input').map((input) => input.getAttribute('value')), PALETTE);
 });
 
@@ -618,7 +619,7 @@ test('page: a colour is unused when no habit that shows has it', () => {
   env.tap('Remove5');
   env.tap('Remove5');
   env.tap('AddHabit');
-  assert.equal(env.valuesOf(6)[1], 'yellow');
+  assert.equal(env.valuesOf(6)[1], 'blue');
 });
 
 test('page: on a watch without habits it has none, only Add and Habity controls, and an untouched Save adds none', () => {
