@@ -974,7 +974,7 @@ build takes its own.
 
 ### App menu
 
-The icon (`resources/images/menu_icon.png`, 25 × 25 px, the most the SDK takes) is the app's day circles: empty,
+The icon (`resources/images/menu_icon.png`, 25 × 25 px, the most the build accepts) is the app's day circles: empty,
 half and full. It is black with white inside the circles and clear around them: the menu uses only its
 brightness, and the row's colour shows through. The half circle's edge is at a whole pixel, as in the app.
 

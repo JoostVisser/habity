@@ -16,8 +16,9 @@ hasn't confirmed yet, and a note when a restore failed.
 over the internet, to me or to anyone else. It doesn't ask for your location or health data.
 
 **The Pebble app's log.** The Pebble app passes these messages on. Its source code shows that it also writes at
-least those from phone to watch in its own log, with the names of your habits. That log can go to the makers of the
-Pebble app with a crash report or a bug report. Habity can't change that.
+least those from phone to watch in its own log: the names, colours, steps and settings when you save, and all your
+habits and days, as numbers, when you restore a backup. That log can go to the makers of the Pebble app, and to a
+service they use (Google's Firebase), with a crash, error or bug report. Habity can't change that.
 
 **The settings page.** It is made on your phone, not loaded from a website. Habity asks the Pebble app which watch
 is connected, to show how many habits fit on its screen. The tool that makes the page (Clay) also puts your watch's
@@ -34,10 +35,12 @@ you. A note or email service then has your habits too, under its own privacy pol
 
 **Deleting your data**
 - One habit: open Habity's settings, choose the habit, tap **Remove habit** twice, then **Save**. Once your watch
-  has the change, the habit and all its days are deleted from it. They can still be in the backups on your phone.
-  A newer backup usually replaces the newest one, but the previous one can stay until you remove Habity.
+  has the change, the habit and all its days are deleted from it. They can still be in the backups on your phone. A
+  newer backup usually replaces the newest one, but the previous one can stay until you remove Habity.
 - Everything: remove Habity in the Pebble app. The backups are deleted from your phone, and your habits and days
-  from your watch, once it is connected.
+  from your watch, once it is connected. If you install Habity again before that, they can stay on your watch.
+- The Pebble app's log: Habity can't delete it. Old lines go as the log fills up. What was already sent with a
+  report is with those who received it.
 - Backups you pasted somewhere, or that your phone made of its apps: delete those yourself.
 
 **Others.** The Pebble app and its store are not mine. They have their own privacy policies.
