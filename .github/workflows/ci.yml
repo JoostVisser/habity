@@ -97,6 +97,9 @@ jobs:
           tools/check-app build/habity.pbw 08ed0160-de2c-4176-9291-f93b55203b1a 'Habity'
           tools/check-app build/demo.pbw 4ff572d5-169a-46a7-84a2-b485e25fd25d 'Habity Demo'
           tools/check-app build/dev.pbw 4ff572d5-169a-46a7-84a2-b485e25fd25d 'Habity Demo'
+          # The check itself fails on another ID, and on another name
+          if tools/check-app build/demo.pbw 08ed0160-de2c-4176-9291-f93b55203b1a 'Habity Demo'; then exit 1; fi
+          if tools/check-app build/demo.pbw 4ff572d5-169a-46a7-84a2-b485e25fd25d 'Habity'; then exit 1; fi
       - name: Only the build with demo habits has demo data
         working-directory: build
         run: |

@@ -57,6 +57,12 @@ test("just phone installs the normal app, also when the caller has set the demo 
   assert.equal(normal, NORMAL);
 });
 
+test("just emulator-demo installs Habity Demo on the emulator asked for", (t) => {
+  const { installs, normal } = run(t, ["emulator-demo", "900", "emery"]);
+  assert.deepEqual(installs, ["install --emulator emery build/demo.pbw: app=1 days=900 timing= tween="]);
+  assert.equal(normal, NORMAL);
+});
+
 // Runs a recipe over an earlier normal build. The fake `pebble build` writes the settings it saw as the app
 // file, and fails as build number FAIL_BUILD; `pebble install` logs its arguments and what is in the file.
 function run(t, args, settings = {}) {
@@ -67,6 +73,7 @@ function run(t, args, settings = {}) {
   const installLog = join(dir, "installs");
   mkdirSync(join(project, "build"), { recursive: true });
   cpSync(join(root, "justfile"), join(project, "justfile"));
+  cpSync(join(root, "tools/emu-lock"), join(project, "tools/emu-lock"));
   writeFileSync(appFile, NORMAL);
   writeFileSync(installLog, "");
   writeFileSync(
@@ -82,7 +89,8 @@ fi
 `,
   );
   chmodSync(join(dir, "pebble"), 0o755);
-  const env = { ...process.env, PATH: `${dir}:${process.env.PATH}` };
+  // HABITY_OWN_EMU: no lock, so a real emulator session doesn't hold the test up.
+  const env = { ...process.env, PATH: `${dir}:${process.env.PATH}`, HABITY_OWN_EMU: "1" };
   for (const name of ["HABITY_DEMO_APP", "HABITY_DEMO_DAYS", "HABITY_TIMING", "TWEEN_MS"]) delete env[name];
   const { status } = spawnSync("just", ["--justfile", join(project, "justfile"), ...args], {
     encoding: "utf8",
