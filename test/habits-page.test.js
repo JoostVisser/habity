@@ -1698,6 +1698,9 @@ test('page: Open Ko-fi is no change and nothing of it is sent', async () => {
 
 test('the page loads nothing from Ko-fi: its address is only in the script, not in a link or an image', () => {
   assert.doesNotMatch(JSON.stringify(buildConfig(SLOT_COLORS, PALETTE)) + PAGE_CSS, /https?:|<a |<img|<script|<iframe/i);
+  const script = String(page.habitsPage);
+  assert.deepEqual(script.match(/https?:[^']*/g), ['https://ko-fi.com/joostvisser']);
+  assert.equal(script.match(/\bKOFI\b/g).length, 2); // where it is set, and openUrl
 });
 
 function openSupport(openUrl) {

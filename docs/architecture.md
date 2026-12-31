@@ -40,7 +40,7 @@ it, hidden from a screen reader, which hears the day in the strip's label.
 
 At the bottom of Settings, **Support Habity** is a closed row with a button to the maintainer's Ko-fi page. It uses
 the Pebble app's `Pebble.openUrl`, which asks first and then opens the browser: a link would load in place of the
-page, and unsaved changes would be gone. In an older Pebble app, which doesn't have it, or when it fails, the
+page, and unsaved changes would be gone. In an older Pebble app, which doesn't have it, or when it gives an error, the
 address stands there as text. The page loads nothing from Ko-fi.
 
 Below Add habit, **Habity controls** is a closed row with how to open a habit's month and how to change an
