@@ -554,7 +554,7 @@ The habits, with Read, Meditate, Stretch and Journal in two steps:
 | Meditate | Never missed |
 | Stretch | Since the 15th of a month, 3 to 7 weeks ago; four days in five |
 | Journal | Monday to Friday, and today |
-| No social media | A streak of 12 days, 39 before that; one miss in 40 days |
+| No snooze | A streak of 12 days, 39 before that; one miss in 40 days |
 | Water | Today, and one day in 45 |
 
 Only Read isn't full today, so one Select on the opening screen finishes the day. The header is set
@@ -1057,7 +1057,7 @@ src/pkjs/backup-records.js     Turns the watch's records into habits and days, a
 src/pkjs/backup-text.js        Writes and reads the backup's text
 src/pkjs/backup-copies.js      The backups that the phone keeps by itself
 src/pkjs/restore.js            Puts a backup back, also when the app closes halfway
-docs/images/                   The README's picture
+docs/images/                   The README's pictures
 demo/                          Demo habits, only in a build with HABITY_DEMO_DAYS
 resources/fonts/               The title font, its licence and source (README.md)
 resources/images/              The icon in the watch's app menu

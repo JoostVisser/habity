@@ -19,7 +19,7 @@ static const SampleHabit SAMPLES[SAMPLE_HABITS] = {
     {"Meditate", "teal", 2, {2, 2, 0, 1, 2, 2, 0}},
     {"Stretch", "orange", 2, {0, 1, 1, 2, 2, 1, 0}},
     {"Journal", "blue", 2, {2, 2, 2, 0, 1, 2, 0}},
-    {"No social media", "pink", 1, {1, 0, 1, 1, 1, 1, 1}},
+    {"No snooze", "pink", 1, {1, 0, 1, 1, 1, 1, 1}},
     {"Water", "yellow", 1, {1, 1, 1, 0, 1, 1, 1}},
 };
 

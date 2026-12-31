@@ -4,7 +4,7 @@
 //
 // Unless a test says otherwise an earlier run left the sample habits (sample_habits.h), and it is
 // Friday 18 December 2026 at 12:00. Their levels that day: Read 1 of 2, Meditate, Stretch and Journal 0 of 2, No
-// social media 1 of 1 and Water 1 of 1.
+// snooze 1 of 1 and Water 1 of 1.
 #define ON_NOTICE_Y BY_SHAPE(218, 212) // in the band over the bottom of the list
 #define _POSIX_C_SOURCE 200809L // fork
 #include <sys/wait.h>

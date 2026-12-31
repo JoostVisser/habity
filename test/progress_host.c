@@ -84,7 +84,7 @@ static void check_glance(void) {
 static void check_glance_of_the_store(void) {
   static Store store;
   static Overview overview;
-  // The sample habits: No social media and Water are full, Read is half.
+  // The sample habits: No snooze and Water are full, Read is half.
   sample_store(&store, TODAY);
   overview_build(&overview, &store, TODAY);
   check_texts(&overview, "2 of 6", "0 of 6");

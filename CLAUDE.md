@@ -63,7 +63,7 @@ CI (`.github/workflows/ci.yml`) runs `just test` in the job `test`, and `just bu
 `build`, which installs the SDK and keeps the built `habity.pbw` with the run for 7 days. It
 also makes both builds of Habity Demo, checks the UUID and name of all three apps (`tools/check-app`), and
 checks that the demo habits' log text (`HZ1 demo`) and one of its habits
-(`No social media`) are in neither the normal app nor `build-dev`'s, for both watches, nor in the normal
+(`No snooze`) are in neither the normal app nor `build-dev`'s, for both watches, nor in the normal
 app's settings page.
 A compile error or warning turns it red, except the kinds of warning the SDK lets through (such as an
 unused variable or function): those only show in the build's output. On an SDK update, the versions, checksums and package date at the top of

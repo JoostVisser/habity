@@ -3,7 +3,8 @@
 **Habity** is a stylish habit tracker for Pebble watches. Mark your habits on your wrist, and see
 your streaks and your months.
 
-![Six habits on the Pebble Round 2: the chosen one with its streak and last seven days, the others below it](docs/images/list-round-2.png)
+![Six habits on the Pebble Round 2: the last one open today is marked as done, and the dots at the top hop one after another, then all together](docs/images/dot-dance-round-2.gif)
+![The month view of the habit Read: every day of December, empty, half or full, and its streak](docs/images/month-round-2.png)
 
 Supports both Pebble Round 2 and Pebble Time 2.
 
@@ -14,8 +15,7 @@ Get it from the Pebble store: [store link].
 - **Half counts too.** Optionally, give a habit two steps. Set the first mark very low, so it's easy
   to start. Inspired by [CGP Grey's Theme Journal](https://youtu.be/fSwpe8r50_o?t=95).
 - **Month view.** Look back at your months, and fill in a day you forgot.
-- **Automatic backups** and export and import your habit data as text, in case you move phones or
-  watches.
+- **Export and import** your habit data as text, in case you move phones or watches.
 - Supports **touch controls**.
 - Works locally **without a phone** after setup.
 
@@ -24,6 +24,10 @@ It's also very adjustable to your needs:
 - **Text size** can be changed to balance readability vs number of habits on screen.
 - Show either the **last 7 days**, or **this week**.
 - Don't want the _slick dot dance_ on completion? You can turn it off, which makes room for an extra habit.
+
+| Smaller text | Larger text | Regular text, without the dots |
+| :---: | :---: | :---: |
+| ![The list with smaller text: five habits on the screen](docs/images/text-smaller-round-2.png) | ![The list with larger text: three habits on the screen](docs/images/text-larger-round-2.png) | ![The list without the row of dots at the top: five habits on the screen](docs/images/no-dots-round-2.png) |
 
 ## Getting started
 
@@ -54,8 +58,9 @@ The SDK version, the emulators and the tests are in [CONTRIBUTING.md](CONTRIBUTI
 Found a bug, or have an idea? Open an [issue](https://github.com/JoostVisser/habity/issues).
 Want to send a pull request? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-I'm a professional software engineer, and I used AI to build Habity the way I use it at work:
-everything is heavily reviewed. Pull requests made with AI are welcome too, under the same rule.
+I’m a professional software engineer, and I used AI to build Habity the way I use it at work: I
+review all (architectural) decisions, and focus on both manual tests and AI reviews. Pull requests
+made with AI are welcome too, under the same rule.
 
 ## Privacy
 

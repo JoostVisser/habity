@@ -1,6 +1,6 @@
 // What a press answers and what it changes, without a watch: main_host.c has what is seen and felt
 // of it. The day is Friday 18 December 2026, with the sample habits. Their levels that day: Read 1
-// of 2, Meditate, Stretch and Journal 0 of 2, No social media 1 of 1 and Water 1 of 1.
+// of 2, Meditate, Stretch and Journal 0 of 2, No snooze 1 of 1 and Water 1 of 1.
 #include "check.h"
 #include "state.h"
 #include "sample_habits.h"

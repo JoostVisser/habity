@@ -1737,7 +1737,7 @@ static void check_scrolled(void) {
   s_scrolled = false;
 }
 
-// Six habits with the first one selected: No social media, at 188 to 216, and Stretch are tapped.
+// Six habits with the first one selected: No snooze, at 188 to 216, and Stretch are tapped.
 static void check_tap_example_rect(void) {
   s_size = &REGULAR;
   Layout start = at_rest(6, 0, HEADER_DOTS);
