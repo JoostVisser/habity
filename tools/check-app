@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// Fails unless a built app file has this ID and name, for the phone (appinfo.json) and in each watch's
+// binary, which holds its own copy for the watch's app menu:
+//   tools/check-app build/habity.pbw 08ed0160-de2c-4176-9291-f93b55203b1a "Habity"
+// Needs `unzip`.
+const { execFileSync } = require('node:child_process');
+
+// Places in the header at the start of an app's binary (PebbleProcessInfo in the SDK).
+const NAME_AT = 24;
+const NAME_BYTES = 32;
+const UUID_AT = 104;
+const UUID_BYTES = 16;
+
+const [file, uuid, name] = process.argv.slice(2);
+if (!name) {
+  console.error('usage: tools/check-app <app.pbw> <uuid> <name>');
+  process.exit(2);
+}
+
+const info = JSON.parse(unzip('appinfo.json'));
+check('appinfo.json', info.uuid, info.shortName);
+check('appinfo.json, long name', info.uuid, info.longName);
+for (const platform of info.targetPlatforms) {
+  const binary = unzip(`${platform}/pebble-app.bin`);
+  check(platform, uuidIn(binary), nameIn(binary));
+}
+
+function unzip(entry) {
+  return execFileSync('unzip', ['-p', file, entry], { maxBuffer: 16 * 1024 * 1024 });
+}
+
+function uuidIn(binary) {
+  const hex = binary.toString('hex', UUID_AT, UUID_AT + UUID_BYTES);
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
+function nameIn(binary) {
+  return binary.toString('utf8', NAME_AT, NAME_AT + NAME_BYTES).split('\0')[0];
+}
+
+function check(where, foundUuid, foundName) {
+  console.log(`${file} ${where}: ${foundUuid} ${foundName}`);
+  if (foundUuid === uuid && foundName === name) return;
+  console.error(`${file} ${where}: expected ${uuid} ${name}`);
+  process.exitCode = 1;
+}

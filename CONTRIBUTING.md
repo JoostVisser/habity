@@ -50,16 +50,20 @@ just emulator emery        # the same on the Time 2's
 just phone 192.168.1.20    # build, then install on the watch paired with this phone
 just test                  # Node tests and C host tests; needs no SDK
 just emu-s1 build/s1       # press sequence S1 on the emulator with demo habits, log in build/s1/logs
-just emulator-demo         # replace the emulator's habits with demo habits
+just emulator-demo         # Habity Demo with demo habits on the emulator, beside Habity
+just phone-demo 192.168.1.20  # the same on the watch paired with this phone
+just phone-dev 192.168.1.20   # Habity Demo without demo habits, to try a new feature on that watch
 ```
 
 The emulator commands (`emulator`, `emu-s1`, `emulator-demo`) are for Linux: they need `flock` and `/proc`.
 
-A demo build is only for the emulator: it replaces the app and deletes its habits, with all their days.
-`emulator-demo` takes a number of days, 60 to 1500 and 120 by default (docs/architecture.md, Demo data). `emu-s1` and `emulator-demo` also take `emery` as their last argument, for the Time 2's
-emulator: `just emulator-demo 120 emery`.
+**Habity Demo** is an app of its own, with its own UUID and name: it installs beside Habity and leaves Habity's
+habits alone. `phone-demo` and `emulator-demo` replace the habits in Habity Demo, also ones you added there after
+`phone-dev`; `phone-dev` keeps them. Both take a number of days, 60 to 1500 and 120 by default
+(docs/architecture.md, Demo data): `just phone-demo 192.168.1.20 900`. `emu-s1` and `emulator-demo` also take
+`emery` as their last argument, for the Time 2's emulator: `just emulator-demo 120 emery`.
 
-`emu-s1` measures frame times; its build replaces the emulator's habits with demo habits. For a
+`emu-s1` measures frame times; its build is Habity Demo with new demo habits. For a
 developer build by hand:
 
 ```sh
@@ -94,7 +98,7 @@ src/pkjs/backup-records.js     Turns the watch's records into habits and days, a
 src/pkjs/backup-text.js        Writes and reads the backup's text
 src/pkjs/backup-copies.js      The backups that the phone keeps by itself
 src/pkjs/restore.js            Puts a backup back, also when the app closes halfway
-demo/                          Demo habits, only in a demo build
+demo/                          Demo habits, only in a build with HABITY_DEMO_DAYS
 resources/fonts/               The title font, its licence and source (README.md)
 test/*.test.*                  Node tests: phone side, tools and message keys
 test/*_host.c                  C tests of src/c, on this computer
@@ -104,13 +108,14 @@ test/fakes/                    The Pebble SDK calls those need, faked
 test/fixtures/                 Test data, with the streak cases
 tools/emu-own                  Runs a command on this checkout's own emulators, without a window
 tools/emu-touch                Plays a tap, a long press or a swipe on one of those
+tools/check-app                Checks the UUID and name in a built app file
 tools/emu-lock                 Runs a command under the shared emulator lock
 tools/emu-s1                   Plays press sequence S1 on the emulator and summarises it
 tools/host-tests               Builds and runs the C tests, those of the layout and the whole app for both watches
 tools/gen-cases.mjs            Turns the fixtures into C headers for them
 tools/hz-summary.mjs           Summarises the HZ1 timing lines of a log
 package.json                   Project metadata (UUID, platforms, message keys, resources)
-wscript                        Build rules, with the two developer options and the demo build
+wscript                        Build rules, with the two developer options and the demo app
 ```
 
 SDK docs and tutorials: <https://developer.repebble.com>

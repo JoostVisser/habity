@@ -2,13 +2,13 @@
 # Plays press sequence S1 on an emulator, the Round 2's (gabbro) or the Time 2's (emery), and
 # summarises the log:
 #   tools/emu-s1 <outdir> [emery]   writes <outdir>/logs/emulator-s1.log (outdir relative to the repository root)
-# The build has demo habits (HABITY_DEMO_DAYS), which replace the emulator's: S1 starts on the opening screen
+# The build is Habity Demo with new demo habits (HABITY_DEMO_DAYS), beside the emulator's Habity: S1 starts on the opening screen
 # and needs six habits, one besides the sixth not full today (or the Selects start the celebration). Groups
 # 1.5 s apart:
 # Down ×5, Select ×6 and Up ×5 at 600 ms (each tween runs out), then Down ×5 and Up ×5 at
 # 150 ms (each press cuts the running tween short). 26 tweens, 8 of them cut.
 # It also has the frame timer in (HABITY_TIMING); afterwards build/ holds the normal app again
-# whatever build settings the caller has set, but the emulator keeps the timing build and its habits.
+# whatever build settings the caller has set, but the emulator keeps this Habity Demo and its habits.
 # The sequence and the log lines: docs/architecture.md, "Measuring frames".
 set -euo pipefail
 self=$(realpath "$0")
@@ -17,7 +17,7 @@ out=${1:?usage: tools/emu-s1 <outdir> [gabbro|emery]}
 log="$out/logs/emulator-s1.log"
 
 # The normal app: without anything the wscript reads from the environment.
-normal_build=(env -u HABITY_DEMO_DAYS -u HABITY_TIMING -u TWEEN_MS pebble build)
+normal_build=(env -u HABITY_DEMO_DAYS -u HABITY_DEMO_APP -u HABITY_TIMING -u TWEEN_MS pebble build)
 
 # Build outside the lock, then re-run this script under it for the emulator session.
 if [ -z "${HABITY_EMU_LOCKED:-}" ]; then
