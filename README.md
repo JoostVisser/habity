@@ -32,8 +32,12 @@ It's also very adjustable to your needs:
 ## Getting started
 
 1. Open Habity's settings in the Pebble app on your phone, with your watch connected.
-2. Tap **Add habit**, to add the habit.
+2. Tap **Add habit** to add a habit.
 3. Tap **Save**, and your habits appear on your watch. There's room for ten.
+
+![Two new habits below the title Habity, with today's circles still empty](docs/images/first-habits-round-2.png)
+
+(The big title makes room for your habits once you add more. Otherwise the screen looked so empty.)
 
 Then, on the watch, press Select or tap the chosen habit to mark today. Hold Select to go to the
 month view of that habit. For more controls, check the settings, under **Habity controls**.
@@ -42,7 +46,7 @@ A new day starts at 4:00 in the morning, so a late evening still counts.
 
 ## Building from source
 
-You need the [Pebble SDK](https://developer.repebble.com) and [just](https://just.systems).
+You need the [Pebble SDK](https://developer.repebble.com) and [just](https://github.com/casey/just).
 
 ```sh
 git clone https://github.com/JoostVisser/habity.git
@@ -55,8 +59,9 @@ The SDK version, the emulators and the tests are in [CONTRIBUTING.md](CONTRIBUTI
 
 ## Contributing
 
-Found a bug, or have an idea? Open an [issue](https://github.com/JoostVisser/habity/issues).
-Want to send a pull request? See [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a bug, or have an idea? Feel free to open an 
+[issue](https://github.com/JoostVisser/habity/issues).
+Pull request are welcome as well! See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 I’m a professional software engineer, and I used AI to build Habity the way I use it at work: I
 review all (architectural) decisions, and focus on both manual tests and AI reviews. Pull requests
