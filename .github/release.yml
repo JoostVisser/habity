@@ -1,0 +1,16 @@
+# The list under a release's highlights, as GitHub generates it from PR titles and labels.
+changelog:
+  exclude:
+    labels:
+      - internal
+      - dependencies
+  categories:
+    - title: New
+      labels:
+        - enhancement
+    - title: Fixes
+      labels:
+        - bug
+    - title: Other changes
+      labels:
+        - "*"
