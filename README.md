@@ -3,8 +3,10 @@
 **Habity** is a stylish habit tracker for Pebble watches. Mark your habits on your wrist, and see
 your streaks and your months.
 
-![Six habits on the Pebble Round 2: the last one open today is marked as done, and the dots at the top hop one after another, then all together](docs/images/dot-dance-round-2.gif)
-![The month view of the habit Read: every day of December, empty, half or full, and its streak](docs/images/month-round-2.png)
+<p align="center">
+  <img src="docs/images/dot-dance-round-2.gif" width="40%" alt="Six habits on the Pebble Round 2: the last one open today is marked as done, and the dots at the top hop one after another, then all together">
+  <img src="docs/images/month-round-2.png" width="40%" alt="The month view of the habit Read: every day of December, empty, half or full, and its streak">
+</p>
 
 Supports both Pebble Round 2 and Pebble Time 2.
 (The Time 2 version was only tried on the emulator so far. Reports are welcome!)
@@ -41,7 +43,8 @@ It's also very adjustable to your needs:
 (The big title makes room for your habits once you add more. Otherwise the screen looked so empty.)
 
 Then, on the watch, press Select or tap the chosen habit to mark today. Do it again on a full
-day to clear it. Hold Select to go to the month view of that habit. For more controls, check the settings, under **Habity controls**.
+day to clear it. Hold Select to go to the month view of that habit.
+For more controls, check the settings, under **Habity controls**.
 
 A new day starts at 4:00 in the morning, so a late evening still counts.
 
