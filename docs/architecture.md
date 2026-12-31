@@ -347,7 +347,8 @@ nothing by itself, on the watch or the phone.
 Known:
 
 - What is marked later on a day is in the next backup.
-- The copies are on this phone only. Removing Habity deletes them (tried on a phone). An update of the app should
+- Habity keeps the copies on this phone only, but the phone's own backup may take them: the Pebble app's Android
+  source allows that. Removing Habity deletes them (tried on a phone). An update of the app should
   leave them, which wasn't tried.
 - The next such change, however much later, replaces the previous copy: a second wrong restore, or a reset after
   damaged days, which leaves the last incomplete backup and not the complete one from before the damage. Accepted.
