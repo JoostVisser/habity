@@ -86,7 +86,7 @@ its data. Agents always use it. Without it, commands use the shared emulators, o
   too.
 - **Review before the PR.** At least two independent reviews of the whole change, each by a reviewer that
   didn't write it: a fresh agent session or a person. The second one reads the change after the first one's
-  fixes. Fix or answer each finding in the PR. CodeRabbit comes on top of these two.
+  fixes. Fix or answer each finding in the PR.
 - **Report only what ran.** Say what you tested, and on which watch or emulator. Say what you couldn't run
   too.
 - **Keep it short.** A summary of a few sentences and a before/after table. The rest goes in the template's
