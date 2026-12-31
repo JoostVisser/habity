@@ -29,9 +29,35 @@ just test     # runs all tests; needs no SDK
 
 - One topic per pull request. For a new feature, open an issue first.
 - A pull request needs green CI and a review by Joost, who merges it.
+- The title becomes a line in the release notes, so write it as a user would read it, without `feat:` or `fix:`.
+  Good: "Change an earlier day from the month view". Bad: "fix: month view cursor state".
+- A change that users don't notice gets the label `internal`, which leaves it out of the notes, as
+  `dependencies` and `documentation` do. Joost sets the labels.
 - Message key numbers in `package.json` never change and are never reused, and neither does the app's UUID:
   a new UUID starts without the user's habits.
 - `CLAUDE.md` holds the other rules for the code. They are written for agents, and go for people too.
+
+## Making a release
+
+For Joost, or an agent he asks. Only Joost publishes, on GitHub and in the store.
+
+1. A pull request raises the version: `npm version <version> --no-git-tag-version` changes `package.json` and
+   `package-lock.json`. It gets the label `internal`.
+2. After its merge, check out that commit of `main` with no local changes, run `just build`, and try the app.
+3. Draft 2 to 6 highlights from the pull requests merged since the last tag, in users' words. Joost edits them.
+4. Make a draft of the GitHub release with tag `v<version>`: the highlights above GitHub's generated list, and
+   `habity.pbw` attached. The build names the file in `build/` after the checkout's folder: if it has another
+   name, copy it to `habity.pbw` first.
+
+   ```sh
+   gh release create v<version> build/habity.pbw --draft --target <full commit SHA> \
+     --title v<version> --notes-file <highlights file> --generate-notes
+   ```
+
+5. Joost publishes the release and uploads the same file to the store.
+
+The first release has no earlier tag: its notes say in a few lines what Habity does. Leave out
+`--generate-notes`. If `package.json` already has its version, skip step 1.
 
 ## Building and running
 

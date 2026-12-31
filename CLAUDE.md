@@ -39,6 +39,7 @@ Code reads top to bottom: callers first, the helpers they call below them.
 - Push a feature branch and open a PR; the maintainer reviews and merges; agents never merge.
 - Before opening a PR, get two independent reviews of `git diff origin/main...HEAD`, one after the other, each
   by a fresh agent that didn't write the change. Fix or answer every finding, and list them in the PR.
+- PR titles, labels and releases: `CONTRIBUTING.md`, "Pull requests" and "Making a release".
 - PR descriptions follow `.github/pull_request_template.md`: only the summary and its table are open, the rest
   stays collapsed.
 
