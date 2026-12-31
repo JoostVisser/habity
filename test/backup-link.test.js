@@ -7,11 +7,14 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { createLink } = require('../src/pkjs/backup-link');
+const { toRecords } = require('../src/pkjs/backup-records');
 const { readBackup } = require('../src/pkjs/backup-text');
+const { PALETTE } = require('../src/pkjs/settings');
 const { messageKeys } = require('../package.json').pebble;
 const shared = require('./fixtures/backup-records.json');
 
 const BLOCK_54 = 19872; // 2024-05-29 to 2025-05-31
+const SLOT_ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const FIRST_DAY = 20441; // 2025-12-19, of the window that ends on 2026-12-18
 
 test('the bytes the watch makes become its habits and days', () => {
@@ -150,8 +153,8 @@ test('a refusal or bytes that make no sense give no text', () => {
   noResult.link.received(without);
   assert.equal(noResult.results[0].error, 'refused');
   const heads = {
-    'another version': [3, ...head().slice(1)],
-    'a byte short': head().slice(0, 19)
+    'another version': [2, ...head().slice(1)],
+    'a byte short': head().slice(0, 29)
   };
   for (const [name, data] of Object.entries(heads)) {
     const other = start();
@@ -209,6 +212,26 @@ test('a habit that can\'t be read is missing', () => {
   const { backup } = readBackup(exported([3, 2, 0, ...habit(4)], { slots: [4], missing: [2] }));
   assert.deepEqual(backup.missing, [2]);
   assert.deepEqual(backup.habits.map(({ slot }) => slot), [4]);
+});
+
+test('the text has the habits in the stored order, and a restore puts them in the slots of their places', () => {
+  const stored = { slots: [0, 1, 2], order: [2, 0, 1, 3, 4, 5, 6, 7, 8, 9], shownOrder: [1, 0, 2, 3, 4, 5, 6, 7, 8, 9] };
+  const records = [...habit(0, { days: { [FIRST_DAY]: 1 } }), ...habit(1, { days: { [FIRST_DAY + 1]: 1 } }),
+    ...habit(2, { start: FIRST_DAY - 3 }), ...block(2, 55, { [FIRST_DAY - 3]: 2 })];
+  const text = exported(records, stored);
+  const read = readBackup(text).backup.habits;
+  assert.deepEqual(read.map(({ slot }) => slot), [0, 1, 2]);
+  assert.deepEqual(read.map(({ first }) => first), [FIRST_DAY - 3, FIRST_DAY, FIRST_DAY + 1]); // was in 2, 0 and 1
+  assert.deepEqual(read.map(doneDays), [{ [iso(FIRST_DAY - 3)]: 2 }, { [iso(FIRST_DAY)]: 1 }, { [iso(FIRST_DAY + 1)]: 1 }]);
+  assert.deepEqual(text.match(/^Habit \d/gm), ['Habit 1', 'Habit 2', 'Habit 3']);
+  const restored = toRecords(readBackup(text).backup, PALETTE);
+  assert.deepEqual(restored.map(({ kind, slot }) => [kind, slot]), [[1, 0], [2, 0], [1, 1], [1, 2]]);
+});
+
+test('a missing habit is named by its place in the list', () => {
+  const text = exported([3, 0, 0, ...habit(1), 3, 2, 0],
+    { slots: [1], missing: [0, 2], order: [5, 2, 1, 0, 3, 4, 6, 7, 8, 9] });
+  assert.deepEqual(text.match(/^(Habit|Missing: habit) \d/gm), ['Habit 3', 'Missing: habit 2', 'Missing: habit 4']);
 });
 
 test('a backup without a habit that the watch has is never given: it starts over', () => {
@@ -365,11 +388,13 @@ function answer(message, { data, next = -1, state = 0, result = 1 }) {
   return data && data.length ? { ...payload, BackupData: data } : payload;
 }
 
-function head({ slots = [0], missing = [], unsaved = 0, weekStart = 0, listDays = 0, textSize = 0 } = {}) {
+function head({ slots = [0], missing = [], unsaved = 0, weekStart = 0, listDays = 0, textSize = 0,
+  order = SLOT_ORDER, shownOrder = order } = {}) {
   const mask = (list) => list.reduce((bits, slot) => bits | (1 << slot), 0);
   const u16 = (value) => [value & 255, value >> 8];
-  return [2, 0, 69, 81, ...u16(mask(slots)), ...u16(mask(missing)), 0, 0, 0, 0, unsaved, weekStart, listDays, textSize,
-    0, weekStart, listDays, textSize];
+  const packed = (list) => [0, 2, 4, 6, 8].map((i) => list[i] + 16 * list[i + 1]);
+  return [3, 0, 69, 81, ...u16(mask(slots)), ...u16(mask(missing)), 0, 0, 0, 0, unsaved, weekStart, listDays, textSize,
+    0, weekStart, listDays, textSize, ...packed(order), ...packed(shownOrder)];
 }
 
 // Its record, in a window that ends on 18 December 2026.

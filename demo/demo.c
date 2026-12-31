@@ -61,6 +61,7 @@ static bool replace_all(Store *store, int32_t today, int days) {
     if (!add_habit(store, i, today, days)) return false;
   }
   store->header = HEADER_DOTS;
+  slot_order(store->order);
   return persist_save_meta(store);
 }
 

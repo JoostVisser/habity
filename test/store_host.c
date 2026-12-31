@@ -191,10 +191,11 @@ static void check_meta(const Meta *meta, int header, int side, uint32_t id, int 
 static void check_meta_codec(void) {
   uint8_t bytes[META_BYTES + 1] = {0};
   encode_meta(&(Meta){.header = HEADER_NONE, .side = 1, .id = 0x7a1b2c3d, .week_start = WEEK_FROM_SUNDAY,
-                      .list_days = LIST_THIS_WEEK, .text_size = TEXT_LARGER},
+                      .list_days = LIST_THIS_WEEK, .text_size = TEXT_LARGER,
+                      .order = {2, 0, 1, 3, 4, 5, 6, 7, 8, 9}},
               bytes);
-  // The first seven, eight, and nine, are those of earlier builds' meta, which read them from this one too.
-  const uint8_t expected[] = {3, 1, 1, 0x3d, 0x2c, 0x1b, 0x7a, 6, 1, 3};
+  // The first seven, eight, nine and ten are those of earlier builds' meta, which read them from this one too.
+  const uint8_t expected[] = {3, 1, 1, 0x3d, 0x2c, 0x1b, 0x7a, 6, 1, 3, 2, 0, 1, 3, 4, 5, 6, 7, 8, 9};
   CHECK_INT(META_BYTES, sizeof(expected));
   CHECK(memcmp(bytes, expected, sizeof(expected)) == 0);
   Meta meta;
@@ -216,7 +217,7 @@ static void check_meta_codec(void) {
   check_meta(&meta, HEADER_NONE, 0, 0, WEEK_FROM_MONDAY, LIST_LAST_DAYS, TEXT_AUTO);
 
   // An unknown value gives the default of that choice only.
-  CHECK(decode_meta(&meta, (const uint8_t[]){3, HEADER_VALUES, 1, 5, 0, 0, 0, 5, 1, 2}, META_BYTES));
+  CHECK(decode_meta(&meta, (const uint8_t[]){3, HEADER_VALUES, 1, 5, 0, 0, 0, 5, 1, 2}, 10));
   check_meta(&meta, HEADER_DOTS, 1, 5, WEEK_FROM_SATURDAY, LIST_THIS_WEEK, TEXT_REGULAR);
   const uint8_t unknown[] = {1, 4, 7, 200};
   for (int i = 0; i < 4; i++) {
@@ -244,8 +245,35 @@ static void check_meta_codec(void) {
     if (size != 2) CHECK(!decode_meta(&meta, bytes, size));
   }
   CHECK(!decode_meta(&meta, (const uint8_t[]){2, 1}, 2));
-  CHECK(!decode_meta(&meta, (const uint8_t[]){4, 1, 0, 5, 0, 0, 0, 0, 0, 0}, META_BYTES));
-  CHECK(!decode_meta(&meta, (const uint8_t[]){3, 1, 2, 5, 0, 0, 0, 0, 0, 0}, META_BYTES));
+  CHECK(!decode_meta(&meta, (const uint8_t[]){4, 1, 0, 5, 0, 0, 0, 0, 0, 0}, 10));
+  CHECK(!decode_meta(&meta, (const uint8_t[]){3, 1, 2, 5, 0, 0, 0, 0, 0, 0}, 10));
+}
+
+// The order, after a choice that isn't its default: that one stays whatever the order's bytes are.
+static void check_order_codec(void) {
+  Meta meta = {.header = HEADER_NONE, .side = 1, .id = 5, .week_start = WEEK_FROM_SUNDAY,
+               .list_days = LIST_THIS_WEEK, .text_size = TEXT_LARGER,
+               .order = {2, 0, 1, 3, 4, 5, 6, 7, 8, 9}};
+  uint8_t bytes[META_BYTES + 1] = {0};
+  encode_meta(&meta, bytes);
+  Meta back = {0};
+  for (int size = META_BYTES; size <= META_BYTES + 1; size++) {
+    CHECK(decode_meta(&back, bytes, size));
+    check_meta(&back, HEADER_NONE, 1, 5, WEEK_FROM_SUNDAY, LIST_THIS_WEEK, TEXT_LARGER);
+    CHECK(memcmp(back.order, meta.order, SLOTS) == 0);
+  }
+
+  // An earlier build's ten bytes, one that was cut off, a slot twice, one that there isn't, and zeros.
+  static const uint8_t SLOT_ORDER[SLOTS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+  const struct { int size, place, slot; } invalid[] = {{10, 0, 2}, {19, 0, 2}, {20, 1, 2}, {20, 9, 10}, {20, 0, 0}};
+  for (int i = 0; i < 5; i++) {
+    encode_meta(&meta, bytes);
+    bytes[10 + invalid[i].place] = (uint8_t)invalid[i].slot;
+    if (i == 4) memset(bytes + 10, 0, SLOTS);
+    CHECK(decode_meta(&back, bytes, invalid[i].size));
+    check_meta(&back, HEADER_NONE, 1, 5, WEEK_FROM_SUNDAY, LIST_THIS_WEEK, TEXT_LARGER);
+    CHECK(memcmp(back.order, SLOT_ORDER, SLOTS) == 0);
+  }
 }
 
 static void check_habit_codec(void) {
@@ -324,6 +352,7 @@ int main(void) {
   check_long_jump(5000, 0);
   check_cycle();
   check_meta_codec();
+  check_order_codec();
   check_habit_codec();
   return checks_done("store");
 }

@@ -30,7 +30,8 @@ test('an untouched Save sends the watch\'s habits as they are, and nothing of th
   const [msg] = phone.sent;
   SIX.forEach(({ slot, name, color, maxLevel }) => assert.deepEqual(
     [msg[10100 + slot], msg[10116 + slot], msg[10132 + slot]], [name, PALETTE[color], maxLevel]));
-  assert.equal(Object.keys(msg).length, 6 * 3 + 5);
+  assert.deepEqual(msg[10161], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(Object.keys(msg).length, 6 * 3 + 6);
 });
 
 test('an untouched Save leaves a habit that can\'t be read alone', () => {
@@ -57,7 +58,7 @@ test('a watch that started over shows no habits, whatever the phone still has of
   const page = pageOf(phone.open());
   assert.deepEqual([shownNames(page), page.items.Header.get()], [[], '0']);
   phone.close(saved(page));
-  assert.deepEqual(Object.keys(phone.sent[0]).map(Number), [10148, 10149, 10158, 10159, 10160]);
+  assert.deepEqual(Object.keys(phone.sent[0]).map(Number), [10148, 10149, 10158, 10159, 10160, 10161]);
   page.tap('AddHabit');
   assert.equal(page.isHidden(0), false);
 });
@@ -120,6 +121,33 @@ test('a Save that still waits is on the page, also when the watch gets it before
     assert.equal(settings.toMessage(saved(page), messageKeys)[10105], '');
   }
   assert.deepEqual(shownNames(pageOf(phone.open(headOf(SIX)))), SIX.map(({ name }) => name)); // the watch knows better by now
+});
+
+test('a Save with another order that still waits is on the page', () => {
+  const phone = loadPhone();
+  phone.open(headOf(SIX, { order: [1, 0, 2, 3, 4, 5, 6, 7, 8, 9] }));
+  const page = pageOf(phone.userData());
+  assert.equal(page.items.Order.get(), '1023456789'); // the watch's
+  page.openRow('Heading2');
+  page.tap('MoveUp2');
+  page.tap('MoveUp2');
+  phone.close(saved(page));
+  assert.deepEqual(phone.sent[0][10161], [2, 1, 0, 3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(pageOf(phone.open(headOf(SIX))).items.Order.get(), '2103456789');
+  phone.ack();
+  assert.equal(pageOf(phone.open(headOf(SIX))).items.Order.get(), '0123456789');
+});
+
+test('a new habit in a slot above the others is the last one, also on the watch after Save', () => {
+  const habits = [0, 2, 3, 4, 5, 6, 7, 8, 9].map((slot) => ({ slot, name: `Habit in ${slot}`, color: 2, maxLevel: 1 }));
+  const phone = loadPhone();
+  const page = pageOf(phone.open(headOf(habits)));
+  page.tap('AddHabit');
+  page.type(1, 'Swim');
+  phone.close(saved(page));
+  assert.equal(phone.sent[0][messageKeys.Name + 1], 'Swim');
+  assert.deepEqual(phone.sent[0][messageKeys.Order], [0, 2, 3, 4, 5, 6, 7, 8, 9, 1]);
+  assert.deepEqual(pageOf(phone.open(headOf(habits))).slotsShown(), [0, 2, 3, 4, 5, 6, 7, 8, 9, 1]);
 });
 
 test('a Save from one page is on the next one, also when that one was opened first and still waits', () => {
@@ -190,7 +218,9 @@ test('the page gets a line for each thing that its backup lacks, and none for a 
   assert.deepEqual(phone.openPage(shared.recordsAnswer).backupMissing, []);
 
   const head = Buffer.from(shared.headAnswer, 'hex');
-  head.writeUInt16LE(1 << 2, 6); // habit 3 can't be read
+  head.writeUInt16LE(1 << 2, 6); // slot 2 can't be read
+  head[21] = 0x34; // and is the fifth in the list, slot 4 the third
+  head[22] = 0x52;
   const records = Buffer.from(shared.recordsAnswer, 'hex');
   records[3 + 11] = 255; // four days of the first habit
   phone.show();
@@ -198,7 +228,7 @@ test('the page gets a line for each thing that its backup lacks, and none for a 
   phone.answer(records.toString('hex') + '030200', -2); // and a change that wasn't saved
   const page = phone.page();
   assert.deepEqual(page.backupMissing, [
-    'Habit 3 can\'t be read and isn\'t in this backup.',
+    'Habit 5 can\'t be read and isn\'t in this backup.',
     '4 days can\'t be read and are empty in this backup.',
     'The last changes couldn\'t be saved and may be missing from this backup.'
   ]);
@@ -709,13 +739,15 @@ function names(list) {
 
 // The head of a watch that shows these habits, {slot, name, color: its number, maxLevel} each, in hex. stored:
 // other slots of which something is still there, unreadable: those with a habit that can't be read, settings: the header,
-// week start, list's days and text size, as numbers.
-function headOf(habits, { stored = [], unreadable = [], settings: values = [0, 0, 0, 0] } = {}) {
+// week start, list's days and text size, as numbers, order: the slot at each place in the list.
+function headOf(habits, { stored = [], unreadable = [], settings: values = [0, 0, 0, 0],
+  order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } = {}) {
   const maskOf = (slots) => slots.reduce((mask, slot) => mask | (1 << slot), 0);
   const head = Buffer.from(shared.headAnswer, 'hex').subarray(0, 20);
   head.writeUInt16LE(maskOf([...habits.map(({ slot }) => slot), ...stored]), 4);
   head.writeUInt16LE(maskOf(unreadable), 6);
-  return Buffer.concat([head.subarray(0, 16), Buffer.from(values), ...habits.map(({ slot, name, color, maxLevel }) =>
+  const places = Buffer.from([0, 2, 4, 6, 8].map((i) => order[i] + 16 * order[i + 1]));
+  return Buffer.concat([head.subarray(0, 16), Buffer.from(values), places, places, ...habits.map(({ slot, name, color, maxLevel }) =>
     Buffer.concat([Buffer.from([5, slot, 2 + Buffer.byteLength(name), color, maxLevel]), Buffer.from(name)]))]).toString('hex');
 }
 

@@ -1,5 +1,6 @@
 #include "settings_message.h"
 
+static const uint8_t *read_order(DictionaryIterator *message);
 static const char *read_text(DictionaryIterator *message, uint32_t key);
 static bool read_max_level(DictionaryIterator *message, uint32_t key, int32_t *value);
 
@@ -10,6 +11,7 @@ SettingsMessage settings_read(DictionaryIterator *message) {
   settings.has_week_start = message_int(message, MESSAGE_KEY_WeekStart, &settings.week_start);
   settings.has_list_days = message_int(message, MESSAGE_KEY_ListDays, &settings.list_days);
   settings.has_text_size = message_int(message, MESSAGE_KEY_TextSize, &settings.text_size);
+  settings.order = read_order(message);
   for (int i = 0; i < SLOTS; i++) {
     SlotSettings *slot = &settings.slots[i];
     slot->name = read_text(message, MESSAGE_KEY_Name + i);
@@ -17,6 +19,12 @@ SettingsMessage settings_read(DictionaryIterator *message) {
     slot->has_max_level = read_max_level(message, MESSAGE_KEY_MaxLevel + i, &slot->max_level);
   }
   return settings;
+}
+
+static const uint8_t *read_order(DictionaryIterator *message) {
+  const Tuple *tuple = dict_find(message, MESSAGE_KEY_Order);
+  if (!tuple || tuple->type != TUPLE_BYTE_ARRAY || tuple->length != SLOTS) return NULL;
+  return tuple->value->data;
 }
 
 static const char *read_text(DictionaryIterator *message, uint32_t key) {

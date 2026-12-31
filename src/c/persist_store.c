@@ -23,7 +23,7 @@ static bool s_load_failed;
 // The slots where the load found no record, and nothing is written yet. A lookup that failed looks
 // the same.
 static uint16_t s_not_seen;
-// The habits and the four choices as storage holds them: the days that leave a window are in here and
+// The habits, the four choices and the order as storage holds them: the days that leave a window are in here and
 // not in the habit to write.
 static Store s_saved;
 static int32_t s_state; // persist_state
@@ -59,6 +59,7 @@ LoadResult persist_load(Store *store) {
   s_load_failed = false;
   bool meta_there = persist_exists(KEY_META);
   Meta meta = {0};
+  slot_order(meta.order);
   bool meta_read = meta_there && read_meta(&meta);
   s_meta_doubtful = !meta_read;
   s_side = meta.side;
@@ -79,6 +80,7 @@ LoadResult persist_load(Store *store) {
   store->week_start = meta.week_start;
   store->list_days = meta.list_days;
   store->text_size = meta.text_size;
+  memcpy(store->order, meta.order, SLOTS);
   s_not_seen = (uint16_t)~stored;
   s_saved = *store;
   s_removed = 0;
@@ -98,6 +100,7 @@ LoadResult persist_load(Store *store) {
 
 static LoadResult load_failed(Store *store) {
   memset(store, 0, sizeof(*store));
+  slot_order(store->order);
   s_saved = *store;
   s_load_failed = true;
   return LOAD_FAILED;
@@ -361,6 +364,7 @@ ImportResult persist_import_finish(const Meta *import) {
   if (s_load_failed) return IMPORT_NOT_SAVED;
   Meta meta = *import;
   meta.side = !s_side;
+  slot_order(meta.order); // a backup's first habit goes to slot 0
   uint8_t bytes[META_BYTES];
   encode_meta(&meta, bytes);
   if (!write_key(KEY_META, bytes, META_BYTES)) {
@@ -387,18 +391,21 @@ static uint32_t archive_key(int side, int slot, int32_t block) {
 static bool write_meta(const Store *store) {
   Meta meta = {.header = store->header, .side = s_side, .id = s_id, .week_start = store->week_start,
                .list_days = store->list_days, .text_size = store->text_size};
+  memcpy(meta.order, store->order, SLOTS);
   uint8_t bytes[META_BYTES];
   encode_meta(&meta, bytes);
   if (!write_key(KEY_META, bytes, META_BYTES)) return false;
   s_meta_doubtful = false;
   if (store->header != s_saved.header || store->week_start != s_saved.week_start ||
-      store->list_days != s_saved.list_days || store->text_size != s_saved.text_size) {
+      store->list_days != s_saved.list_days || store->text_size != s_saved.text_size ||
+      memcmp(store->order, s_saved.order, SLOTS) != 0) {
     s_state++;
   }
   s_saved.header = store->header;
   s_saved.week_start = store->week_start;
   s_saved.list_days = store->list_days;
   s_saved.text_size = store->text_size;
+  memcpy(s_saved.order, store->order, SLOTS);
   return true;
 }
 

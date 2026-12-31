@@ -108,6 +108,7 @@ var FIELDS = [
   '  background: #595959; color: #fff; font: inherit; font-weight: 600; letter-spacing: normal;',
   '  text-transform: none; }',
   '#main-form button.primary { background: #ff6a33; color: #1a0800; }',
+  '#main-form button[aria-disabled="true"] { background: #3a3a3a; color: #8a8a8a; }',
   '#main-form .field { margin-top: 16px; }',
   '#main-form .field:first-child { margin-top: 0; }',
   '#main-form label { padding: 0; }',
@@ -123,7 +124,8 @@ var FIELDS = [
   '#main-form textarea { margin: 0 0 12px; resize: none; font: 11px/1.5 monospace;',
   '  -webkit-user-select: text; user-select: text; }',
 
-  // A saved backup: when it was made and what it is, then its two buttons beside each other.
+  // A saved backup: when it was made and what it is, then its two buttons beside each other, as Move up
+  // and Move down are.
   '#main-form .copy p { margin: 18px 0 8px; font-weight: 600; }',
   '#main-form .copy div + div { font-size: 14px; font-weight: 400; color: #bdbdbd; }',
   '#main-form .pair { display: flex; }',

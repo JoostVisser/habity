@@ -7,6 +7,8 @@
 function createFrame(document, form, tabs, saveElement) {
   var list = make('div', 'tabs');
   var middle = make('div', 'middle'); // what scrolls
+  var spaceAbove = make('div', ''); // in what scrolls, for a row's keepInPlace()
+  var spaceBelow = make('div', '');
   var bar = make('div', 'save-bar');
   var status = make('div', 'status');
   var shown = 0;
@@ -14,7 +16,9 @@ function createFrame(document, form, tabs, saveElement) {
 
   list.setAttribute('role', 'tablist');
   status.setAttribute('role', 'status');
+  middle.appendChild(spaceAbove);
   var parts = tabs.map(makeTab);
+  middle.appendChild(spaceBelow);
   bar.appendChild(status);
   bar.appendChild(saveElement);
   form.appendChild(list);
@@ -70,6 +74,7 @@ function createFrame(document, form, tabs, saveElement) {
     if (i === shown) return;
     shown = i;
     render();
+    setSpace(0);
     middle.scrollTop = 0;
   }
 
@@ -117,20 +122,34 @@ function createFrame(document, form, tabs, saveElement) {
       section.classList.remove('section');
       section.classList.add('row');
 
-      var row = { button: button, title: title, close: close, show: show, addNote: addNote };
+      var row = { button: button, title: title, close: close, show: show, addNote: addNote, keepInPlace: keepInPlace };
       var isOpen = false;
       rows.push(row);
       button.addEventListener('click', tap);
       close();
       return row;
 
-      // A row that closes above it doesn't move this one away from the finger.
       function tap() {
-        var top = topOf(button);
-        if (isOpen) close();
-        else open();
-        middle.scrollTop += topOf(button) - top;
+        scrollAlong(isOpen ? close : open);
         if (isOpen) bringIntoView();
+      }
+
+      // Runs change(), which can give this row another place, and keeps it under the finger for the next tap.
+      // Where the page can't scroll any further there is empty space, until a row opens or closes, or another tab.
+      function keepInPlace(change) {
+        var left = scrollAlong(change);
+        setSpace(left);
+        if (left > 0) middle.scrollTop += left;
+      }
+
+      // Runs change(), which can move this row or close one above it, and scrolls along. Returns how far the row
+      // is still too low, or below 0 too high: at an end of the page.
+      function scrollAlong(change) {
+        var top = topOf(button);
+        setSpace(0);
+        change();
+        middle.scrollTop += topOf(button) - top;
+        return topOf(button) - top;
       }
 
       // All of it, or as much as there is room for below its title.
@@ -168,10 +187,17 @@ function createFrame(document, form, tabs, saveElement) {
 
       function setOpen(on) {
         isOpen = on;
+        setSpace(0);
         button.setAttribute('aria-expanded', String(on));
         panel.classList.toggle('hide', !on);
       }
     }
+  }
+
+  // Above 0 below what scrolls, below 0 above it.
+  function setSpace(height) {
+    spaceAbove.style.height = Math.max(-height, 0) + 'px';
+    spaceBelow.style.height = Math.max(height, 0) + 'px';
   }
 
   function topOf(element) {
@@ -193,9 +219,9 @@ function createFrame(document, form, tabs, saveElement) {
   }
 }
 
-// What differs from the page as it opened. opened, and what the returned function gets: {habits: per
-// slot {name, color, steps} or null when none shows, settings: {Header: '0', ...}}. So a habit added and
-// removed again is no change, and one without a name is.
+// What differs from the page as it opened. opened, and what the returned function gets: {habits: {slot, name,
+// color, steps} of each one that shows, from top to bottom, settings: {Header: '0', ...}}. So a habit added
+// and removed again is no change, nor is one moved and put back, and one without a name is.
 function createChanges(opened) {
   var before = comparable(opened);
   return function (state) {
@@ -206,7 +232,7 @@ function createChanges(opened) {
   function comparable(state) {
     return {
       habits: JSON.stringify(state.habits.map(function (habit) {
-        return habit && [habit.name.trim(), habit.color, habit.steps];
+        return [habit.slot, habit.name.trim(), habit.color, habit.steps];
       })),
       settings: JSON.stringify(state.settings)
     };
