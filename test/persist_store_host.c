@@ -13,7 +13,7 @@
 
 #define TODAY 20805
 
-static const char *const NAMES[] = {"Read", "Meditate", "Stretch", "Journal", "No social media", "Water"};
+static const char *const NAMES[] = {"Read", "Meditate", "Stretch", "Journal", "No snooze", "Water"};
 
 static void check_format(void);
 static void check_storage_not_opened(void);

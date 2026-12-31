@@ -28,7 +28,7 @@ static int demo_level(int slot, int32_t day, int32_t today);
 // Only the first isn't full today: one Select on the opening screen finishes the day.
 static const DemoHabit HABITS[DEMO_HABITS] = {
     {"Read", "purple", 2},  {"Meditate", "teal", 2},        {"Stretch", "orange", 2},
-    {"Journal", "blue", 2}, {"No social media", "pink", 1}, {"Water", "yellow", 1},
+    {"Journal", "blue", 2}, {"No snooze", "pink", 1},       {"Water", "yellow", 1},
 };
 
 bool demo_seed(int32_t today, int days, int32_t build) {

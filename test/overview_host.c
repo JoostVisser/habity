@@ -236,7 +236,7 @@ int main(void) {
   CHECK_INT(overview.days, 7);
   CHECK_INT(overview.count, 6);
 
-  const char *names[] = {"Read", "Meditate", "Stretch", "Journal", "No social media", "Water"};
+  const char *names[] = {"Read", "Meditate", "Stretch", "Journal", "No snooze", "Water"};
   const char *colors[] = {"purple", "teal", "orange", "blue", "pink", "yellow"};
   const int max_levels[] = {2, 2, 2, 2, 1, 1};
   const int streaks[] = {2, 3, 5, 2, 5, 3};
