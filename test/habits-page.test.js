@@ -592,7 +592,7 @@ test('page: a colour that comes free is used again, in the slot colours\' order'
 
 test('page: with every colour in use, a colour that fewer habits have wins over the slot\'s own', () => {
   // All eight colours, orange twice: purple is the first that one habit has, teal is the tenth slot's own.
-  const colors = ['purple', 'teal', 'orange', 'blue', 'pink', 'yellow', 'red', 'green', 'orange'];
+  const colors = ['purple', 'teal', 'orange', 'yellow', 'pink', 'blue', 'red', 'green', 'orange'];
   const env = fakePage(TEN.slice(0, 9), '', undefined, {},
     Object.fromEntries(colors.map((color, i) => [`Color[${i}]`, color])));
   env.tap('AddHabit');

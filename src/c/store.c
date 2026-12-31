@@ -16,7 +16,7 @@ const char *const PALETTE[PALETTE_COUNT] = {"red",  "orange", "yellow", "green",
 
 // A new habit's, by slot. The settings page has the same ones (SLOT_COLORS in settings.js).
 static const char *const SLOT_COLORS[SLOTS] = {"purple", "teal", "orange", "yellow", "pink",
-                                               "blue", "red",  "green",  "purple", "teal"};
+                                               "blue",   "red",  "green",  "purple", "teal"};
 
 static bool before_window(const Habit *habit, int32_t day);
 static void move_window(Habit *habit, int32_t to);
