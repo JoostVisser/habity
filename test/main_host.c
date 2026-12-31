@@ -3172,13 +3172,16 @@ static void moved_with_the_month_open(void) {
   CHECK_STR(shown.overview.habits[shown.row].name, "Read");
 }
 
-// Nine bytes, a slot twice, and as text.
+// Nine bytes, eleven of which the first ten are an order, a slot twice, and as text.
 static void order_not_valid(void) {
   static const uint8_t order[SLOTS] = {1, 0, 2, 3, 4, 5, 6, 7, 8, 9};
   send_order(order);
   int writes = s_writes;
   add_number(MESSAGE_KEY_Format, TUPLE_INT, 4, 1);
   add_field(MESSAGE_KEY_Order, TUPLE_BYTE_ARRAY, "\0\1\2\3\4\5\6\7\x8", SLOTS - 1);
+  send_message();
+  add_number(MESSAGE_KEY_Format, TUPLE_INT, 4, 1);
+  add_field(MESSAGE_KEY_Order, TUPLE_BYTE_ARRAY, "\0\1\2\3\4\5\6\7\x8\x9\0", SLOTS + 1);
   send_message();
   send_order((const uint8_t[]){0, 1, 2, 3, 4, 5, 6, 7, 8, 8});
   add_number(MESSAGE_KEY_Format, TUPLE_INT, 4, 1);

@@ -7,7 +7,7 @@
 function createFrame(document, form, tabs, saveElement) {
   var list = make('div', 'tabs');
   var middle = make('div', 'middle'); // what scrolls
-  var spaceAbove = make('div', ''); // in what scrolls, for a row's move()
+  var spaceAbove = make('div', ''); // in what scrolls, for a row's keepInPlace()
   var spaceBelow = make('div', '');
   var bar = make('div', 'save-bar');
   var status = make('div', 'status');
@@ -122,7 +122,7 @@ function createFrame(document, form, tabs, saveElement) {
       section.classList.remove('section');
       section.classList.add('row');
 
-      var row = { button: button, title: title, close: close, show: show, addNote: addNote, move: move };
+      var row = { button: button, title: title, close: close, show: show, addNote: addNote, keepInPlace: keepInPlace };
       var isOpen = false;
       rows.push(row);
       button.addEventListener('click', tap);
@@ -130,21 +130,21 @@ function createFrame(document, form, tabs, saveElement) {
       return row;
 
       function tap() {
-        keepInPlace(isOpen ? close : open);
+        scrollAlong(isOpen ? close : open);
         if (isOpen) bringIntoView();
       }
 
-      // Runs change(), which gives this row another place, and keeps it under the finger for the next tap. Where
-      // the page can't scroll any further there is empty space, until the next tap on a row or a tab.
-      function move(change) {
-        var left = keepInPlace(change);
+      // Runs change(), which can give this row another place, and keeps it under the finger for the next tap.
+      // Where the page can't scroll any further there is empty space, until a row opens or closes, or another tab.
+      function keepInPlace(change) {
+        var left = scrollAlong(change);
         setSpace(left);
         if (left > 0) middle.scrollTop += left;
       }
 
       // Runs change(), which can move this row or close one above it, and scrolls along. Returns how far the row
       // is still too low, or below 0 too high: at an end of the page.
-      function keepInPlace(change) {
+      function scrollAlong(change) {
         var top = topOf(button);
         setSpace(0);
         change();
@@ -187,6 +187,7 @@ function createFrame(document, form, tabs, saveElement) {
 
       function setOpen(on) {
         isOpen = on;
+        setSpace(0);
         button.setAttribute('aria-expanded', String(on));
         panel.classList.toggle('hide', !on);
       }

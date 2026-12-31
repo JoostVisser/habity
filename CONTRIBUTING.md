@@ -116,7 +116,7 @@ src/c/                         The watch app (its modules: docs/architecture.md,
 src/pkjs/index.js              PebbleKit JS (phone-side): wiring for the settings page
 src/pkjs/settings.js           Settings message and its sender (retries, pending resend)
 src/pkjs/clay-config.js        The Clay settings page
-src/pkjs/habits-page.js        Script inside that page: add and remove habits, copy a backup or a saved one, check one to put back
+src/pkjs/habits-page.js        Script inside that page: add, move and remove habits, copy a backup or a saved one, check one to put back
 src/pkjs/page-frame.js         Tabs, rows and the Save bar inside that page, what counts as a change, and the example strip's days
 src/pkjs/page-style.js         The page's look
 src/pkjs/backup-link.js        Asks the watch for its habits, or sends it a backup, a message at a time

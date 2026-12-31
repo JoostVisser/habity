@@ -332,8 +332,9 @@ function habitsPage() {
     // A tap anywhere else takes the question back. Capture: before the buttons' own handlers.
     document.addEventListener('click', function (event) {
       if (asking < 0 || sections[asking].remove.$element[0].contains(event.target)) return;
+      var row = sections[asking].row;
       asking = -1;
-      update();
+      row.keepInPlace(update); // the line below Remove goes, and a Move button stays under the finger
     }, true);
 
     // Clay reads the fields and closes the page in its own submit handler on the form; capture runs
@@ -362,7 +363,7 @@ function habitsPage() {
       if (other < 0) return;
       orderItem.set(slots.order().join(''));
       var element = sections[i].element;
-      sections[i].row.move(function () {
+      sections[i].row.keepInPlace(function () {
         element.parentNode.insertBefore(sections[other].element, step < 0 ? element.nextSibling : element);
         update();
       });

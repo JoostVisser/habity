@@ -262,7 +262,7 @@ test('page: a habit that moves stays where it is on the screen', () => {
   assert.equal(scroller.scrollTop, 250);
 });
 
-test('page: also where the page can\'t scroll any further, with empty space until the next tap on a row or tab', () => {
+test('page: also where the page can\'t scroll any further, with empty space until a row opens or closes, or another tab', () => {
   const env = fakePage(['Read', 'Meditate', 'Stretch', 'Journal']);
   const scroller = env.all('.middle')[0];
   const space = (at) => parseFloat(scroller.children.at(at).style.height) || 0;
@@ -294,6 +294,31 @@ test('page: also where the page can\'t scroll any further, with empty space unti
   assert.deepEqual([space(0), space(-1)], [0, 100]);
   env.openRow('Heading0');
   assert.deepEqual([space(0), space(-1)], [0, 0]);
+
+  env.openRow('Heading3');
+  scroller.scrollTop = 0;
+  env.tap('MoveDown3');
+  scroller.scrollTop = 0;
+  env.tap('MoveUp3');
+  assert.deepEqual([space(0), space(-1)], [50, 0]);
+  remove(env, 3);
+  assert.deepEqual([space(0), space(-1)], [0, 0]);
+});
+
+test('page: a tap on Move that takes the question of Remove back finds its row in the same place', () => {
+  const env = fakePage(['Read', 'Meditate', 'Stretch']);
+  const scroller = env.all('.middle')[0];
+  const below = scroller.children.at(-1);
+  let scrolled = 0; // 100 px at most, 47 more while the line below Remove shows, and what the space below adds
+  const top = () => Math.min(scrolled, 100 + (env.removeNote(1) ? 47 : 0) + (parseFloat(below.style.height) || 0));
+  Object.defineProperty(scroller, 'scrollTop', { get: top, set: (value) => { scrolled = Math.max(value, 0); scrolled = top(); } });
+  env.row('Heading1').getBoundingClientRect = () => ({ top: env.slotsShown().indexOf(1) * 50 - scroller.scrollTop });
+  env.openRow('Heading1');
+  env.tap('Remove1');
+  scroller.scrollTop = 147;
+  env.tap('MoveDown1');
+  assert.equal(env.removeNote(1), '');
+  assert.equal(env.row('Heading1').getBoundingClientRect().top, 50 - 147);
 });
 
 test('page: at the ends a Move button is dimmed and does nothing, and keeps the focus', () => {

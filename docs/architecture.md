@@ -56,7 +56,7 @@ Underneath are ten fixed slots, shown in the list's order; the page hides the em
 
 - **Move up** and **Move down** swap a habit with the one above or below it, and a line under them says "Place 2
   of 6". Its row stays open and where it is on the screen, also at the ends of the page (with empty space there
-  until the next tap on a row or a tab), with the focus on the button, so several taps in a row take it further:
+  until a row opens or closes, or another tab), with the focus on the button, so several taps in a row take it further:
   the page moves the other habit's row past it. At an end the button is dimmed and does nothing. A single habit
   has neither. The order goes to the watch on Save, in a hidden field of Clay's.
 - **Add habit** opens an empty slot as the last habit: the next empty one in the order, or else one from higher
