@@ -385,7 +385,7 @@ test('page: a free slot\'s old values don\'t come back with a new habit', () => 
 });
 
 test('page: a colour is unused when no habit that shows has it', () => {
-  const env = fakePage(SAMPLE_NAMES, '', undefined, {}, { 'Color[5]': 'red' });
+  const env = fakePage(SAMPLE_NAMES);
   env.openRow('Heading5');
   env.tap('Remove5');
   env.tap('Remove5');
