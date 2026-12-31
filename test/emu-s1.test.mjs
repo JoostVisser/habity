@@ -8,12 +8,12 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 const script = join(import.meta.dirname, "..", "tools", "emu-s1");
-const ALL_SETTINGS = { HABITY_DEMO_DAYS: "120", HABITY_TIMING: "1", TWEEN_MS: "12000" };
+const ALL_SETTINGS = { HABITY_DEMO_APP: "1", HABITY_DEMO_DAYS: "120", HABITY_TIMING: "1", TWEEN_MS: "12000" };
 
 test("the emulator is up before the logger and the install start", (t) => {
   // The install fails, to end the script there.
   const { calls } = runWithFailing(t, "install");
-  const settings = " timing demo slow";
+  const settings = " timing app demo slow";
   const session = ["build", "screenshot", "logs", "install"].map((name) => name + settings);
   assert.deepEqual(calls, [...session, "build"]);
 });
@@ -22,12 +22,12 @@ test("an emulator that can't start stops the script before the install", (t) => 
   const { calls, status, stderr } = runWithFailing(t, "screenshot");
   assert.notEqual(status, 0);
   assert.match(stderr, /screenshot failed/);
-  assert.deepEqual(calls, ["build timing demo slow", "screenshot timing demo slow", "build"]);
+  assert.deepEqual(calls, ["build timing app demo slow", "screenshot timing app demo slow", "build"]);
 });
 
 test("a run that finishes leaves the normal app in build/", (t) => {
   const { calls } = runWithFailing(t, "nothing");
-  assert.equal(calls.at(-2), "emu-button timing demo slow");
+  assert.equal(calls.at(-2), "emu-button timing app demo slow");
   assert.equal(calls.at(-1), "build");
 });
 
@@ -61,7 +61,7 @@ function runWithFailing(t, command, extra = [], settings = ALL_SETTINGS) {
   writeFileSync(
     join(dir, "pebble"),
     `#!/usr/bin/env bash
-echo "$1\${HABITY_TIMING:+ timing}\${HABITY_DEMO_DAYS:+ demo}\${TWEEN_MS:+ slow}" >>"${callLog}"
+echo "$1\${HABITY_TIMING:+ timing}\${HABITY_DEMO_APP:+ app}\${HABITY_DEMO_DAYS:+ demo}\${TWEEN_MS:+ slow}" >>"${callLog}"
 echo "$*" >>"${argLog}"
 if [ "$1" = build ]; then echo "days=$HABITY_DEMO_DAYS timing=$HABITY_TIMING" >>"${buildLog}"; fi
 if [ "$1" = ${command} ]; then

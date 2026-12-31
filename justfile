@@ -1,6 +1,9 @@
 # `pebble build` names the app file after this folder
 app := "build/" + file_name(justfile_directory()) + ".pbw"
 
+# The normal app, also when the caller has set something that the wscript reads
+normal_build := "env -u HABITY_DEMO_DAYS -u HABITY_DEMO_APP -u HABITY_TIMING -u TWEEN_MS pebble build"
+
 default:
     @just --list --unsorted
 
@@ -10,7 +13,7 @@ setup:
 
 # Build for the Round 2 (gabbro) and the Time 2 (emery), in one app file
 build:
-    pebble build
+    env -u HABITY_DEMO_DAYS -u HABITY_DEMO_APP pebble build
 
 # Build, then install on the Round 2's emulator; the Time 2's: just emulator emery
 emulator platform="gabbro": build
@@ -30,12 +33,26 @@ test:
 emu-s1 out platform="gabbro":
     tools/emu-s1 {{out}} {{platform}}
 
-# Build with demo habits, 60 to 1500 days of them, into build/demo.pbw; the normal app file is there again, or gone if that build fails
+# Build Habity Demo with demo habits, 60 to 1500 days of them, into build/demo.pbw; the normal app file is there again, or gone if that build fails
 build-demo days="120":
-    HABITY_DEMO_DAYS={{days}} pebble build
+    HABITY_DEMO_APP=1 HABITY_DEMO_DAYS={{days}} pebble build
     mv {{quote(app)}} build/demo.pbw
-    pebble build
+    {{normal_build}}
 
-# Replace the emulator's habits with demo habits: just emulator-demo [days [emery]]
+# Build Habity Demo without demo habits into build/dev.pbw; the normal app file as after build-demo
+build-dev:
+    env -u HABITY_DEMO_DAYS HABITY_DEMO_APP=1 pebble build
+    mv {{quote(app)}} build/dev.pbw
+    {{normal_build}}
+
+# Put Habity Demo with new demo habits on the emulator, beside Habity: just emulator-demo [days [emery]]
 emulator-demo days="120" platform="gabbro": (build-demo days)
     tools/emu-lock pebble install --emulator {{platform}} build/demo.pbw
+
+# Put Habity Demo with new demo habits on the watch, beside Habity; they replace those in Habity Demo: just phone-demo 192.168.1.20 [days]
+phone-demo ip days="120": (build-demo days)
+    pebble install --phone {{ip}} build/demo.pbw
+
+# Put Habity Demo on the watch, beside Habity, to try a new feature; its habits stay: just phone-dev 192.168.1.20
+phone-dev ip: build-dev
+    pebble install --phone {{ip}} build/dev.pbw

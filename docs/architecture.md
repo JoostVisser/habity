@@ -354,14 +354,13 @@ Known:
 - When meta can't be read at one start and can at the next, the id is 0 in between. A backup kept then counts as
   other habits twice, and the previous copy is lost. It takes two failed reads in a row.
 - An app update puts nothing aside: when one changes days without visible damage, no older copy is left. Accepted.
-- Demo data keeps the id, so the first backup after a demo build replaces the newest copy, and nothing
-  puts that one aside. Copy a backup before it.
+- Demo data keeps the id, so in Habity Demo the first backup after new demo habits replaces the newest copy, and
+  nothing puts that one aside. Habity's own copies are apart from it.
 
 ### Putting a backup back
 
 A restore replaces every habit, every day, the header, the week start, the list's days and the text size, never only
-a part ([0015](decisions/0015-restore-on-a-second-place.md)). It is also how demo data goes away again: copy a
-backup before installing the demo.
+a part ([0015](decisions/0015-restore-on-a-second-place.md)).
 
 **On the page**, which can't be opened again to tell what is wrong, so it checks the text itself:
 
@@ -444,7 +443,7 @@ the restore failed. A page opened meanwhile says only that a backup is being res
 
 A developer tool, compiled in only on request: `HABITY_TIMING=1 pebble build` logs the time of
 every frame. `tools/hz-summary.mjs` reads these lines from a log; `tools/emu-s1` makes such a
-build with demo habits, plays a fixed press sequence on the emulator and leaves a normal build behind.
+build of [Habity Demo](#demo-data), plays a fixed press sequence on the emulator and leaves a normal build behind.
 
 The `HZ1` that starts a log line, and `hz` in the code, are from the app's first name. They stay: the summary, its
 sample log and CI look for them.
@@ -519,22 +518,32 @@ That gives 26 `tw` lines, 8 of them `cut=1` (4 in G4, 4 in G5). Six Selects brin
 level back to where it started, for max level 1 or 2.
 
 - Emulator: `just emu-s1 <outdir> [emery]` plays it with `pebble emu-button` and summarises
-  `<outdir>/logs/emulator-s1.log`. Its build has 120 days of demo habits, which replace the emulator's.
+  `<outdir>/logs/emulator-s1.log`. Its build is Habity Demo with 120 days of demo habits.
 - Real watch (`pebble emu-button` is emulator-only): install a timing build, on a watch with at least six
   habits, one besides the sixth not full today, press by hand with
   `pebble logs --phone <ip>` running into a file, then `node tools/hz-summary.mjs <file>`.
 
 ## Demo data
 
-`just emulator-demo [days [emery]]` installs the app with six demo habits and 60 to 1500 days of history,
-120 by default, on the emulator. A demo build is only for there: **it replaces the app and deletes every
-habit and day**, archives included, without asking. Over 365 days fills the archive too.
+**Habity Demo** is Habity with another UUID and name, so it installs beside Habity, on the watch and on the
+phone. The watch and the phone keep an app's data by its UUID: nothing that Habity Demo does reaches Habity's
+habits, settings or saved backups. Both apps have the same icon.
 
-To get the emulator's own habits back afterwards, copy a [backup](#backup) from the settings page first. Then install
-the normal app again and [put the backup back](#putting-a-backup-back).
+| Command | Habits in Habity Demo | File |
+|---|---|---|
+| `just emulator-demo [days [emery]]` | Six demo habits with 60 to 1500 days, 120 by default | `build/demo.pbw` |
+| `just phone-demo <ip> [days]` | The same, on the watch | `build/demo.pbw` |
+| `just phone-dev <ip>` | None added: what you put there stays, also after installing it again | `build/dev.pbw` |
 
-The code is in `demo/`, outside `src/`, and only a build with `HABITY_DEMO_DAYS` compiles it. The
-command builds it into `build/demo.pbw` and leaves the normal app in `build/habity.pbw` (named after the checkout's folder).
+A build with demo habits **deletes every habit and day in Habity Demo**, archives included, without asking,
+also those added after a `phone-dev`. Over 365 days fills the archive too.
+
+The `wscript` replaces the UUID and name from `package.json` during the build, for any build with
+`HABITY_DEMO_DAYS` (demo habits) or `HABITY_DEMO_APP` (without them): a build that can delete habits never has
+Habity's UUID. `package.json` itself doesn't change. The habits' code is in `demo/`, outside `src/`, and only a
+build with `HABITY_DEMO_DAYS` compiles it. Each command leaves the normal app in `build/habity.pbw` (named after
+the checkout's folder), or no file there when that build fails. CI checks the UUID and name in all three files
+with `tools/check-app`.
 
 The habits, with Read, Meditate, Stretch and Journal in two steps:
 
@@ -557,7 +566,7 @@ the text size stay as they are.
 - **Cut off, or after a failed write,** the next start does it again: key 60, which holds the build's
   number, is deleted first and written last. After a failed write the watch says "Demo not saved": it
   may show only some of the habits, and what is changed then is gone at the next start.
-- **A normal build over it** (`just emulator`) keeps the demo habits as ordinary habits.
+- **`just phone-dev` over it** keeps the demo habits as ordinary habits.
 - The days don't move along: after 04:00 every habit is open again.
 - The app itself stores the days, a year at a time, so the archive is what real use would leave.
   Known: when a block left behind by an older build can't be read, every start fails with `saved=0` and that notice.
