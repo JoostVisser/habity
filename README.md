@@ -4,8 +4,9 @@
 your streaks and your months.
 
 <p align="center">
-  <img src="docs/images/dot-dance-round-2.gif" width="40%" alt="Six habits on the Pebble Round 2: the last one open today is marked as done, and the dots at the top hop one after another, then all together">
-  <img src="docs/images/month-round-2.png" width="40%" alt="The month view of the habit Read: every day of December, empty, half or full, and its streak">
+  <img src="docs/images/dot-dance-round-2.gif" width="33%" alt="Six habits on the Pebble Round 2: the last one open today is marked as done, and the dots at the top hop one after another, then all together">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/images/month-round-2.png" width="33%" alt="The month view of the habit Read: every day of December, empty, half or full, and its streak">
 </p>
 
 Supports both Pebble Round 2 and Pebble Time 2.
@@ -39,7 +40,7 @@ It's also very adjustable to your needs:
 3. Tap **Save**, and your habits appear on your watch. There's room for ten.
 
 <p align="center">
-  <img src="docs/images/first-habits-round-2.png" width="40%" alt="Two new habits below the title Habity, with today's circles still empty">
+  <img src="docs/images/first-habits-round-2.png" width="30%" alt="Two new habits below the title Habity, with today's circles still empty">
 </p>
 
 (The big title makes room for your habits once you add more. Otherwise the screen looked so empty.)
