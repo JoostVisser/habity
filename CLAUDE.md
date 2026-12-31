@@ -9,6 +9,11 @@ A habit tracker for the Pebble Round 2 (`gabbro`) and the Pebble Time 2 (`emery`
 - One build makes both watches' apps. What differs is chosen when compiling, with `PBL_ROUND` and
   `PBL_RECT`, in `screen`, the constants of `layout`, `month_layout` and `metrics`, and the font of
   `storage_error`: a change there needs both, and a look at both emulators.
+- The backup's text is for good: an app reads every earlier version of it. Every new field or value raises
+  the number in the text's first line. A newer app gives a field that an older text doesn't have its
+  default; an older app says to update.
+- A stored value keeps its meaning. A new colour goes at the end of `PALETTE`, on the watch and in
+  `settings.js`: a habit is stored with its colour's place in it. It is a new value in the backup's text too.
 - The app's UUID never changes: a new one starts without the user's habits.
 - A message about a failure says what to do next.
 - Anything the settings page starts on the watch ends with a notice on the watch, also when it is
@@ -43,9 +48,9 @@ both installs build first) and `just emu-s1 <outdir>` (press sequence S1 on the 
 timing build with demo habits, which replace the emulator's, then `tools/hz-summary.mjs` on its log).
 `just emulator-demo [days]` replaces the emulator's habits with demo habits. All three
 emulator commands take the Round 2's, or the Time 2's with `emery` as the last argument
-(`emulator-demo 120 emery`). Agents never run `phone-demo`, which deletes every habit and day on the
-watch. `just test` needs only Node, a C compiler and `unzip`; its first run fetches the npm
-packages. It runs `main.c`, `motion.c`, `touch.c` and `moment.c` on a fake of the SDK: a new SDK
+(`emulator-demo 120 emery`). A demo build is only for the emulator, never for a watch: it replaces the
+app and deletes its habits. `just test` needs only Node, a C compiler and `unzip`; its first run fetches
+the npm packages. It runs `main.c`, `motion.c`, `touch.c` and `moment.c` on a fake of the SDK: a new SDK
 call in any of them needs its fake in `test/fakes`. That whole-app test (`test/main_host.c`) and the
 layout tests run for both watches, with `BY_SHAPE` for a number that differs. For a screenshot
 halfway through a tween, build with `TWEEN_MS=12000`; end with a plain `pebble build`. The project
