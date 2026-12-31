@@ -1626,7 +1626,6 @@ test('page: the saved backups are there when the watch didn\'t send its habits',
   assert.equal(env.items.Restore.get(), 'Replace everything on the watch');
 });
 
-// Every rule of the page's look, a selector at a time: {selector, style: {property: value}}.
 test('page: Support Habity is a closed row at the bottom of Settings only, open apart from the backups', () => {
   const env = openSupport(() => Promise.resolve(true));
   assert.equal(seenRows(env).pop(), 'Support Habity');
@@ -1713,6 +1712,7 @@ function settled() {
   return new Promise((resolve) => { setImmediate(resolve); });
 }
 
+// Every rule of the page's look, a selector at a time: {selector, style: {property: value}}.
 function cssRules() {
   return [...PAGE_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selectors, declarations]) => {
     const style = Object.fromEntries(declarations.split(';').filter((one) => one.trim())
