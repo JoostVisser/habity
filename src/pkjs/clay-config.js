@@ -151,8 +151,8 @@ function buildConfig(colors, palette, nameMax) {
       {
         type: 'text',
         id: 'SavedAbout',
-        defaultValue: 'Habity saves a backup once a day, when you open it on your watch. They are on this ' +
-          'phone only, and go when you remove Habity.'
+        defaultValue: 'Habity saves a backup once a day, when you open it on your watch. Habity keeps ' +
+          'them on this phone only, and they go when you remove Habity.'
       },
       { type: 'text', id: 'NotSaved', defaultValue: '' }
     ].concat(savedCopy(0), savedCopy(1), { type: 'text', id: 'SavedText', defaultValue: '' })
