@@ -1,42 +1,71 @@
 # Habity
 
-**Habity** is a habit tracker for Pebble watches. Mark your habits on your wrist, and see your streaks and your months.
+**Habity** is a stylish habit tracker for Pebble watches. Mark your habits on your wrist, and see
+your streaks and your months.
 
 [picture: the list on the Round 2]
 
-**Watches.** Pebble Round 2 and Pebble Time 2. The Time 2 version was only tried on the emulator, not on a real watch. Reports are welcome.
+Supports both Pebble Round 2 and Pebble Time 2.
 
-**Install.** Get it from the Pebble store: [store link].
+Get it from the Pebble store: [store link].
 
-**Set up your habits**
-1. Open Habity's settings in the Pebble app on your phone. Your watch must be connected.
-2. Tap **Add habit**. Give it a name and a colour, and choose "Done" or "Half or fully done".
-3. Tap **Save**. Your habits appear on the watch. You can have up to ten.
+## Features
 
-After that, you don't need your phone nearby to mark a habit.
+- **Half counts too.** Optionally, give a habit two steps. Set the first mark very low, so it's easy
+  to start. Inspired by [CGP Grey's Theme Journal](https://youtu.be/fSwpe8r50_o?t=95).
+- **Month view.** Look back at your months, and fill in a day you forgot.
+- **Automatic backups** and export and import your habit data as text, in case you move phones or
+  watches.
+- Supports **touch controls**.
+- Works locally **without a phone** after setup.
 
-**On the watch**
+It's also very adjustable to your needs:
 
-| To do this | Buttons | Touch |
-|---|---|---|
-| Choose a habit | Up and Down | Tap it |
-| Mark today | Select | Tap the chosen habit |
-| Open a habit's month | Hold Select | Hold the habit |
-| See another month | Up and Down | Swipe up or down |
-| Change an earlier day | In the month: Select, pick a day with Up and Down, Select | In the month: tap a day, then hold anywhere |
-| Go back | Back | Swipe right |
+- **Text size** can be changed to balance readability vs number of habits on screen.
+- Show either the **last 7 days**, or **this week**.
+- Don't want the _slick dot dance_ on completion? You can turn it off, which makes room for an extra habit.
 
-Marking a full day again clears it. A new day starts at 4:00 in the morning, so a late evening still counts. Days over a year old stay visible, but you can't change them.
+## Getting started
 
-**Back up and restore.** All of this is in Habity's settings, on the **Settings** tab.
-- **Make a backup** shows all your habits and days as text. Tap **Copy backup** and paste it somewhere safe, such as a note or an email to yourself.
-- **Saved backups** has up to two that your phone made by itself, once a day when you open Habity. They are on this phone only, and may be lost when you remove Habity. So copy one yourself now and then.
-- **Restore a backup**: paste a text and tap **Check backup**. It tells you what is in it. Then confirm twice. This replaces every habit and day on the watch and can't be undone, so copy your current backup first.
+1. Open Habity's settings in the Pebble app on your phone, with your watch connected.
+2. Tap **Add habit**, to add the habit.
+3. Tap **Save**, and your habits appear on your watch. There's room for ten.
 
-**Privacy.** No account, and nothing is sent over the internet. See the [privacy policy: link].
+Then, on the watch, press Select or tap the chosen habit to mark today. Hold Select to go to the
+month view of that habit. For more controls, check the settings, under **Habity controls**.
 
-**Licences.** Habity: [MIT](LICENSE). The title font is Silkscreen, under the SIL Open Font License 1.1 ([its licence](resources/fonts/silkscreen/OFL.txt)). The settings page uses Clay (`@rebble/clay`), under the MIT licence.
+A new day starts at 4:00 in the morning, so a late evening still counts.
 
-**AI disclaimer.** I'm a professional software engineer, and I used AI to build Habity the way I use it at work: everything is heavily reviewed.
+## Building from source
 
-**Building it yourself, or helping.** See [CONTRIBUTING.md](CONTRIBUTING.md). [Ko-fi link, if wanted]
+You need the [Pebble SDK](https://developer.repebble.com) and [just](https://just.systems).
+
+```sh
+git clone https://github.com/JoostVisser/habity.git
+cd habity
+just build                 # one app file for both watches, in build/
+just phone 192.168.1.20    # build, then install through the Pebble app: use your phone's IP address
+```
+
+The SDK version, the emulators and the tests are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Contributing
+
+Found a bug, or have an idea? Open an [issue](https://github.com/JoostVisser/habity/issues).
+Want to send a pull request? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+I'm a professional software engineer, and I used AI to build Habity the way I use it at work:
+everything is heavily reviewed. Pull requests made with AI are welcome too, under the same rule.
+
+## Privacy
+
+Habity itself sends nothing over the internet. The details, also about the Pebble app, are in the
+[privacy policy](PRIVACY.md).
+
+## Support
+
+Habity is free and open source. If it helps you keep a habit going, you can [buy me a coffee on Ko-fi](https://ko-fi.com/joostvisser). :)
+
+## Licence
+
+Habity is under the [MIT licence](LICENSE). The title font is [Silkscreen](resources/fonts/silkscreen/OFL.txt), under the SIL Open Font License 1.1. The settings page is made with [Clay](https://www.npmjs.com/package/@rebble/clay), under the MIT licence.

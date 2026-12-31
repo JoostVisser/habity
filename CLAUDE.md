@@ -39,7 +39,7 @@ Code reads top to bottom: callers first, the helpers they call below them.
 - Push a feature branch and open a PR; the maintainer reviews and merges; agents never merge.
 - Before opening a PR, get two independent reviews of `git diff origin/main...HEAD`, one after the other, each
   by a fresh agent that didn't write the change. Fix or answer every finding, and list them in the PR.
-- PR titles, labels and releases: `CONTRIBUTING.md`, "Pull requests" and "Making a release".
+- PR titles and labels: `CONTRIBUTING.md`, "Pull requests". Releases: `docs/releasing.md`.
 - PR descriptions follow `.github/pull_request_template.md`: only the summary and its table are open, the rest
   stays collapsed.
 
@@ -57,7 +57,7 @@ first run fetches the npm packages. It runs `main.c`, `motion.c`, `touch.c` and 
 call in any of them needs its fake in `test/fakes`. That whole-app test (`test/main_host.c`) and the
 layout tests run for both watches, with `BY_SHAPE` for a number that differs. For a screenshot
 halfway through a tween, build with `TWEEN_MS=12000`; end with a plain `pebble build`. The project
-layout is in `CONTRIBUTING.md`.
+layout is in `docs/architecture.md`.
 
 CI (`.github/workflows/ci.yml`) runs `just test` in the job `test`, and `just build` in
 `build`, which installs the SDK and keeps the built `habity.pbw` with the run for 7 days. It

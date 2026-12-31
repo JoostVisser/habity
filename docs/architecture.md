@@ -1037,6 +1037,41 @@ days are before the habit's first one. `GET /overview` doesn't: it sends 0 for t
 a version with a backend needs that from elsewhere. The day letters and today's place in the strip are in it
 too, from the watch's own date and settings.
 
+### All files
+
+```
+src/c/                         The watch app (its modules: the table above)
+src/pkjs/index.js              PebbleKit JS (phone-side): wiring for the settings page
+src/pkjs/settings.js           Settings message and its sender (retries, pending resend)
+src/pkjs/clay-config.js        The Clay settings page
+src/pkjs/habits-page.js        Script inside that page: add and remove habits, copy a backup or a saved one, check one to put back
+src/pkjs/page-frame.js         Tabs, rows and the Save bar inside that page, what counts as a change, and the example strip's days
+src/pkjs/page-style.js         The page's look
+src/pkjs/backup-link.js        Asks the watch for its habits, or sends it a backup, a message at a time
+src/pkjs/backup-records.js     Turns the watch's records into habits and days, and back
+src/pkjs/backup-text.js        Writes and reads the backup's text
+src/pkjs/backup-copies.js      The backups that the phone keeps by itself
+src/pkjs/restore.js            Puts a backup back, also when the app closes halfway
+demo/                          Demo habits, only in a build with HABITY_DEMO_DAYS
+resources/fonts/               The title font, its licence and source (README.md)
+test/*.test.*                  Node tests: phone side, tools and message keys
+test/*_host.c                  C tests of src/c, on this computer
+test/fake-page.js              The settings page without a browser, for its tests
+test/sample_habits.h           Six habits with a week of days, for the C tests
+test/fakes/                    The Pebble SDK calls those need, faked
+test/fixtures/                 Test data, with the streak cases
+tools/emu-own                  Runs a command on this checkout's own emulators, without a window
+tools/emu-touch                Plays a tap, a long press or a swipe on one of those
+tools/check-app                Checks the UUID and name in a built app file
+tools/emu-lock                 Runs a command under the shared emulator lock
+tools/emu-s1                   Plays press sequence S1 on the emulator and summarises it
+tools/host-tests               Builds and runs the C tests, those of the layout and the whole app for both watches
+tools/gen-cases.mjs            Turns the fixtures into C headers for them
+tools/hz-summary.mjs           Summarises the HZ1 timing lines of a log
+package.json                   Project metadata (UUID, platforms, message keys, resources)
+wscript                        Build rules, with the two developer options and the demo app
+```
+
 ### Storage
 
 The records, in `persist_*` keys, little-endian; 674 B for six habits (the `HZ1 store` log
