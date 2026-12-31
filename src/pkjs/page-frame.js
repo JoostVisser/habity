@@ -7,6 +7,8 @@
 function createFrame(document, form, tabs, saveElement) {
   var list = make('div', 'tabs');
   var middle = make('div', 'middle'); // what scrolls
+  var spaceAbove = make('div', ''); // in what scrolls, for a row's move()
+  var spaceBelow = make('div', '');
   var bar = make('div', 'save-bar');
   var status = make('div', 'status');
   var shown = 0;
@@ -14,7 +16,9 @@ function createFrame(document, form, tabs, saveElement) {
 
   list.setAttribute('role', 'tablist');
   status.setAttribute('role', 'status');
+  middle.appendChild(spaceAbove);
   var parts = tabs.map(makeTab);
+  middle.appendChild(spaceBelow);
   bar.appendChild(status);
   bar.appendChild(saveElement);
   form.appendChild(list);
@@ -70,6 +74,7 @@ function createFrame(document, form, tabs, saveElement) {
     if (i === shown) return;
     shown = i;
     render();
+    setSpace(0);
     middle.scrollTop = 0;
   }
 
@@ -117,7 +122,7 @@ function createFrame(document, form, tabs, saveElement) {
       section.classList.remove('section');
       section.classList.add('row');
 
-      var row = { button: button, title: title, close: close, show: show, addNote: addNote, keepInPlace: keepInPlace };
+      var row = { button: button, title: title, close: close, show: show, addNote: addNote, move: move };
       var isOpen = false;
       rows.push(row);
       button.addEventListener('click', tap);
@@ -129,12 +134,22 @@ function createFrame(document, form, tabs, saveElement) {
         if (isOpen) bringIntoView();
       }
 
-      // Runs change(), which can move this row or close one above it, and scrolls along: the row stays under
-      // the finger.
+      // Runs change(), which gives this row another place, and keeps it under the finger for the next tap. Where
+      // the page can't scroll any further there is empty space, until the next tap on a row or a tab.
+      function move(change) {
+        var left = keepInPlace(change);
+        setSpace(left);
+        if (left > 0) middle.scrollTop += left;
+      }
+
+      // Runs change(), which can move this row or close one above it, and scrolls along. Returns how far the row
+      // is still too low, or below 0 too high: at an end of the page.
       function keepInPlace(change) {
         var top = topOf(button);
+        setSpace(0);
         change();
         middle.scrollTop += topOf(button) - top;
+        return topOf(button) - top;
       }
 
       // All of it, or as much as there is room for below its title.
@@ -176,6 +191,12 @@ function createFrame(document, form, tabs, saveElement) {
         panel.classList.toggle('hide', !on);
       }
     }
+  }
+
+  // Above 0 below what scrolls, below 0 above it.
+  function setSpace(height) {
+    spaceAbove.style.height = Math.max(-height, 0) + 'px';
+    spaceBelow.style.height = Math.max(height, 0) + 'px';
   }
 
   function topOf(element) {

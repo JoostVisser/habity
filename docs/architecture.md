@@ -54,10 +54,11 @@ A Save that the watch may not have yet counts too: `withSave` in `settings.js` l
 Underneath are ten fixed slots, shown in the list's order; the page hides the empty ones
 (`src/pkjs/habits-page.js`, which runs inside the page):
 
-- **Move up** and **Move down** swap a habit with the one above or below it, and a line under them says
-  "Place 2 of 6". Its row stays open and where it is on the screen, with the focus on the button, so several
-  taps in a row take it further: the page moves the other habit's row past it. At an end the button is dimmed
-  and does nothing. A single habit has neither. The order goes to the watch on Save, in a hidden field of Clay's.
+- **Move up** and **Move down** swap a habit with the one above or below it, and a line under them says "Place 2
+  of 6". Its row stays open and where it is on the screen, also at the ends of the page (with empty space there
+  until the next tap on a row or a tab), with the focus on the button, so several taps in a row take it further:
+  the page moves the other habit's row past it. At an end the button is dimmed and does nothing. A single habit
+  has neither. The order goes to the watch on Save, in a hidden field of Clay's.
 - **Add habit** opens an empty slot as the last habit: the next empty one in the order, or else one from higher
   up, which then goes below the last habit. It starts with "Done" and the first colour no other habit has, in
   the slot colours' order (`SLOT_COLORS`: purple, teal, orange, blue, pink, yellow, red, green), so habits added

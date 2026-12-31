@@ -262,6 +262,40 @@ test('page: a habit that moves stays where it is on the screen', () => {
   assert.equal(scroller.scrollTop, 250);
 });
 
+test('page: also where the page can\'t scroll any further, with empty space until the next tap on a row or tab', () => {
+  const env = fakePage(['Read', 'Meditate', 'Stretch', 'Journal']);
+  const scroller = env.all('.middle')[0];
+  const space = (at) => parseFloat(scroller.children.at(at).style.height) || 0;
+  let scrolled = 0; // 100 px at most, and what the space below adds
+  const clamped = (value) => Math.min(Math.max(value, 0), 100 + space(0) + space(-1));
+  Object.defineProperty(scroller, 'scrollTop', { get: () => clamped(scrolled), set: (value) => { scrolled = clamped(value); } });
+  for (const i of [0, 3]) {
+    env.row(`Heading${i}`).getBoundingClientRect = () => ({ top: space(0) + env.slotsShown().indexOf(i) * 50 - scroller.scrollTop });
+  }
+  const topOf = (i) => env.row(`Heading${i}`).getBoundingClientRect().top;
+
+  env.openRow('Heading3');
+  scroller.scrollTop = 0;
+  for (let tap = 0; tap < 3; tap++) {
+    env.tap('MoveUp3');
+    assert.equal(topOf(3), 150);
+  }
+  assert.deepEqual([space(0), space(-1)], [150, 0]);
+  env.showTab(1);
+  env.showTab(0);
+  assert.deepEqual([space(0), space(-1)], [0, 0]);
+
+  env.openRow('Heading0'); // below Journal now
+  scroller.scrollTop = 100;
+  for (let tap = 0; tap < 2; tap++) {
+    env.tap('MoveDown0');
+    assert.equal(topOf(0), -50);
+  }
+  assert.deepEqual([space(0), space(-1)], [0, 100]);
+  env.openRow('Heading0');
+  assert.deepEqual([space(0), space(-1)], [0, 0]);
+});
+
 test('page: at the ends a Move button is dimmed and does nothing, and keeps the focus', () => {
   const env = fakePage(['Read', 'Meditate', 'Stretch']);
   const dimmed = (id) => env.items[id].$manipulatorTarget[0].getAttribute('aria-disabled');

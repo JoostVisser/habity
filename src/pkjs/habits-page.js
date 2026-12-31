@@ -159,7 +159,7 @@ function habitsPage() {
       section.stepsNote.$element[0].classList.add('hint');
       section.movePair = putInPair(section.moveUp, section.moveDown);
       section.movePair.classList.add('field');
-      section.placeNote.$element[0].classList.add('hint', 'place');
+      section.placeNote.$element[0].classList.add('hint');
       section.placeNote.hide();
       addLiveRegion([section.placeNote]);
       section.remove.$element[0].classList.add('field');
@@ -362,7 +362,7 @@ function habitsPage() {
       if (other < 0) return;
       orderItem.set(slots.order().join(''));
       var element = sections[i].element;
-      sections[i].row.keepInPlace(function () {
+      sections[i].row.move(function () {
         element.parentNode.insertBefore(sections[other].element, step < 0 ? element.nextSibling : element);
         update();
       });

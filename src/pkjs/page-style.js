@@ -69,9 +69,6 @@ var HABITS = [
   '#main-form .habit [aria-expanded="true"] { background: var(--hue); color: #111; }',
   '#main-form .habit [aria-expanded="true"] .arrow, #main-form .habit [aria-expanded="true"] .note { color: #111; }',
   '#main-form .habit .panel { padding-top: 14px; background: #2e2e2e; }',
-  // At the top the page can't scroll along with a habit that moves up, so its row goes up by one row (60 px).
-  // The next tap on the same spot must not reach Remove.
-  '#main-form .place { margin-bottom: 40px; }',
   '#main-form .add button { min-height: 48px; border: 2px dashed #8a8a8a; background: none; }',
   '#main-form .hint p { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: #bdbdbd; }',
   '#main-form .add-note p { margin-bottom: 14px; }',

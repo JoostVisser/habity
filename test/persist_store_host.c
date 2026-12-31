@@ -236,6 +236,7 @@ static void check_storage_not_opened(void) {
   memcpy(before, s_keys, sizeof(s_keys));
   s_unopened = true;
   CHECK_INT(persist_load(&store), LOAD_FAILED);
+  CHECK(is_order(store.order) && is_order(persist_saved()->order));
   CHECK_INT(store.mask, 0);
   s_unopened = false; // the storage works again, but this run doesn't know what is in it
   SettingsMessage message = {.has_format = true, .format = 1};
@@ -859,7 +860,6 @@ static void check_choices(void) {
   CHECK(persist_all_saved());
 }
 
-// A settings message with a ninth and a tenth habit and no header, then a restart.
 static const uint8_t STRETCH_FIRST[SLOTS] = {2, 0, 1, 3, 4, 5, 6, 7, 8, 9};
 static const uint8_t SLOT_ORDER[SLOTS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 
@@ -923,6 +923,7 @@ static void check_order(void) {
   CHECK(memcmp(store.order, SLOT_ORDER, SLOTS) == 0);
 }
 
+// A settings message with a ninth and a tenth habit and no header, then a restart.
 static void check_ten_after_restart(void) {
   empty_storage();
   put_samples(TODAY);
