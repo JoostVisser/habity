@@ -59,9 +59,9 @@ The SDK version, the emulators and the tests are in [CONTRIBUTING.md](CONTRIBUTI
 
 ## Contributing
 
-Found a bug, or have an idea? Feel free to open an 
+Found a bug, or have an idea? Feel free to open an
 [issue](https://github.com/JoostVisser/habity/issues).
-Pull request are welcome as well! See [CONTRIBUTING.md](CONTRIBUTING.md).
+Pull requests are welcome as well! See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 I’m a professional software engineer, and I used AI to build Habity the way I use it at work: I
 review all (architectural) decisions, and focus on both manual tests and AI reviews. Pull requests
