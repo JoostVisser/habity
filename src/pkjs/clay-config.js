@@ -1,6 +1,6 @@
 // The Clay settings page: every value on it, and the texts and buttons around them. One section per
 // slot, "Add habit", how to use the app, the choices for the whole app, the backup, the field to put
-// one back, and Save. Every slot starts empty, in its own colour (colors). habits-page.js fills in what
+// one back, a word on supporting Habity, and Save. Every slot starts empty, in its own colour (colors). habits-page.js fills in what
 // the watch shows, puts it all in tabs and rows, hides the empty slots, fills in the backup's parts and
 // handles the buttons. It finds them by their ids.
 
@@ -174,6 +174,20 @@ function buildConfig(colors, palette, nameMax) {
       { type: 'button', id: 'Restore', defaultValue: 'Check backup' },
       // Below the button, as for Remove.
       { type: 'text', id: 'RestoreAskNote', defaultValue: 'This can\'t be undone.' }
+    ]
+  });
+  config.push({
+    type: 'section',
+    items: [
+      { type: 'heading', id: 'SupportHeading', defaultValue: 'Support Habity' },
+      {
+        type: 'text',
+        id: 'SupportText',
+        defaultValue: 'Habity is free and open source. If it helps you keep a habit going, you can buy me a coffee.'
+      },
+      { type: 'button', id: 'OpenKofi', defaultValue: 'Open Ko-fi' },
+      // In place of the button when the page can't open it.
+      { type: 'text', id: 'KofiAddress', defaultValue: 'ko-fi.com/joostvisser' }
     ]
   });
   // The slot at each place in the list, ten digits. Never shown: habits-page.js fills it in.

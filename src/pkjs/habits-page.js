@@ -1,7 +1,7 @@
 // The settings page's own script: puts Clay's items in the tabs "Habits" and "Settings", a row per
 // habit, with only the slots that hold one, "Add habit", "Move up", "Move down" and "Remove habit", tells
 // of unsaved changes, shows an example of the week settings, the backup's text, the backups that the phone saved,
-// and the field to put one back.
+// the field to put one back, and the button to Ko-fi.
 // The functions are copied into the page with toString() (habitsPage as Clay's custom function, the
 // others, page-frame.js's and backup-text.js's readBackup and missingLines through
 // clay.meta.userData), so none may use anything from outside itself. ES5, and no "$" followed by
@@ -51,6 +51,7 @@ function habitsPage() {
   var CHECK = 'Check backup';
   var REPLACE = 'Replace everything on the watch';
   var REPLACE_ASK = 'Replace all habits and days?';
+  var KOFI = 'https://ko-fi.com/joostvisser';
 
   clayConfig.on(clayConfig.EVENTS.AFTER_BUILD, function () {
     var userData = clayConfig.meta.userData;
@@ -70,6 +71,7 @@ function habitsPage() {
     var restore = showRestore(frame.restoreRow, update);
     showNotSaved(userData.notSavedToday, userData.backup !== '', frame.savedRow);
     showCopies(userData.copies, restore.fill);
+    showSupport();
     var changesOf = userData.createChanges(state());
     document.addEventListener('input', update, true);
     document.addEventListener('change', update, true);
@@ -113,7 +115,8 @@ function habitsPage() {
     var backups = elementOf('BackupsHeading');
     var root = clayConfig.$rootContainer[0];
     [root.querySelector('.tabs'), root.querySelector('.save-bar'), elementOf('WatchHeading'),
-      clayConfig.getItemByMessageKey('Header').$element[0].parentNode, elementOf('BackupHeading').parentNode
+      clayConfig.getItemByMessageKey('Header').$element[0].parentNode, elementOf('BackupHeading').parentNode,
+      elementOf('SupportHeading').parentNode
     ].forEach(function (element) { element.classList.add('hide'); });
     backups.parentNode.insertBefore(note.$element[0], backups);
     note.set(NO_ANSWER);
@@ -127,7 +130,8 @@ function habitsPage() {
     document.head.appendChild(style); // after Clay's
   }
 
-  // The tabs, and a row for each habit, for the help, for the backup, for the saved ones and for putting one back.
+  // The tabs, and a row for each habit, for the help, for the backup, for the saved ones, for putting one back
+  // and for supporting Habity.
   function createFrame(sections) {
     var header = clayConfig.getItemByMessageKey('Header').$element[0];
     var watch = header.parentNode;
@@ -135,6 +139,7 @@ function habitsPage() {
     var saved = elementOf('SavedHeading').parentNode;
     var restore = elementOf('RestoreHeading').parentNode;
     var help = elementOf('HelpHeading').parentNode;
+    var support = elementOf('SupportHeading').parentNode;
     restore.insertBefore(elementOf('TopNote'), elementOf('RestoreAbout'));
     var habitElements = sections.map(function (section) { return section.element; });
     var frame = clayConfig.meta.userData.createFrame(document, clayConfig.$rootContainer[0], [
@@ -144,7 +149,7 @@ function habitsPage() {
       },
       {
         title: 'Settings',
-        elements: [elementOf('WatchHeading'), watch, elementOf('BackupsHeading'), backup, saved, restore]
+        elements: [elementOf('WatchHeading'), watch, elementOf('BackupsHeading'), backup, saved, restore, support]
       }
     ], elementOf('Save'));
 
@@ -171,6 +176,9 @@ function habitsPage() {
     frame.backupRow = backupRows.add(clayConfig.getItemById('BackupHeading'));
     frame.savedRow = backupRows.add(clayConfig.getItemById('SavedHeading'));
     frame.restoreRow = backupRows.add(clayConfig.getItemById('RestoreHeading'));
+    frame.createRows().add(clayConfig.getItemById('SupportHeading')); // on its own: a backup stays open
+    support.classList.add('support');
+    elementOf('KofiAddress').classList.add('address');
 
     watch.classList.remove('section');
     watch.classList.add('card');
@@ -643,6 +651,30 @@ function habitsPage() {
       else askNote.hide();
       tell(note, result);
       tell(unsavedNote, unsaved && checked !== null ? [CHANGES_LOST] : []);
+    }
+  }
+
+  // The Pebble app opens the address in the browser, after asking; a link would load it in place of this page.
+  // A Pebble app from before 29 October 2026 has no openUrl.
+  function showSupport() {
+    var button = clayConfig.getItemById('OpenKofi');
+    var address = clayConfig.getItemById('KofiAddress');
+    var target = address.$manipulatorTarget[0];
+    if (!window.Pebble || !window.Pebble.openUrl) return button.hide();
+    address.hide();
+    button.on('click', function () {
+      try {
+        window.Pebble.openUrl(KOFI).then(null, showAddress);
+      } catch (e) {
+        showAddress();
+      }
+    });
+
+    function showAddress() {
+      button.hide();
+      address.show();
+      target.setAttribute('tabindex', '-1');
+      target.focus(); // the button had it, and a screen reader then says the address
     }
   }
 

@@ -33,6 +33,9 @@ setting for it: look in your phone's backup settings.
 **Backups you copy.** When you copy a backup, the text goes to your phone's clipboard. Where you paste it is up to
 you. A note or email service then has your habits too, under its own privacy policy.
 
+**The Ko-fi link.** "Support Habity" in the settings opens my Ko-fi page in your browser, only when you tap it and then
+choose Open. Ko-fi is not mine and has its own privacy policy.
+
 **Deleting your data**
 - One habit: open Habity's settings, choose the habit, tap **Remove habit** twice, then **Save**. Once your watch
   has the change, the habit and all its days are deleted from it. They can still be in the backups on your phone. A

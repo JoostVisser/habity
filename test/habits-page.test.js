@@ -440,7 +440,7 @@ test('page: it opens on Habits, with a closed row for each habit', () => {
   assert.equal(env.shownText('WatchHeading'), '');
 
   env.showTab(1);
-  assert.deepEqual(seenRows(env), ['Make a backup', 'Saved backups', 'Restore a backup']);
+  assert.deepEqual(seenRows(env), ['Make a backup', 'Saved backups', 'Restore a backup', 'Support Habity']);
   assert.deepEqual(env.openRows(), []);
   assert.deepEqual([env.shownText('WatchHeading'), env.shownText('BackupsHeading')], ['Watch', 'Backup']);
   for (const key of ['Header', 'TextSize', 'WeekStart', 'ListDays']) {
@@ -1627,6 +1627,92 @@ test('page: the saved backups are there when the watch didn\'t send its habits',
 });
 
 // Every rule of the page's look, a selector at a time: {selector, style: {property: value}}.
+test('page: Support Habity is a closed row at the bottom of Settings only, open apart from the backups', () => {
+  const env = openSupport(() => Promise.resolve(true));
+  assert.equal(seenRows(env).pop(), 'Support Habity');
+  const support = env.items.SupportHeading.$element[0].parentNode;
+  assert.equal(support.parentNode.children.indexOf(support), support.parentNode.children.length - 1);
+  assert.equal(env.shownText('SupportText'),
+    'Habity is free and open source. If it helps you keep a habit going, you can buy me a coffee.');
+  assert.equal(env.shownText('OpenKofi'), 'Open Ko-fi');
+  assert.equal(env.shownText('KofiAddress'), '');
+  env.openRow('RestoreHeading');
+  assert.deepEqual(env.openRows(), ['RestoreHeading', 'SupportHeading']);
+  assert.equal(fakePage(SAMPLE_NAMES).isOpen('SupportHeading'), false);
+  env.showTab(0);
+  assert.equal(env.shownText('SupportText'), '');
+});
+
+for (const opened of [true, false]) {
+  test(`page: Open Ko-fi asks the Pebble app once, and the page stays as it is when it is ${opened ? 'opened' : 'cancelled'}`, async () => {
+    const asked = [];
+    const env = openSupport((url) => { asked.push(url); return Promise.resolve(opened); });
+    env.type(0, 'Read more');
+    env.choose('Header', '1');
+    env.all('.middle')[0].scrollTop = 300;
+    env.tap('OpenKofi');
+    await settled();
+    assert.deepEqual(asked, ['https://ko-fi.com/joostvisser']);
+    assert.equal(env.location.href, 'page');
+    assert.equal(env.valuesOf(0)[0], 'Read more');
+    assert.equal(env.items.Header.get(), '1');
+    assert.equal(env.status(), 'Unsaved changes');
+    assert.match(chosenTab(env), /^Settings/);
+    assert.equal(env.all('.middle')[0].scrollTop, 300);
+    assert.equal(env.shownText('OpenKofi'), 'Open Ko-fi');
+    assert.equal(env.shownText('KofiAddress'), '');
+  });
+}
+
+test('page: without openUrl the Ko-fi address stands there as text, and no button', () => {
+  for (const pebble of [undefined, {}]) {
+    const env = fakePage(SAMPLE_NAMES, '', undefined, {}, {}, { pebble });
+    env.showTab(1);
+    env.openRow('SupportHeading');
+    assert.equal(env.shownText('OpenKofi'), '');
+    assert.equal(env.shownText('KofiAddress'), 'ko-fi.com/joostvisser');
+  }
+  assert.equal(styleOf('#main-form .address p')['user-select'], 'text');
+  assert.equal(styleOf('#main-form .address p')['-webkit-user-select'], 'text');
+});
+
+test('page: when openUrl fails the address takes the button\'s place, and the focus', async () => {
+  for (const openUrl of [() => Promise.reject(new Error('no')), () => { throw new Error('no'); }]) {
+    const env = openSupport(openUrl);
+    env.tap('OpenKofi');
+    await settled();
+    assert.equal(env.shownText('OpenKofi'), '');
+    assert.equal(env.shownText('KofiAddress'), 'ko-fi.com/joostvisser');
+    assert.equal(env.document.activeElement, env.items.KofiAddress.$manipulatorTarget[0]);
+  }
+});
+
+test('page: Open Ko-fi is no change and nothing of it is sent', async () => {
+  const env = openSupport(() => Promise.resolve(true));
+  const before = sentBy(env);
+  env.tap('OpenKofi');
+  await settled();
+  assert.equal(env.status(), 'No changes');
+  assert.deepEqual(sentBy(env), before);
+  assert.doesNotMatch(JSON.stringify(env.answer()), /ko-?fi/i);
+});
+
+test('the page loads nothing from Ko-fi: its address is only in the script, not in a link or an image', () => {
+  assert.doesNotMatch(JSON.stringify(buildConfig(SLOT_COLORS, PALETTE)) + PAGE_CSS, /https?:|<a |<img|<script|<iframe/i);
+});
+
+function openSupport(openUrl) {
+  const env = fakePage(SAMPLE_NAMES, '', undefined, {}, {}, { pebble: { openUrl } });
+  env.showTab(1);
+  env.openRow('SupportHeading');
+  return env;
+}
+
+// After what a promise of the page does.
+function settled() {
+  return new Promise((resolve) => { setImmediate(resolve); });
+}
+
 function cssRules() {
   return [...PAGE_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selectors, declarations]) => {
     const style = Object.fromEntries(declarations.split(';').filter((one) => one.trim())
