@@ -134,6 +134,16 @@ test('a Save from one page is on the next one, also when that one was opened fir
   assert.equal(shownNames(pageOf(phone.userData()))[0], 'Books');
 });
 
+test('the settings page gets the slot colours for a new habit from the phone', () => {
+  const phone = loadPhone({}, realClay);
+  phone.open(headOf([]));
+  const { userData } = phone.page().meta;
+  assert.deepEqual(userData.slotColors, SLOT_COLORS);
+  const page = pageOf(userData);
+  page.tap('AddHabit');
+  assert.equal(page.valuesOf(0)[1], SLOT_COLORS[0]);
+});
+
 test('names come from the watch through the real Clay as they are, and a grey habit gets its slot\'s colour', () => {
   const names = ["$'", '$$META$$', '</script>', '100%', 'Café 🏃', 'é'.repeat(24)];
   const phone = loadPhone({}, realClay);

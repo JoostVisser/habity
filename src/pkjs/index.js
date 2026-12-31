@@ -141,6 +141,7 @@ function openPage(backup, missing, notSavedToday) {
     createHabitSlots: page.createHabitSlots,
     habits: hasForm ? shownHabits() : '',
     leaveOut: settings.LEAVE_OUT,
+    slotColors: settings.SLOT_COLORS,
     backup: encodeURIComponent(backup), // Clay's String.replace and a "</script>" would break it
     backupMissing: missing,
     copies: isRestoring ? [] : copies.list().map(encoded),

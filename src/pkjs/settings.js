@@ -6,7 +6,8 @@
 // The hue names of habit-tracker's ADR 0008, in its order.
 var PALETTE = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
 
-// The colour of each slot until its habit has one, as in the watch's store.c.
+// The colour of each slot until its habit has one, as in the watch's store.c, and the order in which
+// Add habit gives colours.
 var SLOT_COLORS = ['purple', 'teal', 'orange', 'blue', 'pink', 'yellow', 'red', 'green', 'purple', 'teal'];
 
 var SLOTS = SLOT_COLORS.length;

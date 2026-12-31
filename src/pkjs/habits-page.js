@@ -310,7 +310,7 @@ function habitsPage() {
       if (i < 0) return;
       // The slot can still have the values of a habit that was removed.
       sections[i].name.set('');
-      sections[i].color.set(unusedColor(i));
+      sections[i].color.set(newColor(i));
       sections[i].steps.set('1');
       update();
       sections[i].row.show(nameField(sections[i]));
@@ -355,15 +355,15 @@ function habitsPage() {
       });
     }
 
-    // The first colour that no other habit has, or the first one of all.
-    function unusedColor(added) {
-      var colors = colorsOf(sections[added]);
-      var unused = colors.filter(function (color) {
-        return !sections.some(function (section, i) {
+    // The first of the slot colours that no other habit has, or else the one that the fewest have.
+    function newColor(added) {
+      var colors = clayConfig.meta.userData.slotColors;
+      var counts = colors.map(function (color) {
+        return sections.filter(function (section, i) {
           return i !== added && slots.isShown(i) && section.color.get() === color;
-        });
+        }).length;
       });
-      return unused[0] || colors[0];
+      return colors[counts.indexOf(Math.min.apply(null, counts))];
     }
 
     // The next habit's row, or what stands below the last one.
