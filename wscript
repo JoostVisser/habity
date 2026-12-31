@@ -9,6 +9,11 @@ import time
 top = '.'
 out = 'build'
 
+# The demo app, which installs beside Habity. Its ID never changes either: a new one would leave the
+# old demo app on the watch.
+DEMO_UUID = '4ff572d5-169a-46a7-84a2-b485e25fd25d'
+DEMO_NAME = 'Habity Demo'
+
 
 def options(ctx):
     ctx.load('pebble_sdk')
@@ -25,6 +30,12 @@ def configure(ctx):
 
 
 def build(ctx):
+    # `HABITY_DEMO_DAYS=120 pebble build` makes the demo app with demo habits, which replace the habits in
+    # it once per build: that is what the build time is for. `HABITY_DEMO_APP=1 pebble build` makes it
+    # without them. A build that deletes habits never has Habity's own ID.
+    demo_days = os.environ.get('HABITY_DEMO_DAYS')
+    if demo_days or os.environ.get('HABITY_DEMO_APP'):
+        use_demo_app(ctx)
     ctx.load('pebble_sdk')
 
     build_worker = os.path.exists('worker_src')
@@ -39,12 +50,10 @@ def build(ctx):
             if os.environ.get(name):
                 ctx.env.append_value('DEFINES', '{}={}'.format(name, os.environ[name]))
         sources = ctx.path.ant_glob('src/c/**/*.c')
-        # `HABITY_DEMO_DAYS=120 pebble build` replaces the habits on the emulator with demo habits, once
-        # per build: that is what the build time is for.
-        if os.environ.get('HABITY_DEMO_DAYS'):
+        if demo_days:
             sources += ctx.path.ant_glob('demo/*.c')
             ctx.env.append_value('DEFINES', [
-                'HABITY_DEMO_DAYS={}'.format(os.environ['HABITY_DEMO_DAYS']),
+                'HABITY_DEMO_DAYS={}'.format(demo_days),
                 'HABITY_DEMO_BUILD={}'.format(int(time.time())),
             ])
         ctx.set_group(ctx.env.PLATFORM_NAME)
@@ -67,3 +76,14 @@ def build(ctx):
                                          'src/pkjs/**/*.json',
                                          'src/common/**/*.js']),
                    js_entry_file='src/pkjs/index.js')
+
+
+def use_demo_app(ctx):
+    """
+    Gives this build the demo app's ID and name in place of package.json's, which stays as it is. Only
+    works before `ctx.load('pebble_sdk')`: that makes the tasks that write them into the app.
+    """
+    for env in ctx.all_envs.values():
+        if env.PROJECT_INFO:
+            env.PROJECT_INFO = dict(env.PROJECT_INFO, uuid=DEMO_UUID, displayName=DEMO_NAME,
+                                    shortName=DEMO_NAME, longName=DEMO_NAME)

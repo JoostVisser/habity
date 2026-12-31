@@ -14,7 +14,8 @@ A habit tracker for the Pebble Round 2 (`gabbro`) and the Pebble Time 2 (`emery`
   default; an older app says to update.
 - A stored value keeps its meaning. A new colour goes at the end of `PALETTE`, on the watch and in
   `settings.js`: a habit is stored with its colour's place in it. It is a new value in the backup's text too.
-- The app's UUID never changes: a new one starts without the user's habits.
+- The app's UUID never changes: a new one starts without the user's habits. A build that deletes habits (demo
+  habits) always has the demo app's UUID and name, set in the `wscript`.
 - A message about a failure says what to do next.
 - Anything the settings page starts on the watch ends with a notice on the watch, also when it is
   given up.
@@ -45,12 +46,13 @@ Code reads top to bottom: callers first, the helpers they call below them.
 
 Commands (need the Pebble SDK): `just build|emulator|phone` (`phone` takes the phone's IP;
 both installs build first) and `just emu-s1 <outdir>` (press sequence S1 on the emulator in a
-timing build with demo habits, which replace the emulator's, then `tools/hz-summary.mjs` on its log).
-`just emulator-demo [days]` replaces the emulator's habits with demo habits. All three
+timing build of Habity Demo, then `tools/hz-summary.mjs` on its log).
+`just emulator-demo [days]` puts Habity Demo with demo habits there, beside Habity. All three
 emulator commands take the Round 2's, or the Time 2's with `emery` as the last argument
-(`emulator-demo 120 emery`). A demo build is only for the emulator, never for a watch: it replaces the
-app and deletes its habits. `just test` needs only Node, a C compiler and `unzip`; its first run fetches
-the npm packages. It runs `main.c`, `motion.c`, `touch.c` and `moment.c` on a fake of the SDK: a new SDK
+(`emulator-demo 120 emery`). `just phone-demo <ip> [days]` and `just phone-dev <ip>` put
+Habity Demo on the maintainer's watch, with demo habits (which replace those in Habity Demo) or without;
+agents don't run any `phone` command. `just test` needs only just, Node, a C compiler and `unzip`; its
+first run fetches the npm packages. It runs `main.c`, `motion.c`, `touch.c` and `moment.c` on a fake of the SDK: a new SDK
 call in any of them needs its fake in `test/fakes`. That whole-app test (`test/main_host.c`) and the
 layout tests run for both watches, with `BY_SHAPE` for a number that differs. For a screenshot
 halfway through a tween, build with `TWEEN_MS=12000`; end with a plain `pebble build`. The project
@@ -58,8 +60,10 @@ layout is in `CONTRIBUTING.md`.
 
 CI (`.github/workflows/ci.yml`) runs `just test` in the job `test`, and `just build` in
 `build`, which installs the SDK and keeps the built `habity.pbw` with the run for 7 days. It
-also makes a demo build and checks that its log text (`HZ1 demo`) and one of its habits
-(`No social media`) aren't in the normal app, for both watches and the settings page.
+also makes both builds of Habity Demo, checks the UUID and name of all three apps (`tools/check-app`), and
+checks that the demo habits' log text (`HZ1 demo`) and one of its habits
+(`No social media`) are in neither the normal app nor `build-dev`'s, for both watches, nor in the normal
+app's settings page.
 A compile error or warning turns it red, except the kinds of warning the SDK lets through (such as an
 unused variable or function): those only show in the build's output. On an SDK update, the versions, checksums and package date at the top of
 `build` move together, and so do the versions that `CONTRIBUTING.md` repeats under "Building and
