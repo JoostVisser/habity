@@ -10,7 +10,28 @@ knowledge_base:
 reviews:
   # Inline comments only for the findings that matter most
   profile: quiet
+  # Requests changes for major findings, and approves once those are resolved. The approval is advice:
+  # the maintainer merges.
+  auto_approvals:
+    enabled: true
+    min_blocking_severity: major
   auto_review:
+    # Never pauses, so every push of a long pull request is reviewed
+    auto_pause_after_reviewed_commits: 0
     drafts: false
   collapse_walkthrough: true
   poem: false
+  path_instructions:
+    # Where stored data and the backup's text are read and written
+    - path: "{src/c/{archive,backup,backup_message,persist_store,settings,settings_message,store}.{c,h},src/pkjs/{backup-*,restore,settings}.js,package.json}"
+      instructions: |
+        - What a released version wrote must stay readable. A stored value or message key keeps its meaning.
+        - The app reads every earlier version of the backup's text. A new field or value raises the number in
+          its first line. A field that an older text lacks gets its default; an older app says to update.
+        - A new colour goes at the end of PALETTE, in store.c and settings.js, and into the backup's text.
+        - Message key numbers in package.json are append-only, never moved or reused. The app's UUID never
+          changes.
+    - path: ".github/**"
+      instructions: |
+        Actions are pinned to a full commit SHA. Keep job permissions minimal. A workflow started by a
+        fork's pull request gets no secrets and no write token.
