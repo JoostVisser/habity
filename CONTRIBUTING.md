@@ -57,7 +57,7 @@ For Joost, or an agent he asks. Only Joost publishes, on GitHub and in the store
 5. Joost publishes the release and uploads the same file to the store.
 
 The first release has no earlier tag: its notes say in a few lines what Habity does. Leave out
-`--generate-notes`.
+`--generate-notes`. If `package.json` already has its version, skip step 1.
 
 ## Building and running
 
