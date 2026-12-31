@@ -22,10 +22,12 @@ reviews:
   collapse_walkthrough: true
   poem: false
   path_instructions:
-    # Where stored data and the backup's text are read and written
-    - path: "{src/c/{archive,backup,backup_message,persist_store,settings,settings_message,store}.{c,h},src/pkjs/{backup-*,restore,settings}.js,package.json}"
+    # Where stored data and the backup's text are read, written or given their meaning
+    - path: "{src/c/{archive,backup,backup_message,draw,persist_store,settings,settings_message,store}.{c,h},src/pkjs/{backup-*,clay-config,restore,settings}.js,package.json}"
       instructions: |
         - What a released version wrote must stay readable. A stored value or message key keeps its meaning.
+        - A changed format of a habit or archive block goes under new keys and leaves the old ones in place; a later
+          release removes them.
         - The app reads every earlier version of the backup's text. A new field or value raises the number in
           its first line. A field that an older text lacks gets its default; an older app says to update.
         - A new colour goes at the end of PALETTE, in store.c and settings.js, and into the backup's text.
