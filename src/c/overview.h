@@ -30,7 +30,7 @@ typedef struct {
   char letters[ROW_DAYS][2]; // each day's, as text
   bool unreadable; // a habit that isn't in `habits`: its record can't be read
   uint8_t count;
-  OverviewHabit habits[SLOTS]; // in slot order, empty slots left out
+  OverviewHabit habits[SLOTS]; // in the store's order, empty slots left out
 } Overview;
 
 void overview_build(Overview *overview, const Store *store, int32_t today);

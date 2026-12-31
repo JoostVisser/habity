@@ -9,6 +9,8 @@ const shared = require('./fixtures/backup-records.json');
 
 const HABIT = 1;
 const BLOCK = 2;
+const SLOT_ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const SLOT_ORDER_BYTES = [0x10, 0x32, 0x54, 0x76, 0x98];
 
 test('the records of the watch\'s own habits are byte for byte the ones it sent', () => {
   const bytes = [...Buffer.from(shared.recordsAnswer, 'hex')];
@@ -110,13 +112,15 @@ function flat(records) {
 }
 
 test('the head tells what the watch shows, and which slots are in use', () => {
-  const { shown } = readHead([...Buffer.from(shared.headAnswer, 'hex')], PALETTE);
+  const { shown, order } = readHead([...Buffer.from(shared.headAnswer, 'hex')], PALETTE);
+  assert.deepEqual(order, SLOT_ORDER);
   assert.deepEqual(shown, {
     habits: shared.habits.map(({ slot, name, color, maxLevel }) => ({ slot, name, color, maxLevel })),
     header: shared.header,
     weekStart: shared.weekStart,
     listDays: shared.listDays,
     textSize: shared.textSize,
+    order: SLOT_ORDER,
     used: slots(0, 3),
     unreadable: []
   });
@@ -127,6 +131,12 @@ test('the settings shown are those on the screen, also when others are stored', 
   assert.deepEqual([head.header, head.weekStart, head.listDays, head.textSize], ['none', 5, 1, 3]);
   const { header, weekStart, listDays, textSize } = head.shown;
   assert.deepEqual([header, weekStart, listDays, textSize], ['dots', 6, 0, 2]);
+});
+
+test('the order shown is the one on the screen, also when another one is stored', () => {
+  const head = readHead(headBytes({ orders: [0x02, 0x31, 0x54, 0x76, 0x98, 0x89, 0x67, 0x45, 0x23, 0x10] }), PALETTE);
+  assert.deepEqual(head.order, [2, 0, 1, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(head.shown.order, [9, 8, 7, 6, 5, 4, 3, 2, 0, 1]);
 });
 
 test('a slot is free only when nothing is stored, unreadable or shown there', () => {
@@ -148,8 +158,10 @@ test('a head that can\'t be right is refused, never read as half a list', () => 
   const good = headBytes({ records: [...shownRecord(0, 'Read'), ...shownRecord(1, 'Meditate')] });
   assert.equal(readHead(good, PALETTE).shown.habits.length, 2);
   const wrong = {
-    'too short': good.slice(0, 19),
-    'another version': [1, ...good.slice(1)],
+    'too short': good.slice(0, 29),
+    'another version': [2, ...good.slice(1)],
+    'a slot twice in the stored order': headBytes({ orders: [0x11, ...SLOT_ORDER_BYTES.slice(1), ...SLOT_ORDER_BYTES] }),
+    'a slot that isn\'t there in the order shown': headBytes({ orders: [...SLOT_ORDER_BYTES, 0x1a, ...SLOT_ORDER_BYTES.slice(1)] }),
     'cut off in a name': good.slice(0, -1),
     'cut off after a kind': [...good, 5],
     'another kind': [...good, 1, 2, 0],
@@ -159,11 +171,12 @@ test('a head that can\'t be right is refused, never read as half a list', () => 
 });
 
 // The head's bytes. habits, missing: a bit per slot. stored, shown: the header, week start, list's days
-// and text size.
-function headBytes({ habits = 0, missing = 0, stored = [0, 0, 0, 0], shown = [0, 0, 0, 0], records = [] }) {
+// and text size. orders: the stored one's bytes and those of the one shown.
+function headBytes({ habits = 0, missing = 0, stored = [0, 0, 0, 0], shown = [0, 0, 0, 0],
+  orders = [...SLOT_ORDER_BYTES, ...SLOT_ORDER_BYTES], records = [] }) {
   const [header, ...others] = stored;
-  return [2, header, 69, 81, habits & 255, habits >> 8, missing & 255, missing >> 8, 0, 0, 0, 0, 0, ...others,
-    ...shown, ...records];
+  return [3, header, 69, 81, habits & 255, habits >> 8, missing & 255, missing >> 8, 0, 0, 0, 0, 0, ...others,
+    ...shown, ...orders, ...records];
 }
 
 function shownRecord(slot, name) {

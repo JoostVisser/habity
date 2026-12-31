@@ -28,6 +28,7 @@ static inline Habit sample_habit(int i, int32_t start);
 // In the first six slots, added on the first of those days.
 static void sample_store(Store *store, int32_t today) {
   memset(store, 0, sizeof(*store));
+  slot_order(store->order);
   for (int i = 0; i < SAMPLE_HABITS; i++) {
     store->habits[i] = sample_habit(i, today - 6);
     for (int k = 0; k < 7; k++) habit_set_level(&store->habits[i], today - 6 + k, SAMPLES[i].week[k]);

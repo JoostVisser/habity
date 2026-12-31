@@ -310,6 +310,27 @@ int main(void) {
   CHECK(!settings_apply(&store, &m, TODAY).meta_changed);
   CHECK_INT(store.text_size, TEXT_LARGER);
 
+  // And the order: without one, with a slot twice or with one that there isn't, the stored one stays.
+  static const uint8_t order[SLOTS] = {1, 0, 2, 3, 4, 5, 6, 7, 8, 9};
+  m = message();
+  m.order = order;
+  r = settings_apply(&store, &m, TODAY);
+  CHECK(r.meta_changed);
+  CHECK_INT(r.changed, 0);
+  CHECK_INT(r.touched, 0);
+  CHECK(memcmp(store.order, order, SLOTS) == 0);
+  CHECK(!settings_apply(&store, &m, TODAY).meta_changed); // the same one again
+  static const uint8_t no_orders[][SLOTS] = {
+      {0, 1, 2, 3, 4, 5, 6, 7, 8, 8}, {0, 1, 2, 3, 4, 5, 6, 7, 8, 10}, {0}, {255, 1, 2, 3, 4, 5, 6, 7, 8, 9}};
+  for (int i = 0; i < 4; i++) {
+    m.order = no_orders[i];
+    CHECK(!settings_apply(&store, &m, TODAY).meta_changed);
+    CHECK(memcmp(store.order, order, SLOTS) == 0);
+  }
+  m = message();
+  CHECK(!settings_apply(&store, &m, TODAY).meta_changed);
+  CHECK(memcmp(store.order, order, SLOTS) == 0);
+
   // Names are cut to 48 bytes without splitting a character: 47 bytes, then a two-byte é.
   store = seed;
   m = message();

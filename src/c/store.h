@@ -1,8 +1,8 @@
 // The habits and their last year of check-ins, in memory and as the bytes written to storage. Pure.
 //
 // Records, little-endian:
-//   meta     10 B: u8 version, u8 header, u8 side in use, u32 id of what is stored there, u8 week start,
-//             u8 list days, u8 text size
+//   meta     20 B: u8 version, u8 header, u8 side in use, u32 id of what is stored there, u8 week start,
+//             u8 list days, u8 text size, u8 order[10]
 //   habit   103 + n B: u8 version, u8 colour, u8 max level, u16 anchor day, u16 start day,
 //             u16 carry, u16 longest before, 92 B days, name (UTF-8, n bytes)
 //   days     368 two-bit levels; day d sits in place d % 368
@@ -30,7 +30,7 @@
 
 #define DAYS_BYTES (RING_SLOTS / 4)
 #define STORE_VERSION 3
-#define META_BYTES 10
+#define META_BYTES 20
 #define HABIT_FIXED_BYTES (11 + DAYS_BYTES)
 #define HABIT_BYTES_MAX (HABIT_FIXED_BYTES + NAME_BYTES)
 
@@ -55,6 +55,7 @@ typedef struct {
   uint8_t week_start; // a WeekStart
   uint8_t list_days;  // a ListDays
   uint8_t text_size;  // a TextSize
+  uint8_t order[SLOTS]; // as in Store
 } Meta;
 
 typedef struct {
@@ -76,6 +77,9 @@ typedef struct {
   uint8_t week_start;  // a WeekStart
   uint8_t list_days;   // a ListDays
   uint8_t text_size;   // a TextSize
+  // The slot at each place in the list. Always all of them, each once: also a free one, and one that
+  // can't be read. So after a memset of a Store comes slot_order.
+  uint8_t order[SLOTS];
   Habit habits[SLOTS];
 } Store;
 
@@ -88,6 +92,11 @@ uint8_t color_index(const char *hue);
 // still empty.
 void store_default_habit(Habit *habit, int slot, int32_t today);
 bool store_has(const Store *store, int slot);
+// Slot 0 first, as long as no other order was chosen.
+void slot_order(uint8_t order[SLOTS]);
+bool is_order(const uint8_t order[SLOTS]);
+// -1 for a slot that isn't one.
+int place_of(const uint8_t order[SLOTS], int slot);
 
 // The stored level of a full day, whatever the habit's max level.
 #define LEVEL_FULL 2
@@ -117,7 +126,7 @@ bool is_week_start(int32_t day);
 void encode_meta(const Meta *meta, uint8_t out[META_BYTES]);
 // False for another version, size or side. An earlier build's two bytes, version and header, are side
 // 0 with id 0. What a shorter one lacks, and an unknown value, gives that choice's default: HEADER_DOTS,
-// WEEK_FROM_MONDAY, LIST_LAST_DAYS, TEXT_AUTO. Bytes after the last one are a later build's.
+// WEEK_FROM_MONDAY, LIST_LAST_DAYS, TEXT_AUTO, slot_order. Bytes after the last one are a later build's.
 bool decode_meta(Meta *meta, const uint8_t *in, int size);
 // Returns the number of bytes written.
 int encode_habit(const Habit *habit, uint8_t out[HABIT_BYTES_MAX]);

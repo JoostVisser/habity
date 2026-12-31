@@ -1,6 +1,6 @@
 // The settings page's own script: puts Clay's items in the tabs "Habits" and "Settings", a row per
-// habit, with only the slots that hold one, "Add habit" and "Remove habit", tells of unsaved
-// changes, shows an example of the week settings, the backup's text, the backups that the phone saved,
+// habit, with only the slots that hold one, "Add habit", "Move up", "Move down" and "Remove habit", tells
+// of unsaved changes, shows an example of the week settings, the backup's text, the backups that the phone saved,
 // and the field to put one back.
 // The functions are copied into the page with toString() (habitsPage as Clay's custom function, the
 // others, page-frame.js's and backup-text.js's readBackup and missingLines through
@@ -62,6 +62,7 @@ function habitsPage() {
     Object.keys(watch.values).forEach(function (key) {
       clayConfig.getItemByMessageKey(key).set(watch.values[key]);
     });
+    clayConfig.getItemByMessageKey('Order').hide();
     var sections = findSections();
     var frame = createFrame(sections);
     var habits = showHabits(watch, sections, frame, update);
@@ -156,6 +157,11 @@ function habitsPage() {
       section.name.$element[0].classList.add('field');
       section.nameNote.$element[0].classList.add('hint');
       section.stepsNote.$element[0].classList.add('hint');
+      section.movePair = putInPair(section.moveUp, section.moveDown);
+      section.movePair.classList.add('field');
+      section.placeNote.$element[0].classList.add('hint');
+      section.placeNote.hide();
+      addLiveRegion([section.placeNote]);
       section.remove.$element[0].classList.add('field');
       section.removeNote.$element[0].classList.add('hint');
     });
@@ -274,21 +280,26 @@ function habitsPage() {
       note.id = 'name-note-' + i;
       nameField(section).setAttribute('aria-describedby', note.id);
     });
-    var slots = userData.createHabitSlots(typedNames(), watch.used, watch.unreadable, userData.leaveOut);
+    var orderItem = clayConfig.getItemByMessageKey('Order'); // what Save sends of it
+    var slots = userData.createHabitSlots(typedNames(), watch.used, watch.unreadable, userData.leaveOut, orderItem.get());
     var addButton = clayConfig.getItemById('AddHabit');
     var addNote = clayConfig.getItemById('AddNote');
     var asking = -1; // the slot whose Remove button asks for the second tap
     var nameless = -1; // the slot that kept Save from going on
     addNote.$manipulatorTarget[0].setAttribute('tabindex', '-1'); // for focusBelow
+    slots.order().forEach(putLast);
 
     watch.unreadable.forEach(function (i) {
       var section = sections[i];
-      section.row.addNote('Can\'t be read'); // its title stays "Habit 3"
+      section.row.title.textContent = slots.heading(i, ''); // it stays "Habit 3"
+      section.row.addNote('Can\'t be read');
       [section.name, section.color, section.steps, section.stepsNote].forEach(function (item) { item.hide(); });
       section.nameNote.set(UNREADABLE);
     });
 
     sections.forEach(function (section, i) {
+      section.moveUp.on('click', function () { move(i, -1); });
+      section.moveDown.on('click', function () { move(i, 1); });
       section.remove.on('click', function () {
         if (asking === i) {
           slots.remove(i);
@@ -308,6 +319,8 @@ function habitsPage() {
     addButton.on('click', function () {
       var i = slots.add();
       if (i < 0) return;
+      orderItem.set(slots.order().join(''));
+      putLast(i);
       // The slot can still have the values of a habit that was removed.
       sections[i].name.set('');
       sections[i].color.set(newColor(i));
@@ -319,8 +332,9 @@ function habitsPage() {
     // A tap anywhere else takes the question back. Capture: before the buttons' own handlers.
     document.addEventListener('click', function (event) {
       if (asking < 0 || sections[asking].remove.$element[0].contains(event.target)) return;
+      var row = sections[asking].row;
       asking = -1;
-      update();
+      row.keepInPlace(update); // the line below Remove goes, and a Move button stays under the finger
     }, true);
 
     // Clay reads the fields and closes the page in its own submit handler on the form; capture runs
@@ -342,6 +356,24 @@ function habitsPage() {
 
     return { render: render, state: state };
 
+    // One place up (step -1) or down (1), with its row still open. The other row goes past this one: one that
+    // is taken out of the page, also for a moment, loses the focus.
+    function move(i, step) {
+      var other = slots.move(i, step);
+      if (other < 0) return;
+      orderItem.set(slots.order().join(''));
+      var element = sections[i].element;
+      sections[i].row.keepInPlace(function () {
+        element.parentNode.insertBefore(sections[other].element, step < 0 ? element.nextSibling : element);
+        update();
+      });
+    }
+
+    function putLast(i) {
+      var addElement = addButton.$element[0];
+      addElement.parentNode.insertBefore(sections[i].element, addElement);
+    }
+
     function typedNames() {
       return sections.map(function (section) {
         return section.name.get();
@@ -349,9 +381,9 @@ function habitsPage() {
     }
 
     function state() {
-      return sections.map(function (section, i) {
-        if (!slots.isShown(i)) return null;
-        return { name: section.name.get(), color: section.color.get(), steps: section.steps.get() };
+      return slots.shown().map(function (i) {
+        var section = sections[i];
+        return { slot: i, name: section.name.get(), color: section.color.get(), steps: section.steps.get() };
       });
     }
 
@@ -368,8 +400,9 @@ function habitsPage() {
 
     // The next habit's row, or what stands below the last one.
     function focusBelow(removed) {
-      var next = sections.filter(function (section, i) { return i > removed && slots.isShown(i); })[0];
-      if (next) next.row.button.focus();
+      var order = slots.order();
+      var below = order.slice(order.indexOf(removed) + 1).filter(slots.isShown);
+      if (below.length > 0) sections[below[0]].row.button.focus();
       else if (slots.addState() === 'add') addButton.$manipulatorTarget[0].focus();
       else addNote.$manipulatorTarget[0].focus();
     }
@@ -382,6 +415,7 @@ function habitsPage() {
         section.remove.set(asking === i ? question : REMOVE);
         section.remove.$manipulatorTarget[0].classList.toggle('primary', asking === i);
         renderRemoveNote(section, i);
+        renderMove(section, i);
         if (slots.isUnreadable(i)) return;
         // Not heading.set(): that writes HTML, and a name is any text.
         section.row.title.textContent = slots.heading(i, section.name.get());
@@ -402,6 +436,17 @@ function habitsPage() {
         addButton.hide();
         addNote.show();
       }
+    }
+
+    // At an end the button is only dimmed, so that it keeps the focus. A single habit has none.
+    function renderMove(section, i) {
+      var shown = slots.shown();
+      var place = shown.indexOf(i) + 1;
+      var canMove = place > 0 && shown.length > 1 && !slots.isUnreadable(i);
+      section.movePair.classList.toggle('hide', !canMove);
+      section.moveUp.$manipulatorTarget[0].setAttribute('aria-disabled', String(place === 1));
+      section.moveDown.$manipulatorTarget[0].setAttribute('aria-disabled', String(place === shown.length));
+      tell(section.placeNote, canMove ? ['Place ' + place + ' of ' + shown.length] : []);
     }
 
     function renderRemoveNote(section, i) {
@@ -492,12 +537,8 @@ function habitsPage() {
       var copyButton = clayConfig.getItemById('CopySaved' + i);
       var restoreButton = clayConfig.getItemById('RestoreSaved' + i);
       var note = clayConfig.getItemById('SavedNote' + i);
-      var pair = document.createElement('div');
       notes.push(note);
-      pair.className = 'pair';
-      about.$element[0].parentNode.insertBefore(pair, copyButton.$element[0]);
-      pair.appendChild(copyButton.$element[0]);
-      pair.appendChild(restoreButton.$element[0]);
+      putInPair(copyButton, restoreButton);
       about.$element[0].classList.add('copy');
       note.$element[0].classList.add('hint');
       note.hide();
@@ -626,6 +667,16 @@ function habitsPage() {
     showLines(item, lines);
   }
 
+  // Two buttons beside each other, in the place of the first.
+  function putInPair(first, second) {
+    var pair = document.createElement('div');
+    pair.className = 'pair';
+    first.$element[0].parentNode.insertBefore(pair, first.$element[0]);
+    pair.appendChild(first.$element[0]);
+    pair.appendChild(second.$element[0]);
+    return pair;
+  }
+
   // Only as far as it takes to see all of it.
   function bringIntoView(item) {
     item.$element[0].scrollIntoView({ block: 'nearest' });
@@ -687,6 +738,9 @@ function habitsPage() {
         color: clayConfig.getItemByMessageKey('Color[' + i + ']'),
         steps: clayConfig.getItemByMessageKey('MaxLevel[' + i + ']'),
         stepsNote: clayConfig.getItemById('StepsNote' + i),
+        moveUp: clayConfig.getItemById('MoveUp' + i),
+        moveDown: clayConfig.getItemById('MoveDown' + i),
+        placeNote: clayConfig.getItemById('PlaceNote' + i),
         remove: clayConfig.getItemById('Remove' + i),
         removeNote: clayConfig.getItemById('RemoveNote' + i)
       });
@@ -733,9 +787,12 @@ function describeBackup(backup, missingLines, today) {
 // The page's decisions, without the page. savedNames: the slots' names when the page opened.
 // used: per slot, whether the watch has something there, also a habit that is only half removed.
 // unreadable: the slots with a habit that the watch can't read. leaveOut: settings.js, LEAVE_OUT.
-function createHabitSlots(savedNames, used, unreadable, leaveOut) {
+// savedOrder: the slot at each place in the list, also of the empty ones, as digits; '' for the slots' own order.
+function createHabitSlots(savedNames, used, unreadable, leaveOut, savedOrder) {
+  var order = savedOrder ? savedOrder.split('').map(Number) : savedNames.map(function (name, i) { return i; });
   var slots = savedNames.map(function (savedName, i) {
-    var name = isUnreadable(i) ? 'Habit ' + (i + 1) : savedName.trim();
+    // Its place as in the backup's text.
+    var name = isUnreadable(i) ? 'Habit ' + (order.indexOf(i) + 1) : savedName.trim();
     return {
       name: name,
       shown: name !== '',
@@ -745,19 +802,30 @@ function createHabitSlots(savedNames, used, unreadable, leaveOut) {
     };
   });
 
-  // Shows a free slot and returns its index, or -1. Below the last habit if there is one there.
+  // Shows a free slot as the last habit and returns its index, or -1. The next one in the order if there is
+  // one there; else the first, which goes to just below the last habit.
   function add() {
-    var lastShown = -1;
-    var addable = [];
-    slots.forEach(function (slot, i) {
-      if (slot.shown) lastShown = i;
-      if (isAddable(slot)) addable.push(i);
-    });
+    var lastPlace = order.indexOf(shown().pop());
+    var addable = order.filter(function (i) { return isAddable(slots[i]); });
     if (addable.length === 0) return -1;
-    var below = addable.filter(function (i) { return i > lastShown; });
+    var below = addable.filter(function (i) { return order.indexOf(i) > lastPlace; });
     var added = below.length > 0 ? below[0] : addable[0];
+    if (below.length === 0) {
+      order.splice(lastPlace + 1, 0, added);
+      order.splice(order.indexOf(added), 1);
+    }
     slots[added].shown = true;
     return added;
+  }
+
+  // Swaps it with the habit above it (step -1) or below it (1). Returns that one, or -1 at the end.
+  function move(i, step) {
+    var habits = shown();
+    var place = habits.indexOf(i) + step;
+    if (place < 0 || place >= habits.length) return -1;
+    var other = habits[place];
+    order = order.map(function (slot) { return slot === i ? other : slot === other ? i : slot; });
+    return other;
   }
 
   function remove(i) {
@@ -770,11 +838,10 @@ function createHabitSlots(savedNames, used, unreadable, leaveOut) {
     return slots.every(function (slot) { return slot.shown; }) ? 'full' : 'saveFirst';
   }
 
-  // The first habit without a name, also one that had a name, or -1.
+  // The first habit in the list without a name, also one that had a name, or -1.
   function firstNameless(typedNames) {
-    return slots.map(function (slot, i) {
-      return slot.shown && !isUnreadable(i) && typedNames[i].trim() === '';
-    }).indexOf(true);
+    var nameless = shown().filter(function (i) { return !isUnreadable(i) && typedNames[i].trim() === ''; });
+    return nameless.length > 0 ? nameless[0] : -1;
   }
 
   // '' for what is removed, also when the watch did only half of it.
@@ -789,6 +856,15 @@ function createHabitSlots(savedNames, used, unreadable, leaveOut) {
     return typedName.trim() || slots[i].name || 'New habit';
   }
 
+  // The slots of the habits that show, from top to bottom.
+  function shown() {
+    return order.filter(isShown);
+  }
+
+  function isShown(i) {
+    return slots[i].shown;
+  }
+
   function isUnreadable(i) {
     return unreadable.indexOf(i) >= 0;
   }
@@ -799,12 +875,15 @@ function createHabitSlots(savedNames, used, unreadable, leaveOut) {
 
   return {
     add: add,
+    move: move,
     remove: remove,
     addState: addState,
     firstNameless: firstNameless,
     namesToSave: namesToSave,
     heading: heading,
-    isShown: function (i) { return slots[i].shown; },
+    order: function () { return order.slice(); },
+    shown: shown,
+    isShown: isShown,
     isNew: function (i) { return slots[i].free; },
     isUnreadable: isUnreadable
   };

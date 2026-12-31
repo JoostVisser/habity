@@ -17,7 +17,8 @@ test('the numbers stay where they are', () => {
     BackupStep: 10151, BackupRun: 10152, BackupAt: 10153, BackupNext: 10154,
     BackupState: 10155, BackupResult: 10156, BackupData: 10157, WeekStart: 10158,
     ListDays: 10159,
-    TextSize: 10160
+    TextSize: 10160,
+    Order: 10161
   });
 });
 

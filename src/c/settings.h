@@ -23,6 +23,7 @@ typedef struct {
   int32_t list_days; // a ListDays; anything else leaves the stored one
   bool has_text_size;
   int32_t text_size; // a TextSize; anything else leaves the stored one
+  const uint8_t *order; // SLOTS bytes; NULL: not in the message; an invalid one leaves the stored one
   SlotSettings slots[SLOTS];
 } SettingsMessage;
 
@@ -32,7 +33,7 @@ typedef struct {
   int removed;
   int changed;
   uint16_t touched; // bit i: slot i was added, removed or changed
-  bool meta_changed; // the header, the week start, the list's days or the text size
+  bool meta_changed; // the header, the week start, the list's days, the text size or the order
 } SettingsResult;
 
 SettingsResult settings_apply(Store *store, const SettingsMessage *message, int32_t today);

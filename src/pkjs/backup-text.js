@@ -3,8 +3,9 @@
 //
 // A backup: {made: '2026-12-28 09:14', header: 'dots' or 'none', weekStart: 0 for Monday, 5 for
 // Saturday or 6 for Sunday, listDays: 0 for the last 7 days or 1 for this week, textSize: 0 for auto,
-// 1 for smaller, 2 for regular or 3 for larger, habits: [...], missing: [slots of the habits that can't
-// be read], unsaved: whether the watch has changes that aren't in here}. A habit:
+// 1 for smaller, 2 for regular or 3 for larger, habits: [...], in the order of the list, missing: [slots
+// of the habits that can't be read], unsaved: whether the watch has changes that aren't in here}. A slot
+// here is a place in the list, from 0: the text's `Habit 1` is slot 0, and a restore puts it there. A habit:
 // {slot, name, color: a hue name or 'grey', maxLevel, start: the day it was added, first: the day of the
 // first mark, marks: '0', '1', '2', '?' (can't be read) or '.' (no day) per day, window: the first day of
 // its last year, carry and best: the run that ends just before that day, and the longest one up to

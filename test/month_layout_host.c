@@ -255,6 +255,7 @@ static RowFrame new_habit_row(int32_t today, int32_t start) {
   static Store store;
   static Overview overview;
   static Frame list;
+  slot_order(store.order);
   store.mask = 1;
   store.habits[0] = (Habit){.max_level = 1, .anchor = start, .start = start};
   for (int32_t day = start; day <= today; day++) habit_set_level(&store.habits[0], day, 1);

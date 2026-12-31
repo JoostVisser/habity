@@ -14,6 +14,7 @@ static void check_streak_text(unsigned streak, const char *expected) {
 static void check_levels(const Habit *habit, int32_t today, const int8_t expected[WEEK_DAYS]) {
   static Store store;
   static Overview overview;
+  slot_order(store.order);
   store.mask = 1;
   store.habits[0] = *habit;
   overview_build(&overview, &store, today);
@@ -85,6 +86,7 @@ static void check_filled_in_days(void) {
 static void check_streak_of_filled_in_days(void) {
   static Store store;
   static Overview overview;
+  slot_order(store.order);
   store.mask = 1;
   store.habits[0] = habit_from(ADDED);
   for (int32_t day = ADDED - 3; day < ADDED; day++) habit_set_level(&store.habits[0], day, 1);
@@ -99,6 +101,7 @@ static void check_streak_of_filled_in_days(void) {
 static void check_streak_of_new_habit(void) {
   static Store store;
   static Overview overview;
+  slot_order(store.order);
   store.mask = 3;
   store.habits[0] = habit_from(TODAY - 1);
   store.habits[1] = habit_from(TODAY - 20);
@@ -172,6 +175,7 @@ static void check_levels_in_both(void) {
 static void check_new_habit_in_week(void) {
   static Store store;
   static Overview overview;
+  slot_order(store.order);
   store.mask = 1;
   store.list_days = LIST_THIS_WEEK;
   store.habits[0] = habit_from(TODAY - 2);
@@ -183,6 +187,29 @@ static void check_new_habit_in_week(void) {
   for (int c = 0; c < 7; c++) {
     CHECK_INT(overview_level(&overview.habits[0], c + 6), c == 0 ? 0 : DAY_AHEAD);
   }
+}
+
+// The rows, which are also the header's dots. A free slot, and one that can't be read, take no row.
+static void check_order(void) {
+  static Store store;
+  static Overview overview;
+  sample_store(&store, TODAY);
+  store.mask = 7;
+  memcpy(store.order, (const uint8_t[]){2, 0, 1, 3, 4, 5, 6, 7, 8, 9}, SLOTS);
+  overview_build(&overview, &store, TODAY);
+  const char *const names[] = {"Stretch", "Read", "Meditate"};
+  const int slots[] = {2, 0, 1};
+  CHECK_INT(overview.count, 3);
+  for (int i = 0; i < 3; i++) {
+    CHECK_STR(overview.habits[i].name, names[i]);
+    CHECK_INT(overview.habits[i].id, slots[i]);
+  }
+
+  memcpy(store.order, (const uint8_t[]){9, 2, 8, 0, 1, 7, 3, 6, 5, 4}, SLOTS);
+  store.unreadable = 1u << 8;
+  overview_build(&overview, &store, TODAY);
+  CHECK_INT(overview.count, 3);
+  for (int i = 0; i < 3; i++) CHECK_STR(overview.habits[i].name, names[i]);
 }
 
 // The empty screen has to tell a new watch from one whose habits can't be read.
@@ -200,6 +227,7 @@ static void check_unreadable(void) {
 
 int main(void) {
   check_unreadable();
+  check_order();
   static Store store;
   static Overview overview;
   sample_store(&store, TODAY);
@@ -231,6 +259,7 @@ int main(void) {
   CHECK_INT(overview.habits[0].streak, 0);
 
   // Empty slots are left out, a lowered max caps, an unknown colour has no name.
+  slot_order(store.order);
   store.mask = 0x82;
   store.habits[1].max_level = 1;
   store.habits[1].color = COLOR_UNKNOWN;

@@ -41,6 +41,8 @@ static void check_editing_steps(void);
 static void check_back(void);
 static void check_back_after_clearing_first_day(void);
 static void check_refresh_keeps_selection(void);
+static void check_refresh_follows_order(void);
+static void check_refresh_after_removal_in_order(void);
 static void check_refresh_closes_month(void);
 static void check_refresh_limits_month(void);
 
@@ -57,6 +59,7 @@ static void start(void);
 static int32_t december(int day);
 static void new_day(int32_t today);
 static void remove_habit(int slot);
+static void put_in_order(const uint8_t order[SLOTS]);
 static void replace_read(int32_t added, int32_t done);
 static void open_month(int row);
 static Press select_row(int row);
@@ -92,6 +95,8 @@ int main(void) {
   check_back();
   check_back_after_clearing_first_day();
   check_refresh_keeps_selection();
+  check_refresh_follows_order();
+  check_refresh_after_removal_in_order();
   check_refresh_closes_month();
   check_refresh_limits_month();
   check_tap();
@@ -414,6 +419,39 @@ static void check_refresh_keeps_selection(void) {
   CHECK_INT(state_slot(&s_state), NO_SOCIAL_MEDIA);
 }
 
+// The selected habit stays selected at its new place, and its month stays open as it was.
+static void check_refresh_follows_order(void) {
+  start();
+  put_in_order((const uint8_t[]){MEDITATE, STRETCH, READ, 3, 4, 5, 6, 7, 8, 9});
+  CHECK_INT(state_slot(&s_state), READ);
+  CHECK_INT(s_state.selected, 2);
+  CHECK_INT(hold_select().result, PRESS_OPENED);
+  state_up_or_down(&s_state, UP);
+  CHECK_INT(s_state.view.first, day_number(2026, 11, 1));
+  put_in_order((const uint8_t[]){9, 8, 7, 6, 5, 4, 3, 2, 1, 0});
+  CHECK(s_state.in_month);
+  CHECK_INT(state_slot(&s_state), READ);
+  CHECK_INT(s_state.selected, SAMPLE_HABITS - 1);
+  CHECK_INT(s_state.view.first, day_number(2026, 11, 1));
+}
+
+// The next one in the list, not in the slots, also when the same Save moves the others; or the one
+// before it at the end.
+static void check_refresh_after_removal_in_order(void) {
+  start();
+  put_in_order((const uint8_t[]){WATER, READ, STRETCH, MEDITATE, JOURNAL, NO_SOCIAL_MEDIA, 6, 7, 8, 9});
+  CHECK_INT(s_state.selected, 1);
+  remove_habit(READ);
+  CHECK_INT(state_slot(&s_state), STRETCH);
+  s_state.store.mask &= (uint16_t)~(1u << STRETCH);
+  put_in_order((const uint8_t[]){MEDITATE, STRETCH, READ, WATER, JOURNAL, NO_SOCIAL_MEDIA, 6, 7, 8, 9});
+  CHECK_INT(state_slot(&s_state), WATER);
+  CHECK_INT(s_state.selected, 1);
+  while (state_up_or_down(&s_state, DOWN).result == PRESS_SELECTED) continue;
+  remove_habit(NO_SOCIAL_MEDIA);
+  CHECK_INT(state_slot(&s_state), JOURNAL);
+}
+
 static void check_refresh_closes_month(void) {
   start();
   open_month(MEDITATE);
@@ -615,6 +653,11 @@ static void new_day(int32_t today) {
 static void remove_habit(int slot) {
   s_state.store.mask &= (uint16_t)~(1u << slot);
   state_refresh(&s_state);
+}
+
+static void put_in_order(const uint8_t order[SLOTS]) {
+  memcpy(s_state.store.order, order, SLOTS);
+  CHECK(!state_refresh(&s_state));
 }
 
 // Read, with one done day.

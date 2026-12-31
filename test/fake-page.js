@@ -15,14 +15,14 @@ const SAMPLE_STEPS = [2, 2, 2, 2, 1, 1, 1, 1, 1, 1];
 // habitsPage run from its source on a watch with habits of these names, one per slot, the rest empty.
 // backup: the watch's, as text. copy: whether the browser copies. userData: what else the phone gives
 // the page, such as backupMissing. values: other values from the watch, {'Color[0]': 'red', ...}. used: the slots
-// that are taken without a habit that shows, unreadable: those with a habit that can't be read.
+// that are taken without a habit that shows, unreadable: those with a habit that can't be read. order: the slot at each place in the list.
 // tap() is what a finger does on an element or on an item's button, choose() on a radio button; type()
 // fills in a habit's name, answer() is what Clay sends of the fields after Save, paste() the field to put a backup back, press() a key in a field. Every
 // function here goes through the page's own events. copied: what the page copied. scrolled: the ids of
 // the items that were scrolled into view. location is the window's. restoreRowAt: how far below the top
 // the restore row stands.
 function fakePage(names, backup = '', copy = () => true, userData = {}, values = {},
-  { restoreRowAt = 0, used = [], unreadable = [] } = {}) {
+  { restoreRowAt = 0, used = [], unreadable = [], order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } = {}) {
   const scrolled = [];
   const copied = [];
   const window = { returnTo: 'back#', location: { href: 'page' } };
@@ -30,7 +30,7 @@ function fakePage(names, backup = '', copy = () => true, userData = {}, values =
   const form = document.body.appendChild(document.createElement('form'));
   const habits = names.flatMap((name, slot) => (name ? [{ slot, name, maxLevel: SAMPLE_STEPS[slot] }] : []));
   const shown = {
-    values: { ...pageValues({ habits, header: 'dots', weekStart: 0, listDays: 0, textSize: 0 }), ...values },
+    values: { ...pageValues({ habits, header: 'dots', weekStart: 0, listDays: 0, textSize: 0, order }), ...values },
     used: SAMPLE_NAMES.map((_, i) => Boolean(names[i]) || used.includes(i) || unreadable.includes(i)),
     unreadable
   };
@@ -122,7 +122,10 @@ function fakePage(names, backup = '', copy = () => true, userData = {}, values =
     // What the line below Remove shows, '' when it is hidden.
     removeNote: (i) => (items[`RemoveNote${i}`].hidden ? '' : items[`RemoveNote${i}`].$manipulatorTarget[0].textContent),
     section,
-    isHidden: (i) => section(i).classList.contains('hide')
+    isHidden: (i) => section(i).classList.contains('hide'),
+    // The slots of the rows that show, from top to bottom.
+    slotsShown: () => all('.habit').filter((element) => !element.classList.contains('hide'))
+      .map((element) => SAMPLE_NAMES.findIndex((_, i) => section(i) === element))
   };
 }
 
@@ -271,7 +274,10 @@ class FakeElement {
     assert.equal(child.parentNode, this);
     child.remove();
   }
-  remove() {
+  remove() { // also to another place: what is in it loses the focus, as in the browser
+    if (this.document.activeElement && this.contains(this.document.activeElement)) {
+      this.document.activeElement = this.document.body;
+    }
     if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
     this.parentNode = null;
   }

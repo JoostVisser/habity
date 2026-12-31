@@ -18,7 +18,8 @@ void overview_build(Overview *overview, const Store *store, int32_t today) {
   overview->unreadable = store->unreadable != 0;
   overview->count = 0;
   for (int i = 0; i < SLOTS; i++) {
-    if (store_has(store, i)) build_habit(&overview->habits[overview->count++], store, i, today);
+    int slot = store->order[i];
+    if (store_has(store, slot)) build_habit(&overview->habits[overview->count++], store, slot, today);
   }
 }
 
