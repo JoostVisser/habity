@@ -31,8 +31,8 @@ just test     # runs all tests; needs no SDK
 - A pull request needs green CI and a review by Joost, who merges it.
 - The title becomes a line in the release notes, so write it as a user would read it, without `feat:` or `fix:`.
   Good: "Change an earlier day from the month view". Bad: "fix: month view cursor state".
-- A change that users don't notice gets the label `internal`, which leaves it out of the notes. Joost sets the
-  labels.
+- A change that users don't notice gets the label `internal`, which leaves it out of the notes, as
+  `dependencies` and `documentation` do. Joost sets the labels.
 - Message key numbers in `package.json` never change and are never reused, and neither does the app's UUID:
   a new UUID starts without the user's habits.
 - `CLAUDE.md` holds the other rules for the code. They are written for agents, and go for people too.

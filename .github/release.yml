@@ -4,6 +4,7 @@ changelog:
     labels:
       - internal
       - dependencies
+      - documentation
   categories:
     - title: New
       labels:
