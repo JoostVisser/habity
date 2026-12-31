@@ -35,7 +35,7 @@ function readAnswer(response) {
 }
 
 // values: the page's answer (readAnswer). keys: the build's message_keys, {Name: 10100, Color: 10116, ...}.
-// Returns {10100: "Read", ..., 10148: 1, 10149: 0, 10158: 0, 10159: 0, 10160: 0}.
+// Returns {10100: "Read", ..., 10148: 1, 10149: 0, 10158: 0, 10159: 0, 10160: 0, 10161: [0, 1, ..., 9]}.
 // A slot is all or nothing: without its Name[i] its three keys are left out, so the watch
 // keeps the slot as it is. The same with LEAVE_OUT, or a name of which nothing can be sent. "" empties it.
 function toMessage(values, keys) {
@@ -57,8 +57,15 @@ function toMessage(values, keys) {
   if (listDays === '0' || listDays === '1') msg[keys.ListDays] = Number(listDays);
   var textSize = String(valueOf(values, 'TextSize'));
   if (TEXT_SIZES.indexOf(textSize) >= 0) msg[keys.TextSize] = Number(textSize);
+  var order = String(valueOf(values, 'Order')).split('').map(Number);
+  if (isOrder(order)) msg[keys.Order] = order;
   msg[keys.Format] = FORMAT;
   return msg;
+}
+
+// Whether it has each slot once, as src/c/store.h's order.
+function isOrder(order) {
+  return order.length === SLOTS && SLOT_COLORS.every(function (color, slot) { return order.indexOf(slot) >= 0; });
 }
 
 // What the watch shows (backup-records.js, readShown) once it has this Save too, which it may have already.
@@ -85,6 +92,7 @@ function withSave(shown, msg, keys) {
     weekStart: keys.WeekStart in msg ? msg[keys.WeekStart] : shown.weekStart,
     listDays: keys.ListDays in msg ? msg[keys.ListDays] : shown.listDays,
     textSize: keys.TextSize in msg ? msg[keys.TextSize] : shown.textSize,
+    order: keys.Order in msg ? msg[keys.Order] : shown.order,
     used: used,
     unreadable: unreadable
   };
@@ -97,7 +105,8 @@ function pageValues(shown) {
     Header: shown.header === 'none' ? '1' : '0',
     WeekStart: String(shown.weekStart),
     ListDays: String(shown.listDays),
-    TextSize: String(shown.textSize)
+    TextSize: String(shown.textSize),
+    Order: shown.order.join('') // the slot at each place
   };
   SLOT_COLORS.forEach(function (color, i) {
     var habit = shown.habits.filter(function (read) { return read.slot === i; })[0];

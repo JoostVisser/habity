@@ -36,6 +36,7 @@ static void check_missed_habit(void);
 static void check_failed_removal(void);
 static void check_unsaved_shown(void);
 static void check_day_leaves_between_messages(void);
+static void check_orders(void);
 static void check_state(void);
 static void check_unsaved(void);
 static void check_unsaved_on_the_way(void);
@@ -68,6 +69,7 @@ static void settings(int slot, const char *name, const char *color);
 static void choose_week_start(int week_start);
 static void choose_list_days(int list_days);
 static void choose_text_size(int text_size);
+static void choose_order(const uint8_t order[SLOTS]);
 
 time_t fake_time(time_t *tloc) {
   (void)tloc; // persist_store.c passes none
@@ -85,6 +87,7 @@ int main(void) {
   check_failed_removal();
   check_unsaved_shown();
   check_day_leaves_between_messages();
+  check_orders();
   check_state();
   check_unsaved();
   check_unsaved_on_the_way();
@@ -104,7 +107,7 @@ int main(void) {
 static void check_shared_records(void) {
   empty_storage();
   put(3, (const uint8_t[]){3, HEADER_NONE, 0, 0, 0, 0, 0, WEEK_FROM_SUNDAY, LIST_THIS_WEEK,
-                         TEXT_LARGER}, META_BYTES);
+                         TEXT_LARGER}, 10);
   for (int i = 0; i < STORED_HABIT_COUNT; i++) {
     const StoredHabit *stored = &STORED_HABITS[i];
     Habit habit = {.color = color_index(stored->color), .max_level = (uint8_t)stored->max_level,
@@ -143,10 +146,11 @@ static void check_head(void) {
   CHECK_INT(s_answer.request.run, 77);
   CHECK_INT(s_answer.request.at, 0);
   CHECK_INT(s_answer.next, 1);
-  const uint8_t head[] = {2, HEADER_NONE, TODAY & 0xff, TODAY >> 8, 0x3f, 0, 0, 0,
+  const uint8_t head[] = {3, HEADER_NONE, TODAY & 0xff, TODAY >> 8, 0x3f, 0, 0, 0,
                           0x00, 0xe8, 0x24, 0x6b, // the id: the time of the first start
                           0, WEEK_FROM_MONDAY, LIST_LAST_DAYS, TEXT_AUTO,
-                          HEADER_NONE, WEEK_FROM_MONDAY, LIST_LAST_DAYS, TEXT_AUTO};
+                          HEADER_NONE, WEEK_FROM_MONDAY, LIST_LAST_DAYS, TEXT_AUTO,
+                          0x10, 0x32, 0x54, 0x76, 0x98, 0x10, 0x32, 0x54, 0x76, 0x98};
   CHECK(memcmp(s_answer.data, head, sizeof(head)) == 0);
   CHECK_INT(count_records(), SAMPLE_HABITS);
   for (int i = 0; i < SAMPLE_HABITS; i++) {
@@ -296,6 +300,21 @@ static void check_day_leaves_between_messages(void) {
   CHECK_INT(ring_level(record(1).bytes + 1, FIRST_DAY), 1);
 }
 
+// The stored order and the one on the screen, two places in a byte. The habits stay in slot order.
+static void check_orders(void) {
+  start();
+  choose_order((const uint8_t[]){2, 0, 1, 3, 4, 5, 6, 7, 8, 9});
+  memcpy(s_store.order, (const uint8_t[]){9, 8, 7, 6, 5, 4, 3, 2, 0, 1}, SLOTS);
+  s_failing_write = 3;
+  CHECK(!persist_save_meta(&s_store));
+  ask(BACKUP_READ, 0);
+  const uint8_t orders[] = {0x02, 0x31, 0x54, 0x76, 0x98, 0x89, 0x67, 0x45, 0x23, 0x10};
+  CHECK(memcmp(s_answer.data + 20, orders, sizeof(orders)) == 0);
+  CHECK_INT(s_answer.data[12], 1); // not saved
+  for (int i = 0; i < SAMPLE_HABITS; i++) check_shown(i, i, SAMPLES[i].name);
+  s_failing_write = -1;
+}
+
 static void check_state(void) {
   start();
   int32_t state = persist_state();
@@ -318,6 +337,9 @@ static void check_state(void) {
   CHECK(persist_state() != state);
   state = persist_state();
   choose_text_size(TEXT_SMALLER);
+  CHECK(persist_state() != state);
+  state = persist_state();
+  choose_order((const uint8_t[]){1, 0, 2, 3, 4, 5, 6, 7, 8, 9});
   CHECK(persist_state() != state);
   state = persist_state();
   persist_save_meta(&s_store); // the same ones
@@ -407,7 +429,7 @@ static void check_no_habits(void) {
   CHECK_INT(persist_load(&s_store), LOADED);
   ask(BACKUP_READ, 0);
   CHECK_INT(s_answer.data[4], 0);
-  CHECK_INT(s_answer.size, 20);
+  CHECK_INT(s_answer.size, 30);
   ask(BACKUP_READ, s_answer.next);
   CHECK_INT(s_answer.result, BACKUP_OK);
   CHECK_INT(s_answer.size, 0);
@@ -746,7 +768,7 @@ static void ask(int32_t step, int32_t at) {
 // A size of -1 when there is none. The head's come after its own bytes.
 static Record record(int index) {
   static const uint8_t NOTHING[1 + DAYS_BYTES];
-  int at = s_answer.request.at == 0 ? 20 : 0;
+  int at = s_answer.request.at == 0 ? 30 : 0;
   while (at + 3 <= s_answer.size) {
     const uint8_t *bytes = s_answer.data + at;
     if (index-- == 0) return (Record){bytes[0], bytes[1], bytes[2], bytes + 3};
@@ -815,6 +837,11 @@ static void choose_list_days(int list_days) {
 
 static void choose_text_size(int text_size) {
   s_store.text_size = (uint8_t)text_size;
+  CHECK(persist_save_meta(&s_store));
+}
+
+static void choose_order(const uint8_t order[SLOTS]) {
+  memcpy(s_store.order, order, SLOTS);
   CHECK(persist_save_meta(&s_store));
 }
 

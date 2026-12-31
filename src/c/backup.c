@@ -5,8 +5,11 @@
 #include "archive.h"
 #include "persist_store.h"
 
-#define HEAD_VERSION 2
-#define HEAD_BYTES 20 // then a record for each habit on the screen
+#define HEAD_VERSION 3
+// Then a record for each habit on the screen. With ten of the longest names the message is full to the
+// byte: a next field needs room from somewhere else.
+#define HEAD_BYTES 30
+#define ORDER_BYTES (SLOTS / 2) // two places in each
 // The header, the slots, the number of records, the week start, the list's days and the text size.
 #define END_BYTES 8
 // A cursor after the head is 1 + 256 * slot + part: part 0 is the habit's record, 1 + b its block b.
@@ -31,6 +34,7 @@ static struct {
 static void answer_read(const BackupRequest *request, const Store *store, int32_t today,
                         BackupAnswer *answer);
 static void add_head(BackupAnswer *answer, const Store *store, int32_t today);
+static void put_order(uint8_t *out, const uint8_t order[SLOTS]);
 static void add_shown(BackupAnswer *answer, int slot, const Habit *habit);
 static int32_t add_records(BackupAnswer *answer, int32_t cursor);
 static int add_slot(BackupAnswer *answer, int slot, int part, bool unreadable);
@@ -106,9 +110,16 @@ static void add_head(BackupAnswer *answer, const Store *store, int32_t today) {
   head[17] = store->week_start;
   head[18] = store->list_days;
   head[19] = store->text_size;
+  put_order(head + 20, saved->order);
+  put_order(head + 20 + ORDER_BYTES, store->order);
   for (int i = 0; i < SLOTS; i++) {
     if (store_has(store, i)) add_shown(answer, i, &store->habits[i]);
   }
+}
+
+// The first of each two places in the low half of the byte.
+static void put_order(uint8_t *out, const uint8_t order[SLOTS]) {
+  for (int i = 0; i < ORDER_BYTES; i++) out[i] = (uint8_t)(order[2 * i] | order[2 * i + 1] << 4);
 }
 
 static void add_shown(BackupAnswer *answer, int slot, const Habit *habit) {

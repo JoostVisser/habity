@@ -201,6 +201,10 @@ static void done_day_stays_full(void);
 static void ignored_messages(void);
 static void message_not_saved(void);
 static void header_not_saved(void);
+static void moved_habits(void);
+static void moved_with_the_month_open(void);
+static void order_not_valid(void);
+static void order_not_saved(void);
 static void message_while_a_habit_waits(void);
 static void another_habit_is_saved_while_a_removal_waits(void);
 static void largest_message(void);
@@ -271,6 +275,7 @@ static int stored_level(int slot, int32_t day);
 static int stored_week_start(void);
 static int stored_list_days(void);
 static int stored_text_size(void);
+static bool stored_order(const uint8_t order[SLOTS]);
 static void send_week_start(int week_start);
 static void send_list_days(int list_days);
 static void send_text_size(int choice);
@@ -303,6 +308,8 @@ static void send_import(int step, int32_t at, const void *data, int size);
 static void restore_two(void);
 static int32_t sent_number(uint32_t key);
 static void send_header(int32_t header);
+static void add_order(const uint8_t order[SLOTS]);
+static void send_order(const uint8_t order[SLOTS]);
 static void select_unsaved_read(void);
 static void check_saved(const char *buzz);
 static void check_not_saved(const char *notice, int buzzes);
@@ -450,6 +457,10 @@ int main(void) {
   RUN(ignored_messages);
   RUN(message_not_saved);
   RUN(header_not_saved);
+  RUN(moved_habits);
+  RUN(moved_with_the_month_open);
+  RUN(order_not_valid);
+  RUN(order_not_saved);
   RUN_CLOSED(message_while_a_habit_waits, menu_has_no_text);
   RUN_CLOSED(another_habit_is_saved_while_a_removal_waits, menu_has_no_text);
   RUN(largest_message);
@@ -3130,6 +3141,67 @@ static void header_not_saved(void) {
   CHECK_INT(buzzed.started, 0);
 }
 
+// The habits stay as they are, the rows change places. The same order again writes nothing.
+static void moved_habits(void) {
+  static const uint8_t order[SLOTS] = {1, 0, 2, 3, 4, 5, 6, 7, 8, 9};
+  int writes = s_writes;
+  send_order(order);
+  CHECK_INT(s_writes, writes + 1);
+  CHECK_INT(s_written[(s_writes - 1) % 16], KEY_HEADER);
+  CHECK(stored_order(order));
+  CHECK_STR(shown.overview.habits[0].name, "Meditate");
+  CHECK_STR(shown.overview.habits[1].name, "Read");
+  CHECK_STR(shown.overview.habits[2].name, "Stretch");
+  CHECK_INT(shown.row, 1); // still on Read
+  CHECK_STR(shown.notice, "");
+  send_order(order);
+  CHECK_INT(s_writes, writes + 1);
+  press(UP);
+  press(SELECT);
+  CHECK_INT(stored_level(MEDITATE, december(18)), 1);
+}
+
+static void moved_with_the_month_open(void) {
+  go_to_month();
+  press(UP);
+  wait_ms(1000);
+  send_order((const uint8_t[]){1, 2, 0, 3, 4, 5, 6, 7, 8, 9});
+  CHECK_INT(shown.view, MONTH);
+  CHECK_STR(shown.month.title, "November");
+  CHECK_INT(shown.row, 2);
+  CHECK_STR(shown.overview.habits[shown.row].name, "Read");
+}
+
+// Nine bytes, a slot twice, and as text.
+static void order_not_valid(void) {
+  static const uint8_t order[SLOTS] = {1, 0, 2, 3, 4, 5, 6, 7, 8, 9};
+  send_order(order);
+  int writes = s_writes;
+  add_number(MESSAGE_KEY_Format, TUPLE_INT, 4, 1);
+  add_field(MESSAGE_KEY_Order, TUPLE_BYTE_ARRAY, "\0\1\2\3\4\5\6\7\x8", SLOTS - 1);
+  send_message();
+  send_order((const uint8_t[]){0, 1, 2, 3, 4, 5, 6, 7, 8, 8});
+  add_number(MESSAGE_KEY_Format, TUPLE_INT, 4, 1);
+  add_field(MESSAGE_KEY_Order, TUPLE_CSTRING, "\0\1\2\3\4\5\6\7\x8\x9", SLOTS);
+  send_message();
+  CHECK_INT(s_writes, writes);
+  CHECK(stored_order(order));
+  CHECK_STR(shown.overview.habits[0].name, "Meditate");
+}
+
+// On the screen, and stored with the next save.
+static void order_not_saved(void) {
+  static const uint8_t order[SLOTS] = {1, 0, 2, 3, 4, 5, 6, 7, 8, 9};
+  s_failing_write = KEY_HEADER;
+  send_order(order);
+  CHECK_STR(shown.notice, "Not saved");
+  CHECK_STR(shown.overview.habits[0].name, "Meditate");
+  CHECK(!stored_order(order));
+  s_failing_write = -1;
+  press(SELECT);
+  CHECK(stored_order(order));
+}
+
 // The second message changes nothing, so nothing in it is saved again: Read still isn't.
 static void message_while_a_habit_waits(void) {
   select_unsaved_read();
@@ -3159,8 +3231,9 @@ static void another_habit_is_saved_while_a_removal_waits(void) {
   CHECK_INT(stored_level(STRETCH, december(18)), 0);
 }
 
-// All ten habits, with the longest names and colours: 866 bytes.
+// All ten habits, with the longest names and colours, in another order: 883 bytes.
 static void largest_message(void) {
+  static const uint8_t order[SLOTS] = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0};
   char names[SLOTS][NAME_BYTES + 1];
   add_number(MESSAGE_KEY_Format, TUPLE_INT, 4, 1);
   for (int i = 0; i < SLOTS; i++) {
@@ -3173,19 +3246,21 @@ static void largest_message(void) {
   add_number(MESSAGE_KEY_WeekStart, TUPLE_INT, 4, WEEK_FROM_SUNDAY);
   add_number(MESSAGE_KEY_ListDays, TUPLE_INT, 4, LIST_THIS_WEEK);
   add_number(MESSAGE_KEY_TextSize, TUPLE_INT, 4, TEXT_LARGER);
-  CHECK_INT(message_size(), 866);
+  add_order(order);
+  CHECK_INT(message_size(), 883);
   send_message();
   CHECK_INT(stored_week_start(), WEEK_FROM_SUNDAY);
   CHECK_INT(stored_list_days(), LIST_THIS_WEEK);
   CHECK_INT(stored_text_size(), TEXT_LARGER);
+  CHECK(stored_order(order));
   CHECK_INT(shown.overview.count, SLOTS);
   for (int i = 0; i < SLOTS; i++) {
-    CHECK_STR(shown.overview.habits[i].name, names[i]);
-    CHECK_STR(shown.overview.habits[i].color, "purple");
-    CHECK_INT(shown.overview.habits[i].max_level, 1 + i % 2);
+    CHECK_STR(shown.overview.habits[SLOTS - 1 - i].name, names[i]);
+    CHECK_STR(shown.overview.habits[SLOTS - 1 - i].color, "purple");
+    CHECK_INT(shown.overview.habits[SLOTS - 1 - i].max_level, 1 + i % 2);
   }
   CHECK(!shown.list.header_line.shown);
-  press_times(DOWN, SLOTS - 1);
+  press_times(UP, SLOTS - 1);
   press(SELECT);
   CHECK_INT(stored_level(SLOTS - 1, december(18)), 1);
 }
@@ -3228,8 +3303,8 @@ static void backup_answer_fits(void) {
   }
   CHECK_INT(count, 4); // three habits of 154 bytes in each
   ask_backup(0); // the head has all ten names
-  CHECK_INT(sent_field(MESSAGE_KEY_BackupData)->length, 550);
-  CHECK_INT(sent.size, 624);
+  CHECK_INT(sent_field(MESSAGE_KEY_BackupData)->length, 560);
+  CHECK_INT(sent.size, 634);
   ask_backup(-1);
   CHECK_INT(sent_number(MESSAGE_KEY_BackupResult), 3);
   CHECK(sent_field(MESSAGE_KEY_BackupData) == NULL);
@@ -3802,6 +3877,13 @@ static int stored_text_size(void) {
   return meta.text_size;
 }
 
+// Whether this is the stored one.
+static bool stored_order(const uint8_t order[SLOTS]) {
+  Meta meta;
+  if (!decode_meta(&meta, s_keys[KEY_HEADER].bytes, s_keys[KEY_HEADER].size)) return false;
+  return memcmp(meta.order, order, SLOTS) == 0;
+}
+
 static void store_habit(int slot, const Habit *habit) {
   uint8_t bytes[HABIT_BYTES_MAX], header[META_BYTES];
   put((uint32_t)(KEY_HABITS + slot), bytes, encode_habit(habit, bytes));
@@ -4045,6 +4127,16 @@ static void check_strip(int today_column, const char *sizes) {
 static void send_header(int32_t header) {
   add_number(MESSAGE_KEY_Format, TUPLE_INT, 4, 1);
   add_number(MESSAGE_KEY_Header, TUPLE_INT, 4, header);
+  send_message();
+}
+
+static void add_order(const uint8_t order[SLOTS]) {
+  add_field(MESSAGE_KEY_Order, TUPLE_BYTE_ARRAY, order, SLOTS);
+}
+
+static void send_order(const uint8_t order[SLOTS]) {
+  add_number(MESSAGE_KEY_Format, TUPLE_INT, 4, 1);
+  add_order(order);
   send_message();
 }
 

@@ -399,7 +399,7 @@ test('page: on a watch without habits it has none, only Add and Habity controls,
   assert.ok(env.isSeen(env.items.AddHabit.$element[0]));
   assert.ok(env.isSeen(env.items.HelpHeading.$element[0]));
   assert.equal(env.save(), true);
-  assert.deepEqual(Object.keys(sentBy(env)).map(Number), [10148, 10149, 10158, 10159, 10160]);
+  assert.deepEqual(Object.keys(sentBy(env)).map(Number), [10148, 10149, 10158, 10159, 10160, 10161]);
 });
 
 test('page: the first habit goes to the watch\'s first slot, purple and with one step', () => {
@@ -409,7 +409,7 @@ test('page: the first habit goes to the watch\'s first slot, purple and with one
   assert.equal(env.save(), true);
   const msg = sentBy(env);
   assert.deepEqual([msg[10100], msg[10116], msg[10132]], ['Run', 'purple', 1]);
-  assert.equal(Object.keys(msg).length, 8);
+  assert.equal(Object.keys(msg).length, 9);
 });
 
 test('page: with only removed slots left, it says to save first', () => {

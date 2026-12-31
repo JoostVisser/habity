@@ -173,6 +173,8 @@ function buildConfig(colors, palette, nameMax) {
       { type: 'text', id: 'RestoreAskNote', defaultValue: 'This can\'t be undone.' }
     ]
   });
+  // The slot at each place in the list, ten digits. Never shown: habits-page.js fills it in.
+  config.push({ type: 'input', messageKey: 'Order', defaultValue: '' });
   config.push({ type: 'submit', id: 'Save', defaultValue: 'Save' });
   return config;
 }

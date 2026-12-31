@@ -15,6 +15,7 @@ static Press refused(const char *notice);
 
 void state_start(State *state, int32_t today) {
   memset(state, 0, sizeof(*state));
+  slot_order(state->store.order);
   state->today = today;
   state->view = month_view(today);
   state->pressed_slot = -1;
@@ -24,8 +25,12 @@ bool state_refresh(State *state) {
   int slot = state_slot(state);
   const Overview *overview = &state->overview;
   overview_build(&state->overview, &state->store, state->today);
+  // The same habit, or the next one when it is gone: a removed habit's slot keeps its place.
+  const uint8_t *order = state->store.order;
+  int place = place_of(order, slot);
   state->selected = 0;
-  while (state->selected < overview->count - 1 && overview->habits[state->selected].id < slot) {
+  while (state->selected < overview->count - 1 &&
+         place_of(order, overview->habits[state->selected].id) < place) {
     state->selected++;
   }
   if (!state->in_month) return false;

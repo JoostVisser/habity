@@ -9,6 +9,7 @@ static bool apply_header(Store *store, const SettingsMessage *message);
 static bool apply_week_start(Store *store, const SettingsMessage *message);
 static bool apply_list_days(Store *store, const SettingsMessage *message);
 static bool apply_text_size(Store *store, const SettingsMessage *message);
+static bool apply_order(Store *store, const SettingsMessage *message);
 static void clean_name(const char *in, char out[NAME_BYTES + 1]);
 static bool is_space(char c);
 static uint8_t clamp_max_level(int32_t level);
@@ -31,8 +32,9 @@ SettingsResult settings_apply(Store *store, const SettingsMessage *message, int3
   bool week_start_changed = apply_week_start(store, message);
   bool list_days_changed = apply_list_days(store, message);
   bool text_size_changed = apply_text_size(store, message);
-  result.meta_changed =
-      header_changed || week_start_changed || list_days_changed || text_size_changed;
+  bool order_changed = apply_order(store, message);
+  result.meta_changed = header_changed || week_start_changed || list_days_changed ||
+                        text_size_changed || order_changed;
   return result;
 }
 
@@ -94,6 +96,13 @@ static bool apply_text_size(Store *store, const SettingsMessage *message) {
   if (!message->has_text_size || message->text_size < 0 || message->text_size >= TEXT_VALUES) return false;
   if (message->text_size == store->text_size) return false;
   store->text_size = (uint8_t)message->text_size;
+  return true;
+}
+
+static bool apply_order(Store *store, const SettingsMessage *message) {
+  if (!message->order || !is_order(message->order)) return false;
+  if (memcmp(message->order, store->order, SLOTS) == 0) return false;
+  memcpy(store->order, message->order, SLOTS);
   return true;
 }
 

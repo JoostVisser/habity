@@ -15,14 +15,14 @@ const SAMPLE_STEPS = [2, 2, 2, 2, 1, 1, 1, 1, 1, 1];
 // habitsPage run from its source on a watch with habits of these names, one per slot, the rest empty.
 // backup: the watch's, as text. copy: whether the browser copies. userData: what else the phone gives
 // the page, such as backupMissing. values: other values from the watch, {'Color[0]': 'red', ...}. used: the slots
-// that are taken without a habit that shows, unreadable: those with a habit that can't be read.
+// that are taken without a habit that shows, unreadable: those with a habit that can't be read. order: the slot at each place in the list.
 // tap() is what a finger does on an element or on an item's button, choose() on a radio button; type()
 // fills in a habit's name, answer() is what Clay sends of the fields after Save, paste() the field to put a backup back, press() a key in a field. Every
 // function here goes through the page's own events. copied: what the page copied. scrolled: the ids of
 // the items that were scrolled into view. location is the window's. restoreRowAt: how far below the top
 // the restore row stands.
 function fakePage(names, backup = '', copy = () => true, userData = {}, values = {},
-  { restoreRowAt = 0, used = [], unreadable = [] } = {}) {
+  { restoreRowAt = 0, used = [], unreadable = [], order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } = {}) {
   const scrolled = [];
   const copied = [];
   const window = { returnTo: 'back#', location: { href: 'page' } };
@@ -30,7 +30,7 @@ function fakePage(names, backup = '', copy = () => true, userData = {}, values =
   const form = document.body.appendChild(document.createElement('form'));
   const habits = names.flatMap((name, slot) => (name ? [{ slot, name, maxLevel: SAMPLE_STEPS[slot] }] : []));
   const shown = {
-    values: { ...pageValues({ habits, header: 'dots', weekStart: 0, listDays: 0, textSize: 0 }), ...values },
+    values: { ...pageValues({ habits, header: 'dots', weekStart: 0, listDays: 0, textSize: 0, order }), ...values },
     used: SAMPLE_NAMES.map((_, i) => Boolean(names[i]) || used.includes(i) || unreadable.includes(i)),
     unreadable
   };

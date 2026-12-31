@@ -37,24 +37,32 @@ test('the text size is sent as 0 to 3, and left out when the page has no value',
   assert.ok(!(10160 in toMessage({}, KEYS)));
 });
 
+test('the order is sent as ten numbers, and left out when it lacks a slot', () => {
+  const order = (value) => toMessage({ Order: { value } }, KEYS)[10161];
+  assert.deepEqual(order('1023456789'), [1, 0, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(['', '012345678', '0123456788', '01234567899', '012345678x', null, undefined].map(order),
+    Array(7).fill(undefined));
+  assert.ok(!(10161 in toMessage({}, KEYS)));
+});
+
 test('an empty name is sent, and a slot with the mark is left out whole', () => {
   const msg = toMessage({ 'Name[2]': { value: '' }, 'Name[3]': { value: LEAVE_OUT }, 'Color[3]': { value: 'red' } }, KEYS);
   assert.deepEqual(msg, { 10102: '', 10118: 'orange', 10134: 1, 10148: 1 });
 });
 
-test('the largest message is 866 bytes, within the watch\'s inbox', () => {
+test('the largest message is 883 bytes, within the watch\'s inbox', () => {
   const values = { Header: { value: '1' }, WeekStart: { value: '6' }, ListDays: { value: '1' },
-    TextSize: { value: '3' } };
+    TextSize: { value: '3' }, Order: { value: '9876543210' } };
   SLOT_COLORS.forEach((_, i) => {
     values[`Name[${i}]`] = { value: 'é'.repeat(24) };
     values[`Color[${i}]`] = { value: 'yellow' };
     values[`MaxLevel[${i}]`] = { value: '2' };
   });
   const msg = toMessage(values, KEYS);
-  assert.equal(Object.keys(msg).length, 35);
-  const bytes = 1 + Object.values(msg).reduce((sum, value) =>
-    sum + 7 + (typeof value === 'string' ? Buffer.byteLength(value) + 1 : 4), 0);
-  assert.equal(bytes, 866);
+  assert.equal(Object.keys(msg).length, 36);
+  const sizeOf = (value) => (typeof value === 'string' ? Buffer.byteLength(value) + 1 : Array.isArray(value) ? value.length : 4);
+  const bytes = 1 + Object.values(msg).reduce((sum, value) => sum + 7 + sizeOf(value), 0);
+  assert.equal(bytes, 883);
   const main = readFileSync(`${__dirname}/../src/c/main.c`, 'utf8');
   assert.ok(bytes <= Number(main.match(/#define INBOX_BYTES (\d+)/)[1]));
 });
@@ -109,7 +117,7 @@ test('steps "2" and "1" pass, anything else is 1; an unknown colour is the slot 
   assert.deepEqual([msg[10116], msg[10122], msg[10117]], ['purple', 'red', 'pink']);
 });
 
-test('buildConfig: a line on top, ten habit sections with name, colour, steps, Remove and their lines, then the line about a backup, Add, the help, Header, text size and its line, week start, list and its example, Backup, Saved backups and Restore, Save', () => {
+test('buildConfig: a line on top, ten habit sections with name, colour, steps, Remove and their lines, then the line about a backup, Add, the help, Header, text size and its line, week start, list and its example, Backup, Saved backups and Restore, the order, Save', () => {
   const [top, ...config] = buildConfig(SLOT_COLORS, PALETTE);
   assert.deepEqual([top.type, top.id], ['text', 'TopNote']);
   const sections = config.slice(0, 10);
@@ -134,7 +142,8 @@ test('buildConfig: a line on top, ten habit sections with name, colour, steps, R
   const submits = config.filter((item) => item.type === 'submit');
   assert.deepEqual(submits, [{ type: 'submit', id: 'Save', defaultValue: 'Save' }]);
   assert.deepEqual(config.slice(10).map((item) => item.id || item.type),
-    ['HadNote', 'AddHabit', 'AddNote', 'section', 'WatchHeading', 'section', 'BackupsHeading', 'section', 'section', 'section', 'Save']);
+    ['HadNote', 'AddHabit', 'AddNote', 'section', 'WatchHeading', 'section', 'BackupsHeading', 'section', 'section', 'section', 'input', 'Save']);
+  assert.deepEqual(config[20], { type: 'input', messageKey: 'Order', defaultValue: '' });
   const backup = config[17].items;
   assert.deepEqual(backup.map((item) => item.id),
     ['BackupHeading', 'BackupAbout', 'BackupUnsaved', 'BackupText', 'BackupMissing', 'CopyBackup', 'BackupNote']);
@@ -211,16 +220,18 @@ test('the page\'s answer is read decoded or not, and is null when it was closed 
 test('a Save laid over what the watch shows: its names, its removals and its choices count, and other slots stay', () => {
   const habit = (slot, name) => ({ slot, name, color: 'red', maxLevel: 2 });
   const shown = { habits: [habit(0, 'Read'), habit(1, 'Water'), habit(4, 'Run')], header: 'none', weekStart: 0, listDays: 0, textSize: 3,
-    used: SLOT_COLORS.map((_, i) => i < 6), unreadable: [2, 3] };
+    order: [4, 0, 1, 2, 3, 5, 6, 7, 8, 9], used: SLOT_COLORS.map((_, i) => i < 6), unreadable: [2, 3] };
   assert.equal(withSave(shown, null, KEYS), shown);
   const msg = { 10100: 'Books', 10116: 'blue', 10132: 1, 10101: '', 10102: 'Stretch', 10103: '', 10106: 'Swim', 10122: 'pink', 10138: 2,
     10148: 1, 10149: 0, 10158: 5, 10159: 1 };
   assert.deepEqual(withSave(shown, msg, KEYS), {
     habits: [{ slot: 0, name: 'Books', color: 'blue', maxLevel: 1 }, habit(4, 'Run'), { slot: 6, name: 'Swim', color: 'pink', maxLevel: 2 }],
-    header: 'dots', weekStart: 5, listDays: 1, textSize: 3,
+    header: 'dots', weekStart: 5, listDays: 1, textSize: 3, order: [4, 0, 1, 2, 3, 5, 6, 7, 8, 9],
     used: SLOT_COLORS.map((_, i) => i < 7),
     unreadable: [2] // the watch ignores a name for it
   });
+  const order = [1, 0, 2, 3, 4, 5, 6, 7, 8, 9];
+  assert.deepEqual(withSave(shown, { ...msg, 10161: order }, KEYS).order, order);
 });
 
 test('sender: pending is the save that the watch hasn\'t acknowledged, also after a restart, or null', () => {

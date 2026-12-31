@@ -179,7 +179,13 @@ function createLink(deps) {
     else job.records = job.records.concat(records.readRecords(data));
   }
 
+  // From here a habit's slot is its place in the list, which is also the slot that a restore puts it in.
   function toText(backup) {
+    var order = job.head.order;
+    backup.habits.forEach(function (habit) { habit.slot = order.indexOf(habit.slot); });
+    backup.habits.sort(function (a, b) { return a.slot - b.slot; });
+    backup.missing = backup.missing.map(function (slot) { return order.indexOf(slot); });
+    backup.missing.sort(function (a, b) { return a - b; });
     backup.made = localTime(deps.now());
     backup.header = job.head.header;
     backup.weekStart = job.head.weekStart;

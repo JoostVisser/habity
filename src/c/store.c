@@ -2,12 +2,13 @@
 
 #include <string.h>
 
-// Earlier builds': with only a header, up to the side and its id, up to the week start, and up to the
-// list's days.
+// Earlier builds': with only a header, up to the side and its id, up to the week start, up to the list's
+// days, and up to the text size.
 #define SHORT_META_BYTES 2
 #define SIDE_META_BYTES 7
 #define WEEK_META_BYTES 8
 #define LIST_META_BYTES 9
+#define TEXT_META_BYTES 10
 
 // A habit is stored with its colour's place in here: a new one goes at the end.
 const char *const PALETTE[PALETTE_COUNT] = {"red",  "orange", "yellow", "green",
@@ -41,6 +42,24 @@ uint8_t color_index(const char *hue) {
 
 bool store_has(const Store *store, int slot) {
   return (store->mask >> slot) & 1;
+}
+
+void slot_order(uint8_t order[SLOTS]) {
+  for (int i = 0; i < SLOTS; i++) order[i] = (uint8_t)i;
+}
+
+bool is_order(const uint8_t order[SLOTS]) {
+  for (int slot = 0; slot < SLOTS; slot++) {
+    if (place_of(order, slot) < 0) return false;
+  }
+  return true;
+}
+
+int place_of(const uint8_t order[SLOTS], int slot) {
+  for (int place = 0; place < SLOTS; place++) {
+    if (order[place] == slot) return place;
+  }
+  return -1;
 }
 
 bool habit_cycle_level(Habit *habit, int32_t day) {
@@ -136,6 +155,7 @@ void encode_meta(const Meta *meta, uint8_t out[META_BYTES]) {
   out[7] = meta->week_start;
   out[8] = meta->list_days;
   out[9] = meta->text_size;
+  memcpy(out + TEXT_META_BYTES, meta->order, SLOTS);
 }
 
 bool decode_meta(Meta *meta, const uint8_t *in, int size) {
@@ -147,7 +167,12 @@ bool decode_meta(Meta *meta, const uint8_t *in, int size) {
   meta->id = with_side ? get_u16(in + 3) | (uint32_t)get_u16(in + 5) << 16 : 0;
   meta->week_start = size >= WEEK_META_BYTES && is_week_start(in[7]) ? in[7] : WEEK_FROM_MONDAY;
   meta->list_days = size >= LIST_META_BYTES && in[8] < LIST_VALUES ? in[8] : LIST_LAST_DAYS;
-  meta->text_size = size >= META_BYTES && in[9] < TEXT_VALUES ? in[9] : TEXT_AUTO;
+  meta->text_size = size >= TEXT_META_BYTES && in[9] < TEXT_VALUES ? in[9] : TEXT_AUTO;
+  if (size >= META_BYTES && is_order(in + TEXT_META_BYTES)) {
+    memcpy(meta->order, in + TEXT_META_BYTES, SLOTS);
+  } else {
+    slot_order(meta->order);
+  }
   return true;
 }
 

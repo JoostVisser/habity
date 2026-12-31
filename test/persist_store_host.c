@@ -37,6 +37,7 @@ static void check_failed_writes(void);
 static void check_one_unsaved_habit(void);
 static void check_unsaved_header(void);
 static void check_choices(void);
+static void check_order(void);
 static ImportResult import_backup(uint32_t id);
 static ImportResult import_two(uint32_t id);
 static void check_ten_after_restart(void);
@@ -113,6 +114,7 @@ int main(void) {
   check_one_unsaved_habit();
   check_unsaved_header();
   check_choices();
+  check_order();
   check_ten_after_restart();
   check_first_archived_day();
   check_undone_day_leaves();
@@ -501,11 +503,12 @@ static void check_meta_lost(void) {
 static void check_first_launch(void) {
   empty_storage();
   static Store store;
-  static const Store NO_HABITS;
+  static Store no_habits;
+  slot_order(no_habits.order);
   for (int start = 0; start < 2; start++) {
     CHECK_INT(persist_load(&store), LOADED);
     CHECK(persist_all_saved());
-    CHECK(memcmp(&store, &NO_HABITS, sizeof(store)) == 0);
+    CHECK(memcmp(&store, &no_habits, sizeof(store)) == 0);
     CHECK_INT(s_writes, 1);
     CHECK_INT(s_written[0], 3);
   }
@@ -517,7 +520,7 @@ static void check_first_launch(void) {
   CHECK_INT(store.mask, 1);
   CHECK(rename_slot(&store, 0, "", TODAY));
   CHECK_INT(persist_load(&store), LOADED);
-  CHECK(memcmp(&store, &NO_HABITS, sizeof(store)) == 0);
+  CHECK(memcmp(&store, &no_habits, sizeof(store)) == 0);
   CHECK_INT(persist_id(), FIRST_START);
 }
 
@@ -831,7 +834,7 @@ static void check_choices(void) {
   s_failing_write = 3;
   CHECK_INT(import_backup(IMPORT_ID), IMPORT_NOT_SAVED);
   put(3, (const uint8_t[]){3, 1, 1, 0x78, 0x56, 0x34, 0x12, WEEK_FROM_SUNDAY, LIST_THIS_WEEK,
-                               TEXT_LARGER}, META_BYTES);
+                               TEXT_LARGER}, 10);
   s_failing_write = -1;
   CHECK_INT(persist_import_begin(), IMPORT_DONE);
   CHECK_INT(s_keys[3].bytes[7], WEEK_FROM_SATURDAY);
@@ -857,6 +860,69 @@ static void check_choices(void) {
 }
 
 // A settings message with a ninth and a tenth habit and no header, then a restart.
+static const uint8_t STRETCH_FIRST[SLOTS] = {2, 0, 1, 3, 4, 5, 6, 7, 8, 9};
+static const uint8_t SLOT_ORDER[SLOTS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+
+// Another order: one write of meta, tried again with the next save, and there after a restart.
+static void check_order(void) {
+  static Store store;
+  empty_storage();
+  put_records();
+  CHECK_INT(persist_load(&store), LOADED);
+  CHECK(memcmp(store.order, SLOT_ORDER, SLOTS) == 0); // two bytes of meta
+  int32_t state = persist_state();
+  memcpy(store.order, STRETCH_FIRST, SLOTS);
+  s_failing_write = 3;
+  CHECK(!persist_save_meta(&store));
+  CHECK(!persist_all_saved());
+  CHECK_INT(persist_state(), state);
+  CHECK(memcmp(persist_saved()->order, SLOT_ORDER, SLOTS) == 0);
+  s_failing_write = -1;
+  s_writes = 0;
+  CHECK(persist_save(&store, 0));
+  check_writes(3, 0, 0);
+  CHECK(persist_all_saved());
+  CHECK(persist_state() != state);
+  CHECK(memcmp(persist_saved()->order, STRETCH_FIRST, SLOTS) == 0);
+
+  CHECK_INT(persist_load(&store), LOADED);
+  CHECK(memcmp(store.order, STRETCH_FIRST, SLOTS) == 0);
+  check_habits(&store, 0x3f);
+  // A removed habit's slot keeps its place.
+  CHECK(rename_slot(&store, 0, "", TODAY));
+  CHECK_INT(persist_load(&store), LOADED);
+  CHECK(memcmp(store.order, STRETCH_FIRST, SLOTS) == 0);
+
+  // Ten bytes, from before there was an order, and one that isn't valid: the other choices stay.
+  store.header = HEADER_NONE;
+  store.text_size = TEXT_LARGER;
+  CHECK(persist_save_meta(&store));
+  uint8_t bytes[META_BYTES];
+  memcpy(bytes, s_keys[3].bytes, sizeof(bytes));
+  for (int i = 0; i < 2; i++) {
+    if (i == 1) bytes[10] = 1; // slot 1 twice
+    put(3, bytes, i == 0 ? 10 : META_BYTES);
+    CHECK_INT(persist_load(&store), LOADED);
+    CHECK(memcmp(store.order, SLOT_ORDER, SLOTS) == 0);
+    CHECK_INT(store.header, HEADER_NONE);
+    CHECK_INT(store.text_size, TEXT_LARGER);
+    CHECK(persist_all_saved());
+  }
+
+  // An import that isn't saved leaves the order, one that is starts at slot 0.
+  memcpy(store.order, STRETCH_FIRST, SLOTS);
+  CHECK(persist_save_meta(&store));
+  s_failing_write = 3;
+  s_write_failures = 1;
+  s_failed_write_arrives = true;
+  CHECK_INT(import_backup(IMPORT_ID), IMPORT_NOT_SAVED);
+  CHECK(memcmp(s_keys[3].bytes + 10, STRETCH_FIRST, SLOTS) == 0);
+  s_failing_write = -1;
+  CHECK_INT(import_backup(IMPORT_ID), IMPORT_DONE);
+  CHECK_INT(persist_load(&store), LOADED);
+  CHECK(memcmp(store.order, SLOT_ORDER, SLOTS) == 0);
+}
+
 static void check_ten_after_restart(void) {
   empty_storage();
   put_samples(TODAY);
@@ -1598,7 +1664,7 @@ static void check_import(void) {
   CHECK_INT(s_writes, IMPORT_WRITES);
   for (int i = 0; i < IMPORT_WRITES; i++) CHECK_INT(s_written[i], keys[i]);
   const uint8_t meta[] = {3, HEADER_NONE, 1, 0x78, 0x56, 0x34, 0x12, WEEK_FROM_SUNDAY, LIST_THIS_WEEK,
-                          TEXT_LARGER};
+                          TEXT_LARGER, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
   CHECK_INT(s_keys[3].size, sizeof(meta));
   CHECK(memcmp(s_keys[3].bytes, meta, sizeof(meta)) == 0);
 
@@ -1685,12 +1751,13 @@ static void check_import_meta_fails(void) {
   s_failing_write = -1;
   // As if the failed write did arrive.
   put(3, (const uint8_t[]){3, 1, 1, 0x78, 0x56, 0x34, 0x12, WEEK_FROM_SUNDAY, LIST_THIS_WEEK,
-                               TEXT_LARGER}, META_BYTES);
+                               TEXT_LARGER}, 10);
   s_writes = 0;
   habit_set_level(&store.habits[0], TODAY, 2);
   CHECK(persist_save(&store, 1));
   check_writes(40, 3, 0);
-  const uint8_t meta[] = {3, HEADER_DOTS, 0, 0, 0, 0, 0, WEEK_FROM_MONDAY, LIST_LAST_DAYS, TEXT_AUTO};
+  const uint8_t meta[META_BYTES] = {3, HEADER_DOTS, 0, 0, 0, 0, 0, WEEK_FROM_MONDAY, LIST_LAST_DAYS, TEXT_AUTO,
+                                    0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
   CHECK(memcmp(s_keys[3].bytes, meta, sizeof(meta)) == 0);
   CHECK(persist_all_saved());
   CHECK_INT(persist_load(&store), LOADED);
@@ -1714,7 +1781,7 @@ static void check_restart_after_doubtful_switch(void) {
     if (failures == 2) { // known: with that write failing too, storage names what arrived last
       CHECK_INT(s_keys[3].bytes[2], 0);
       put(3, (const uint8_t[]){3, 1, 1, 0x78, 0x56, 0x34, 0x12, WEEK_FROM_SUNDAY, LIST_THIS_WEEK,
-                               TEXT_LARGER}, META_BYTES); // the second one didn't arrive
+                               TEXT_LARGER}, 10); // the second one didn't arrive
       CHECK_INT(persist_load(&store), LOADED);
       check_imported(&store, IMPORT_ID);
       continue;
@@ -1752,7 +1819,7 @@ static void check_import_after_doubtful_switch(void) {
   s_failing_write = 3;
   CHECK_INT(import_backup(IMPORT_ID), IMPORT_NOT_SAVED);
   put(3, (const uint8_t[]){3, 1, 1, 0x78, 0x56, 0x34, 0x12, WEEK_FROM_SUNDAY, LIST_THIS_WEEK,
-                               TEXT_LARGER}, META_BYTES);
+                               TEXT_LARGER}, 10);
   CHECK_INT(persist_import_begin(), IMPORT_NOT_SAVED);
   CHECK_INT(side_records(0), 6);
   CHECK_INT(side_records(1), 4);
@@ -1805,8 +1872,8 @@ static void check_second_side_in_use(void) {
   // Another header keeps the place, the id and the other choices.
   store.header = HEADER_DOTS;
   CHECK(persist_save_meta(&store));
-  const uint8_t meta[] = {3, HEADER_DOTS, 1, 0x78, 0x56, 0x34, 0x12, WEEK_FROM_SUNDAY, LIST_THIS_WEEK,
-                          TEXT_LARGER};
+  const uint8_t meta[META_BYTES] = {3, HEADER_DOTS, 1, 0x78, 0x56, 0x34, 0x12, WEEK_FROM_SUNDAY, LIST_THIS_WEEK,
+                                    TEXT_LARGER, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
   CHECK(memcmp(s_keys[3].bytes, meta, sizeof(meta)) == 0);
 
   // A new habit, one that can't be read and one that the load missed.
@@ -2073,6 +2140,7 @@ static void check_demo(int days, int archives) {
     CHECK(press(&store, i, TODAY - 600));
   }
   store.header = HEADER_NONE;
+  memcpy(store.order, STRETCH_FIRST, SLOTS);
   CHECK(persist_save_meta(&store));
   s_keys[45].size = 1;
 
@@ -2081,6 +2149,7 @@ static void check_demo(int days, int archives) {
   CHECK_INT(store.mask, 0x3f);
   CHECK_INT(store.unreadable, 0);
   CHECK_INT(store.header, HEADER_DOTS);
+  CHECK(memcmp(store.order, SLOT_ORDER, SLOTS) == 0);
   sample_store(&samples, TODAY);
   for (int i = 0; i < 6; i++) {
     CHECK_STR(store.habits[i].name, samples.habits[i].name);

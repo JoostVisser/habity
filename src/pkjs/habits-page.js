@@ -62,6 +62,7 @@ function habitsPage() {
     Object.keys(watch.values).forEach(function (key) {
       clayConfig.getItemByMessageKey(key).set(watch.values[key]);
     });
+    clayConfig.getItemByMessageKey('Order').hide();
     var sections = findSections();
     var frame = createFrame(sections);
     var habits = showHabits(watch, sections, frame, update);

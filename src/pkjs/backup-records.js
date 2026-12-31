@@ -12,8 +12,8 @@ var SLOTS = 10;
 
 var PART_BYTES = 560; // the most that a message holds
 
-var HEAD_VERSION = 2;
-var HEAD_BYTES = 20; // then the habits on the screen
+var HEAD_VERSION = 3;
+var HEAD_BYTES = 30; // then the habits on the screen
 var HABIT_VERSION = 3;
 var NAME_AT = 103; // in a habit's bytes, after its days
 var DAYS_AT = 11;
@@ -25,8 +25,9 @@ var COUNT_MAX = 65535; // of days in a streak, in two bytes
 
 // The first answer: the header above the watch's list, which slots have a habit (a bit each) and which
 // can't be read, the id of what is stored, whether something isn't saved, the weekday that a week starts
-// on, the list's days and the text size: all as stored. shown: what is on the watch's screen, for the
-// settings page. Throws when it can't be right. palette: settings.js, PALETTE.
+// on, the list's days, the text size and the order, which is the slot at each place in the list: all as
+// stored. shown: what is on the watch's screen, for the settings page. Throws when it can't be right.
+// palette: settings.js, PALETTE.
 function readHead(head, palette) {
   if (head.length < HEAD_BYTES || head[0] !== HEAD_VERSION) throw new Error('unknown head');
   return {
@@ -38,6 +39,7 @@ function readHead(head, palette) {
     weekStart: head[13],
     listDays: head[14],
     textSize: head[15],
+    order: orderOf(head, 20),
     shown: readShown(head, palette)
   };
 }
@@ -69,6 +71,7 @@ function readShown(head, palette) {
     weekStart: head[17],
     listDays: head[18],
     textSize: head[19],
+    order: orderOf(head, 25),
     used: used,
     unreadable: unreadable
   };
@@ -76,6 +79,14 @@ function readShown(head, palette) {
 
 function headerOf(byte) {
   return byte === 1 ? 'none' : 'dots';
+}
+
+// Ten slots in five bytes: the first of each two in the low half of the byte.
+function orderOf(head, at) {
+  var order = [];
+  head.slice(at, at + SLOTS / 2).forEach(function (byte) { order.push(byte & 15, byte >> 4); });
+  if (bitsOf(order) !== (1 << SLOTS) - 1) throw new Error('unknown order');
+  return order;
 }
 
 // An answer's records: [{kind, slot, bytes}, ...]. Throws when one is cut off.
