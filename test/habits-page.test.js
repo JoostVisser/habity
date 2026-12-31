@@ -1499,7 +1499,8 @@ test('page: the saved backups are listed with what they are, and other places ar
     ['27 December 2026, 09:14', PREVIOUS]
   ]);
   assert.equal(both.isSeen(both.items.CopySaved1.$element[0]), true);
-  assert.equal(both.shownText('SavedAbout'), defaultOf('SavedAbout'));
+  assert.equal(both.shownText('SavedAbout'), 'Habity saves a backup once a day, when you open it on your watch. ' +
+    'Habity keeps them on this phone only, and they go when you remove Habity.');
   assert.equal(both.items.CopySaved1.$manipulatorTarget[0].getAttribute('aria-label'), 'Copy, 27 December 2026, 09:14');
   assert.equal(both.items.RestoreSaved0.$manipulatorTarget[0].getAttribute('aria-label'), 'Restore, 28 December 2026, 09:14');
 });
