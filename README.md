@@ -38,7 +38,9 @@ It's also very adjustable to your needs:
 2. Tap **Add habit** to add a habit.
 3. Tap **Save**, and your habits appear on your watch. There's room for ten.
 
-![Two new habits below the title Habity, with today's circles still empty](docs/images/first-habits-round-2.png)
+<p align="center">
+  <img src="docs/images/first-habits-round-2.png" width="40%" alt="Two new habits below the title Habity, with today's circles still empty">
+</p>
 
 (The big title makes room for your habits once you add more. Otherwise the screen looked so empty.)
 
