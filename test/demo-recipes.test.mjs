@@ -11,27 +11,29 @@ import { test } from "node:test";
 const root = join(import.meta.dirname, "..");
 const NORMAL = "app= days= timing= tween=";
 const RECIPES = [
-  { args: ["phone-demo", "10.0.0.2"], file: "build/demo.pbw", app: "app= days=120 timing= tween=" },
-  { args: ["phone-demo", "10.0.0.2", "900"], file: "build/demo.pbw", app: "app= days=900 timing= tween=" },
+  { args: ["phone-demo", "10.0.0.2"], file: "build/demo.pbw", app: "app=1 days=120 timing= tween=" },
+  { args: ["phone-demo", "10.0.0.2", "900"], file: "build/demo.pbw", app: "app=1 days=900 timing= tween=" },
+  // An unset variable as the number of days: still the demo app, not the normal one over Habity.
+  { args: ["phone-demo", "10.0.0.2", ""], file: "build/demo.pbw", app: "app=1 days= timing= tween=" },
   { args: ["phone-dev", "10.0.0.2"], file: "build/dev.pbw", app: "app=1 days= timing= tween=" },
 ];
 
 for (const { args, file, app } of RECIPES) {
-  test(`just ${args.join(" ")} installs ${file} and leaves the normal app`, (t) => {
+  test(`just ${args.map((arg) => arg || "''").join(" ")} installs ${file} and leaves the normal app`, (t) => {
     const { status, installs, normal } = run(t, args);
     assert.equal(status, 0);
     assert.deepEqual(installs, [`install --phone 10.0.0.2 ${file}: ${app}`]);
     assert.equal(normal, NORMAL);
   });
 
-  test(`just ${args.join(" ")} installs nothing when its build fails`, (t) => {
+  test(`just ${args.map((arg) => arg || "''").join(" ")} installs nothing when its build fails`, (t) => {
     const { status, installs, normal } = run(t, args, { FAIL_BUILD: "1" });
     assert.notEqual(status, 0);
     assert.deepEqual(installs, []);
     assert.equal(normal, NORMAL); // the one from before
   });
 
-  test(`just ${args.join(" ")} leaves no app file when the normal build fails`, (t) => {
+  test(`just ${args.map((arg) => arg || "''").join(" ")} leaves no app file when the normal build fails`, (t) => {
     const { status, installs, normal } = run(t, args, { FAIL_BUILD: "2" });
     assert.notEqual(status, 0);
     assert.deepEqual(installs, []);
@@ -47,6 +49,12 @@ test("the normal app comes back whatever the caller has set, and phone-dev has n
   const dev = run(t, ["phone-dev", "10.0.0.2"], settings);
   assert.equal(dev.normal, NORMAL);
   assert.match(dev.installs[0], /app=1 days= /);
+});
+
+test("just phone installs the normal app, also when the caller has set the demo app's variables", (t) => {
+  const { installs, normal } = run(t, ["phone", "10.0.0.2"], { HABITY_DEMO_APP: "1", HABITY_DEMO_DAYS: "70" });
+  assert.equal(installs.length, 1);
+  assert.equal(normal, NORMAL);
 });
 
 // Runs a recipe over an earlier normal build. The fake `pebble build` writes the settings it saw as the app

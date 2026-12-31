@@ -59,8 +59,8 @@ The emulator commands (`emulator`, `emu-s1`, `emulator-demo`) are for Linux: the
 
 **Habity Demo** is an app of its own, with its own UUID and name: it installs beside Habity and leaves Habity's
 habits alone. `phone-demo` and `emulator-demo` replace the habits in Habity Demo, also ones you added there after
-`phone-dev`; `phone-dev` keeps them. Both take a number of days, 60 to 1500 and 120 by default
-(docs/architecture.md, Demo data): `just phone-demo 192.168.1.20 900`. `emu-s1` and `emulator-demo` also take
+`phone-dev`; `phone-dev` keeps them. `phone-demo` and `emulator-demo` take a number of days, 60 to 1500
+and 120 by default (docs/architecture.md, Demo data): `just phone-demo 192.168.1.20 900`. `emu-s1` and `emulator-demo` also take
 `emery` as their last argument, for the Time 2's emulator: `just emulator-demo 120 emery`.
 
 `emu-s1` measures frame times; its build is Habity Demo with new demo habits. For a

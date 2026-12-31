@@ -13,7 +13,7 @@ setup:
 
 # Build for the Round 2 (gabbro) and the Time 2 (emery), in one app file
 build:
-    pebble build
+    env -u HABITY_DEMO_DAYS -u HABITY_DEMO_APP pebble build
 
 # Build, then install on the Round 2's emulator; the Time 2's: just emulator emery
 emulator platform="gabbro": build
@@ -35,7 +35,7 @@ emu-s1 out platform="gabbro":
 
 # Build Habity Demo with demo habits, 60 to 1500 days of them, into build/demo.pbw; the normal app file is there again, or gone if that build fails
 build-demo days="120":
-    HABITY_DEMO_DAYS={{days}} pebble build
+    HABITY_DEMO_APP=1 HABITY_DEMO_DAYS={{days}} pebble build
     mv {{quote(app)}} build/demo.pbw
     {{normal_build}}
 
