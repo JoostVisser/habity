@@ -30,7 +30,7 @@ just test     # runs all tests; needs no SDK
 - One topic per pull request. For a new feature, open an issue first.
 - A pull request needs green CI and a review by Joost, who merges it.
 - The title becomes a line in the release notes, so write it as a user would read it, without `feat:` or `fix:`.
-  Good: "Change an earlier day from the month view". Bad: "fix: refactor month state handling".
+  Good: "Change an earlier day from the month view". Bad: "fix: month view cursor state".
 - A change that users don't notice gets the label `internal`, which leaves it out of the notes. Joost sets the
   labels.
 - Message key numbers in `package.json` never change and are never reused, and neither does the app's UUID:
@@ -42,7 +42,7 @@ just test     # runs all tests; needs no SDK
 For Joost, or an agent he asks. Only Joost publishes, on GitHub and in the store.
 
 1. A pull request raises the version: `npm version <version> --no-git-tag-version` changes `package.json` and
-   `package-lock.json`.
+   `package-lock.json`. It gets the label `internal`.
 2. After its merge, check out that commit of `main` with no local changes, run `just build`, and try the app.
 3. Draft 2 to 6 highlights from the pull requests merged since the last tag, in users' words. Joost edits them.
 4. Make a draft of the GitHub release with tag `v<version>`: the highlights above GitHub's generated list, and
