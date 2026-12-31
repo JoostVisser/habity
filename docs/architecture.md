@@ -55,7 +55,9 @@ Underneath are ten fixed slots, in the watch's order; the page hides the empty o
 (`src/pkjs/habits-page.js`, which runs inside the page):
 
 - **Add habit** opens an empty slot, below the last habit if there is one there, with "Done" and the first
-  colour no other habit has. With ten habits it gives way to a line saying so.
+  colour no other habit has, in the slot colours' order (`SLOT_COLORS`: purple, teal, orange, blue, pink,
+  yellow, red, green), so habits added one after the other don't look alike. With every colour in use, it
+  is the first of those that the fewest habits have. With ten habits it gives way to a line saying so.
 - **Remove habit** asks for a second tap, then hides the row. A line below the button says what
   goes: "Remove "Read"? All its days go, also those of earlier years. After Save this can't be
   undone." A new habit, which has no days yet, gets no line. The habit and its history go only on

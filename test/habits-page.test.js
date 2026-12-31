@@ -326,7 +326,48 @@ test('page: Add opens a new row with "Done", the first unused colour, and its na
   env.tap('AddHabit');
   assert.deepEqual(env.valuesOf(7), ['', 'green', '1']);
   env.tap('AddHabit'); // all eight are in use
-  assert.deepEqual(env.valuesOf(8), ['', 'red', '1']);
+  assert.deepEqual(env.valuesOf(8), ['', 'purple', '1']);
+  env.tap('AddHabit');
+  assert.deepEqual(env.valuesOf(9), ['', 'teal', '1']);
+});
+
+test('page: from no habits, Add goes through the slot colours, and the picker keeps the rainbow', () => {
+  const env = fakePage([]);
+  const added = TEN.map((_, i) => {
+    env.tap('AddHabit');
+    return env.valuesOf(i)[1];
+  });
+  assert.deepEqual(added, SLOT_COLORS);
+  assert.deepEqual(env.items['Color[0]'].$element[0].querySelectorAll('input').map((input) => input.getAttribute('value')), PALETTE);
+});
+
+test('page: with every colour in use, Add gives the one the fewest habits have', () => {
+  // Eight habits, with purple and teal twice: red and green are free.
+  const env = fakePage(TEN.slice(0, 8), '', undefined, {}, { 'Color[6]': 'purple', 'Color[7]': 'teal' });
+  env.tap('AddHabit');
+  assert.equal(env.valuesOf(8)[1], 'red');
+  env.tap('AddHabit');
+  assert.equal(env.valuesOf(9)[1], 'green');
+  env.openRow('Heading2'); // orange
+  env.tap('Remove2');
+  env.tap('Remove2');
+  env.openRow('Heading9'); // green
+  env.tap('Remove9');
+  env.tap('Remove9');
+  env.openRow('Heading8');
+  env.choose('Color[8]', 'purple'); // red is free too
+  env.tap('AddHabit'); // orange is before red in the slot colours
+  assert.equal(env.valuesOf(9)[1], 'orange');
+  assert.deepEqual([0, 1, 8].map((i) => env.valuesOf(i)[1]), ['purple', 'teal', 'purple']); // they keep theirs
+});
+
+test('page: with every colour in use, a colour that fewer habits have wins over the order', () => {
+  // Nine habits, two of each of purple to red and one green.
+  const colors = ['purple', 'teal', 'orange', 'blue', 'purple', 'teal', 'orange', 'blue', 'green'];
+  const env = fakePage(TEN.slice(0, 9), '', undefined, {},
+    Object.fromEntries(colors.map((color, i) => [`Color[${i}]`, color])));
+  env.tap('AddHabit');
+  assert.equal(env.valuesOf(9)[1], 'pink');
 });
 
 test('page: a free slot\'s old values don\'t come back with a new habit', () => {
@@ -349,7 +390,7 @@ test('page: a colour is unused when no habit that shows has it', () => {
   env.tap('Remove5');
   env.tap('Remove5');
   env.tap('AddHabit');
-  assert.equal(env.valuesOf(6)[1], 'red');
+  assert.equal(env.valuesOf(6)[1], 'yellow');
 });
 
 test('page: on a watch without habits it has none, only Add and Habity controls, and an untouched Save adds none', () => {
@@ -361,13 +402,13 @@ test('page: on a watch without habits it has none, only Add and Habity controls,
   assert.deepEqual(Object.keys(sentBy(env)).map(Number), [10148, 10149, 10158, 10159, 10160]);
 });
 
-test('page: the first habit goes to the watch\'s first slot, red and with one step', () => {
+test('page: the first habit goes to the watch\'s first slot, purple and with one step', () => {
   const env = fakePage([]);
   env.tap('AddHabit');
   env.type(0, 'Run');
   assert.equal(env.save(), true);
   const msg = sentBy(env);
-  assert.deepEqual([msg[10100], msg[10116], msg[10132]], ['Run', 'red', 1]);
+  assert.deepEqual([msg[10100], msg[10116], msg[10132]], ['Run', 'purple', 1]);
   assert.equal(Object.keys(msg).length, 8);
 });
 

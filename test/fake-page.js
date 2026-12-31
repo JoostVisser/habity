@@ -44,6 +44,7 @@ function fakePage(names, backup = '', copy = () => true, userData = {}, values =
       createChanges: fromSource(frame.createChanges), weekStrip: fromSource(frame.weekStrip),
       createHabitSlots: fromSource(page.createHabitSlots),
       describeBackup: fromSource(page.describeBackup), habits: encodeURIComponent(JSON.stringify(shown)), leaveOut: LEAVE_OUT,
+      slotColors: SLOT_COLORS,
       backup: encodeURIComponent(backup), backupMissing: [], copies: [], notSavedToday: false, readBackup, missingLines,
       restoring: false, restoreFailed: '', watch: '', ...userData } },
     getItemById: (id) => items[id],
