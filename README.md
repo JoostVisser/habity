@@ -3,7 +3,7 @@
 **Habity** is a stylish habit tracker for Pebble watches. Mark your habits on your wrist, and see
 your streaks and your months.
 
-[picture: the list on the Round 2]
+![Six habits on the Pebble Round 2: the chosen one with its streak and last seven days, the others below it](docs/images/list-round-2.png)
 
 Supports both Pebble Round 2 and Pebble Time 2.
 

@@ -347,8 +347,9 @@ nothing by itself, on the watch or the phone.
 Known:
 
 - What is marked later on a day is in the next backup.
-- The copies are on this phone only. Removing Habity from the phone may delete them, and an update of the app
-  should leave them; neither was tried on a phone.
+- Habity keeps the copies on this phone only, but the phone's own backup may take them: the Pebble app's Android
+  source allows that. Removing Habity deletes them (tried on a phone). An update of the app should
+  leave them, which wasn't tried.
 - The next such change, however much later, replaces the previous copy: a second wrong restore, or a reset after
   damaged days, which leaves the last incomplete backup and not the complete one from before the damage. Accepted.
 - When meta can't be read at one start and can at the next, the id is 0 in between. A backup kept then counts as
@@ -973,6 +974,10 @@ build takes its own.
 
 ### App menu
 
+The icon (`resources/images/menu_icon.png`, 25 × 25 px, the most the build accepts) is the app's day circles: empty,
+half and full. It is black with white inside the circles and clear around them: the menu uses only its
+brightness, and the row's colour shows through. The half circle's edge is at a whole pixel, as in the app.
+
 Under the app's name the watch's app menu shows how many habits are full today, "3 of 6", and "0 of
 6" from the next 04:00, also when the app isn't opened for days. Half doesn't count, nor does a habit
 that can't be read. Without habits, or when storage doesn't hold what the app showed (any change that
@@ -1052,8 +1057,10 @@ src/pkjs/backup-records.js     Turns the watch's records into habits and days, a
 src/pkjs/backup-text.js        Writes and reads the backup's text
 src/pkjs/backup-copies.js      The backups that the phone keeps by itself
 src/pkjs/restore.js            Puts a backup back, also when the app closes halfway
+docs/images/                   The README's picture
 demo/                          Demo habits, only in a build with HABITY_DEMO_DAYS
 resources/fonts/               The title font, its licence and source (README.md)
+resources/images/              The icon in the watch's app menu
 test/*.test.*                  Node tests: phone side, tools and message keys
 test/*_host.c                  C tests of src/c, on this computer
 test/fake-page.js              The settings page without a browser, for its tests
