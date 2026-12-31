@@ -43,6 +43,9 @@ just phone-dev 192.168.1.20   # Habity Demo without demo habits, to try a new fe
 In these commands `gabbro` is the Pebble Round 2 (round, 260 × 260 px) and `emery` the Pebble Time 2
 (rectangular, 200 × 228 px).
 
+The `phone` commands need the [developer connection](https://developer.repebble.com/guides/tools-and-resources/developer-connection/)
+in the Pebble app, over the local network (LAN).
+
 The emulator commands (`emulator`, `emu-s1`, `emulator-demo`) are for Linux: they need `flock` and `/proc`.
 
 **Habity Demo** is an app of its own, with its own UUID and name: it installs beside Habity and leaves Habity's

@@ -46,7 +46,7 @@ A new day starts at 4:00 in the morning, so a late evening still counts.
 
 ## Building from source
 
-You need the [Pebble SDK](https://developer.repebble.com) and [just](https://github.com/casey/just).
+You need the [Pebble SDK](https://developer.repebble.com), Node and [just](https://github.com/casey/just).
 
 ```sh
 git clone https://github.com/JoostVisser/habity.git
@@ -54,6 +54,8 @@ cd habity
 just build                 # one app file for both watches, in build/
 just phone 192.168.1.20    # build, then install through the Pebble app: use your phone's IP address
 ```
+
+For `just phone`, first turn on the [developer connection](https://developer.repebble.com/guides/tools-and-resources/developer-connection/) in the Pebble app.
 
 The SDK version, the emulators and the tests are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
