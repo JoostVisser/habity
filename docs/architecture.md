@@ -38,6 +38,11 @@ list's "This week".
 on a Tuesday, whatever day it is, as all four forms differ then. The line "Example, on a Tuesday" is under
 it, hidden from a screen reader, which hears the day in the strip's label.
 
+At the bottom of Settings, **Support Habity** is a closed row with a button to the maintainer's Ko-fi page. It uses
+the Pebble app's `Pebble.openUrl`, which asks first and then opens the browser: a link would load in place of the
+page, and unsaved changes would be gone. In an older Pebble app, which doesn't have it, or when it gives an error, the
+address stands there as text. The page loads nothing from Ko-fi.
+
 Below Add habit, **Habity controls** is a closed row with how to open a habit's month and how to change an
 earlier day, each with the [buttons](#buttons) and by [touch](#touch). It leaves out what people can guess, such
 as marking and scrolling: change it when one of the two changes. It opens apart from the habits.
@@ -114,9 +119,9 @@ phone makes the backup first, and the page opens when that is done, or after 6 s
 
 - The watch's first answer has the habits and the settings, so with that only "Make a backup" is "Not available".
 - Without any answer the page says "Your watch didn't answer. Close Habity on your watch and open it again, then
-  reopen this page.", and has only "Saved backups" and "Restore a backup": no habits, no settings and no Save.
-  Without a connected watch the Pebble app opens no settings page at all (read in its public source, d71ceaed4,
-  and seen on a phone), so this page is for a connected watch whose Habity can't or won't answer.
+  reopen this page.", and has only "Saved backups" and "Restore a backup": no habits, no settings, no "Support
+  Habity" and no Save. Without a connected watch the Pebble app opens no settings page at all (read in its public
+  source, d71ceaed4, and seen on a phone), so this page is for a connected watch whose Habity can't or won't answer.
 
 When the page shows no habits (one that can't be read counts as one) and the phone has a saved backup, the Habits
 tab starts with "Had habits before? Restore a backup under Settings." It doesn't follow changes made on the page.

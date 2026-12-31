@@ -117,7 +117,7 @@ test('steps "2" and "1" pass, anything else is 1; an unknown colour is the slot 
   assert.deepEqual([msg[10116], msg[10122], msg[10117]], ['purple', 'red', 'pink']);
 });
 
-test('buildConfig: a line on top, ten habit sections with name, colour, steps, Move up, Move down, Remove and their lines, then the line about a backup, Add, the help, Header, text size and its line, week start, list and its example, Backup, Saved backups and Restore, the order, Save', () => {
+test('buildConfig: a line on top, ten habit sections with name, colour, steps, Move up, Move down, Remove and their lines, then the line about a backup, Add, the help, Header, text size and its line, week start, list and its example, Backup, Saved backups and Restore, Support, the order, Save', () => {
   const [top, ...config] = buildConfig(SLOT_COLORS, PALETTE);
   assert.deepEqual([top.type, top.id], ['text', 'TopNote']);
   const sections = config.slice(0, 10);
@@ -145,8 +145,8 @@ test('buildConfig: a line on top, ten habit sections with name, colour, steps, M
   const submits = config.filter((item) => item.type === 'submit');
   assert.deepEqual(submits, [{ type: 'submit', id: 'Save', defaultValue: 'Save' }]);
   assert.deepEqual(config.slice(10).map((item) => item.id || item.type),
-    ['HadNote', 'AddHabit', 'AddNote', 'section', 'WatchHeading', 'section', 'BackupsHeading', 'section', 'section', 'section', 'input', 'Save']);
-  assert.deepEqual(config[20], { type: 'input', messageKey: 'Order', defaultValue: '' });
+    ['HadNote', 'AddHabit', 'AddNote', 'section', 'WatchHeading', 'section', 'BackupsHeading', 'section', 'section', 'section', 'section', 'input', 'Save']);
+  assert.deepEqual(config[21], { type: 'input', messageKey: 'Order', defaultValue: '' });
   const backup = config[17].items;
   assert.deepEqual(backup.map((item) => item.id),
     ['BackupHeading', 'BackupAbout', 'BackupUnsaved', 'BackupText', 'BackupMissing', 'CopyBackup', 'BackupNote']);
@@ -156,7 +156,9 @@ test('buildConfig: a line on top, ten habit sections with name, colour, steps, M
   const restore = config[19].items;
   assert.deepEqual(restore.map((item) => item.id),
     ['RestoreHeading', 'RestoreAbout', 'RestoreText', 'RestoreNote', 'RestoreUnsaved', 'Restore', 'RestoreAskNote']);
-  assert.ok(backup.concat(saved, restore).every((item) => !('messageKey' in item))); // or Clay sends and stores it
+  const support = config[20].items;
+  assert.deepEqual(support.map((item) => item.id), ['SupportHeading', 'SupportText', 'OpenKofi', 'KofiAddress']);
+  assert.ok(backup.concat(saved, restore, support).every((item) => !('messageKey' in item))); // or Clay sends and stores it
   const [header, textSize, textSizeNote, weekStart, listDays, ...more] = config[15].items;
   assert.deepEqual(more, [{ type: 'text', id: 'WeekStrip', defaultValue: '' },
     { type: 'text', id: 'WeekStripNote', defaultValue: 'Example, on a Tuesday' }]);

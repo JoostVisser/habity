@@ -20,12 +20,12 @@ const SAMPLE_STEPS = [2, 2, 2, 2, 1, 1, 1, 1, 1, 1];
 // fills in a habit's name, answer() is what Clay sends of the fields after Save, paste() the field to put a backup back, press() a key in a field. Every
 // function here goes through the page's own events. copied: what the page copied. scrolled: the ids of
 // the items that were scrolled into view. location is the window's. restoreRowAt: how far below the top
-// the restore row stands.
+// the restore row stands. pebble: what the Pebble app gives the page, as window.Pebble; older ones give nothing.
 function fakePage(names, backup = '', copy = () => true, userData = {}, values = {},
-  { restoreRowAt = 0, used = [], unreadable = [], order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } = {}) {
+  { restoreRowAt = 0, used = [], unreadable = [], order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], pebble } = {}) {
   const scrolled = [];
   const copied = [];
-  const window = { returnTo: 'back#', location: { href: 'page' } };
+  const window = { returnTo: 'back#', location: { href: 'page' }, Pebble: pebble };
   const document = fakeDocument((text) => copy() && copied.push(text) > 0);
   const form = document.body.appendChild(document.createElement('form'));
   const habits = names.flatMap((name, slot) => (name ? [{ slot, name, maxLevel: SAMPLE_STEPS[slot] }] : []));
@@ -100,7 +100,7 @@ function fakePage(names, backup = '', copy = () => true, userData = {}, values =
     openRow: (id) => tap(row(id)),
     isOpen: (id) => row(id).getAttribute('aria-expanded') === 'true',
     // The ids of the headings of the rows that are open, on either tab.
-    openRows: () => Object.keys(items).filter((id) => /^Heading|^(Backup|Saved|Restore|Help)Heading/.test(id) &&
+    openRows: () => Object.keys(items).filter((id) => /^Heading|^(Backup|Saved|Restore|Help|Support)Heading/.test(id) &&
       row(id).getAttribute('aria-expanded') === 'true'),
     isSeen,
     shownText,
