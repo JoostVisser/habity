@@ -28,9 +28,11 @@ reviews:
         - What a released version wrote must stay readable. A stored value or message key keeps its meaning.
         - A changed format of a habit or archive block goes under new keys and leaves the old ones in place; a later
           release removes them.
+        - Storage keys that docs/architecture.md retires are never used again. Key 60 is for demo builds only.
         - The app reads every earlier version of the backup's text. A new field or value raises the number in
           its first line. A field that an older text lacks gets its default; an older app says to update.
-        - A new colour goes at the end of PALETTE, in store.c and settings.js, and into the backup's text.
+        - A new colour goes at the end of PALETTE, in store.c and settings.js, and in COLORS of backup-text.js,
+          which raises the number in the backup's first line.
         - Message key numbers in package.json are append-only, never moved or reused. The app's UUID never
           changes.
     - path: ".github/**"
