@@ -341,7 +341,7 @@ test('page: from no habits, Add goes through the slot colours, and the picker ke
   assert.deepEqual(env.items['Color[0]'].$element[0].querySelectorAll('input').map((input) => input.getAttribute('value')), PALETTE);
 });
 
-test('page: with every colour in use, Add gives the one the fewest habits have', () => {
+test('page: a colour that comes free is used again, in the slot colours\' order', () => {
   // Eight habits, with purple and teal twice: red and green are free.
   const env = fakePage(TEN.slice(0, 8), '', undefined, {}, { 'Color[6]': 'purple', 'Color[7]': 'teal' });
   env.tap('AddHabit');
@@ -361,13 +361,13 @@ test('page: with every colour in use, Add gives the one the fewest habits have',
   assert.deepEqual([0, 1, 8].map((i) => env.valuesOf(i)[1]), ['purple', 'teal', 'purple']); // they keep theirs
 });
 
-test('page: with every colour in use, a colour that fewer habits have wins over the order', () => {
-  // Nine habits, two of each of purple to red and one green.
-  const colors = ['purple', 'teal', 'orange', 'blue', 'purple', 'teal', 'orange', 'blue', 'green'];
+test('page: with every colour in use, a colour that fewer habits have wins over the slot\'s own', () => {
+  // All eight colours, orange twice: purple is the first that one habit has, teal is the tenth slot's own.
+  const colors = ['purple', 'teal', 'orange', 'blue', 'pink', 'yellow', 'red', 'green', 'orange'];
   const env = fakePage(TEN.slice(0, 9), '', undefined, {},
     Object.fromEntries(colors.map((color, i) => [`Color[${i}]`, color])));
   env.tap('AddHabit');
-  assert.equal(env.valuesOf(9)[1], 'pink');
+  assert.equal(env.valuesOf(9)[1], 'purple');
 });
 
 test('page: a free slot\'s old values don\'t come back with a new habit', () => {
