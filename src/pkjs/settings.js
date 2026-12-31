@@ -8,7 +8,7 @@ var PALETTE = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pi
 
 // The colour of each slot until its habit has one, as in the watch's store.c, and the order in which
 // Add habit gives colours.
-var SLOT_COLORS = ['purple', 'teal', 'orange', 'blue', 'pink', 'yellow', 'red', 'green', 'purple', 'teal'];
+var SLOT_COLORS = ['purple', 'teal', 'orange', 'yellow', 'pink', 'blue', 'red', 'green', 'purple', 'teal'];
 
 var SLOTS = SLOT_COLORS.length;
 var NAME_MAX = 24; // characters, on the page and in the message

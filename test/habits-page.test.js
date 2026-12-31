@@ -566,6 +566,7 @@ test('page: from no habits, Add goes through the slot colours, and the picker ke
     return env.valuesOf(i)[1];
   });
   assert.deepEqual(added, SLOT_COLORS);
+  assert.deepEqual([added[3], added[5]], ['yellow', 'blue']);
   assert.deepEqual(env.items['Color[0]'].$element[0].querySelectorAll('input').map((input) => input.getAttribute('value')), PALETTE);
 });
 
@@ -591,7 +592,7 @@ test('page: a colour that comes free is used again, in the slot colours\' order'
 
 test('page: with every colour in use, a colour that fewer habits have wins over the slot\'s own', () => {
   // All eight colours, orange twice: purple is the first that one habit has, teal is the tenth slot's own.
-  const colors = ['purple', 'teal', 'orange', 'blue', 'pink', 'yellow', 'red', 'green', 'orange'];
+  const colors = ['purple', 'teal', 'orange', 'yellow', 'pink', 'blue', 'red', 'green', 'orange'];
   const env = fakePage(TEN.slice(0, 9), '', undefined, {},
     Object.fromEntries(colors.map((color, i) => [`Color[${i}]`, color])));
   env.tap('AddHabit');
@@ -618,7 +619,7 @@ test('page: a colour is unused when no habit that shows has it', () => {
   env.tap('Remove5');
   env.tap('Remove5');
   env.tap('AddHabit');
-  assert.equal(env.valuesOf(6)[1], 'yellow');
+  assert.equal(env.valuesOf(6)[1], 'blue');
 });
 
 test('page: on a watch without habits it has none, only Add and Habity controls, and an untouched Save adds none', () => {
