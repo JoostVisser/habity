@@ -10,7 +10,7 @@ your streaks and your months.
 Supports both Pebble Round 2 and Pebble Time 2.
 (The Time 2 version was only tried on the emulator so far. Reports are welcome!)
 
-Get it from the Pebble store: [store link].
+Get it from the [Pebble store](https://apps.repebble.com/0fbe21dc02cb44948c76b9ef).
 
 ## Features
 
