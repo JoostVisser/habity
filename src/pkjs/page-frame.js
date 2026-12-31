@@ -117,20 +117,24 @@ function createFrame(document, form, tabs, saveElement) {
       section.classList.remove('section');
       section.classList.add('row');
 
-      var row = { button: button, title: title, close: close, show: show, addNote: addNote };
+      var row = { button: button, title: title, close: close, show: show, addNote: addNote, keepInPlace: keepInPlace };
       var isOpen = false;
       rows.push(row);
       button.addEventListener('click', tap);
       close();
       return row;
 
-      // A row that closes above it doesn't move this one away from the finger.
       function tap() {
-        var top = topOf(button);
-        if (isOpen) close();
-        else open();
-        middle.scrollTop += topOf(button) - top;
+        keepInPlace(isOpen ? close : open);
         if (isOpen) bringIntoView();
+      }
+
+      // Runs change(), which can move this row or close one above it, and scrolls along: the row stays under
+      // the finger.
+      function keepInPlace(change) {
+        var top = topOf(button);
+        change();
+        middle.scrollTop += topOf(button) - top;
       }
 
       // All of it, or as much as there is room for below its title.
@@ -193,9 +197,9 @@ function createFrame(document, form, tabs, saveElement) {
   }
 }
 
-// What differs from the page as it opened. opened, and what the returned function gets: {habits: per
-// slot {name, color, steps} or null when none shows, settings: {Header: '0', ...}}. So a habit added and
-// removed again is no change, and one without a name is.
+// What differs from the page as it opened. opened, and what the returned function gets: {habits: {slot, name,
+// color, steps} of each one that shows, from top to bottom, settings: {Header: '0', ...}}. So a habit added
+// and removed again is no change, nor is one moved and put back, and one without a name is.
 function createChanges(opened) {
   var before = comparable(opened);
   return function (state) {
@@ -206,7 +210,7 @@ function createChanges(opened) {
   function comparable(state) {
     return {
       habits: JSON.stringify(state.habits.map(function (habit) {
-        return habit && [habit.name.trim(), habit.color, habit.steps];
+        return [habit.slot, habit.name.trim(), habit.color, habit.steps];
       })),
       settings: JSON.stringify(state.settings)
     };

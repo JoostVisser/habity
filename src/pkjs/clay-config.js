@@ -44,6 +44,9 @@ function buildConfig(colors, palette, nameMax) {
           ]
         },
         { type: 'text', id: 'StepsNote' + i, defaultValue: '' },
+        { type: 'button', id: 'MoveUp' + i, defaultValue: 'Move up' },
+        { type: 'button', id: 'MoveDown' + i, defaultValue: 'Move down' },
+        { type: 'text', id: 'PlaceNote' + i, defaultValue: '' },
         { type: 'button', id: 'Remove' + i, defaultValue: 'Remove habit' },
         // Below the button, which then stays under the finger for the second tap.
         { type: 'text', id: 'RemoveNote' + i, defaultValue: '' }

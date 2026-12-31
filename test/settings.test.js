@@ -117,14 +117,17 @@ test('steps "2" and "1" pass, anything else is 1; an unknown colour is the slot 
   assert.deepEqual([msg[10116], msg[10122], msg[10117]], ['purple', 'red', 'pink']);
 });
 
-test('buildConfig: a line on top, ten habit sections with name, colour, steps, Remove and their lines, then the line about a backup, Add, the help, Header, text size and its line, week start, list and its example, Backup, Saved backups and Restore, the order, Save', () => {
+test('buildConfig: a line on top, ten habit sections with name, colour, steps, Move up, Move down, Remove and their lines, then the line about a backup, Add, the help, Header, text size and its line, week start, list and its example, Backup, Saved backups and Restore, the order, Save', () => {
   const [top, ...config] = buildConfig(SLOT_COLORS, PALETTE);
   assert.deepEqual([top.type, top.id], ['text', 'TopNote']);
   const sections = config.slice(0, 10);
   assert.ok(sections.every((item) => item.type === 'section'));
   sections.forEach((section, i) => {
-    const [heading, name, nameNote, color, steps, stepsNote, remove, removeNote] = section.items;
+    const [heading, name, nameNote, color, steps, stepsNote, up, down, placeNote, remove, removeNote] = section.items;
     assert.equal(heading.id, `Heading${i}`);
+    assert.deepEqual([up.type, up.id, up.defaultValue], ['button', `MoveUp${i}`, 'Move up']);
+    assert.deepEqual([down.type, down.id, down.defaultValue], ['button', `MoveDown${i}`, 'Move down']);
+    assert.deepEqual([placeNote.type, placeNote.id], ['text', `PlaceNote${i}`]);
     assert.deepEqual([remove.type, remove.id], ['button', `Remove${i}`]);
     assert.deepEqual([removeNote.type, removeNote.id], ['text', `RemoveNote${i}`]);
     assert.deepEqual([name.type, name.messageKey, name.attributes.maxlength, name.defaultValue],

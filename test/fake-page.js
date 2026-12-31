@@ -122,7 +122,10 @@ function fakePage(names, backup = '', copy = () => true, userData = {}, values =
     // What the line below Remove shows, '' when it is hidden.
     removeNote: (i) => (items[`RemoveNote${i}`].hidden ? '' : items[`RemoveNote${i}`].$manipulatorTarget[0].textContent),
     section,
-    isHidden: (i) => section(i).classList.contains('hide')
+    isHidden: (i) => section(i).classList.contains('hide'),
+    // The slots of the rows that show, from top to bottom.
+    slotsShown: () => all('.habit').filter((element) => !element.classList.contains('hide'))
+      .map((element) => SAMPLE_NAMES.findIndex((_, i) => section(i) === element))
   };
 }
 
@@ -271,7 +274,10 @@ class FakeElement {
     assert.equal(child.parentNode, this);
     child.remove();
   }
-  remove() {
+  remove() { // also to another place: what is in it loses the focus, as in the browser
+    if (this.document.activeElement && this.contains(this.document.activeElement)) {
+      this.document.activeElement = this.document.body;
+    }
     if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
     this.parentNode = null;
   }

@@ -45,6 +45,36 @@ test('Add takes a gap higher up only when nothing is free below the last habit',
   assert.equal(open(['A', '', 'C', '', '', '', '', '']).add(), 3);
 });
 
+test('the habits stand in the watch\'s order, or in that of the slots when there is none', () => {
+  const slots = open(SAMPLE_NAMES, [], '2013456789');
+  assert.deepEqual(slots.shown(), [2, 0, 1, 3, 4, 5]);
+  assert.deepEqual(slots.order(), [2, 0, 1, 3, 4, 5, 6, 7, 8, 9]);
+  for (const order of ['', undefined]) assert.deepEqual(open(SAMPLE_NAMES, [], order).shown(), [0, 1, 2, 3, 4, 5]);
+});
+
+test('a move swaps two habits that show, also past a slot between them, and stops at the ends', () => {
+  const slots = open(['A', '', 'C', 'D', '', '', '', '', '', ''], [], '0123456789');
+  assert.equal(slots.move(2, -1), 0);
+  assert.deepEqual(slots.order(), [2, 1, 0, 3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(slots.move(2, -1), -1);
+  assert.equal(slots.move(3, 1), -1); // only empty slots below it
+  assert.deepEqual(slots.shown(), [2, 0, 3]);
+  assert.equal(slots.move(2, 1), 0);
+  assert.deepEqual(slots.order(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  slots.remove(2);
+  assert.equal(slots.move(3, -1), 0);
+  assert.deepEqual(slots.shown(), [3, 0]);
+});
+
+test('Add shows the new habit last in the order: the next free slot in it, or else a free one from higher up', () => {
+  const slots = open(['A', '', 'C', '', 'E', 'F', '', 'H', 'I', 'J'], [], '5378920416');
+  assert.equal(slots.add(), 1); // the next in the order, though 3 is a lower slot
+  assert.deepEqual(slots.order(), [5, 3, 7, 8, 9, 2, 0, 4, 1, 6]);
+  assert.equal(slots.add(), 6);
+  assert.equal(slots.add(), 3);
+  assert.deepEqual(slots.order(), [5, 7, 8, 9, 2, 0, 4, 1, 6, 3]);
+});
+
 test('Remove hides the habit and saves its slot empty, whatever its field holds', () => {
   const slots = open(SAMPLE_NAMES);
   slots.remove(1);
@@ -95,6 +125,12 @@ test('a habit that shows needs a name, also one that had a name', () => {
   assert.equal(slots.firstNameless(typed), -1);
   assert.deepEqual(slots.namesToSave(typed),
     ['Read', '', 'Stretch', 'Journal', 'No social media', 'Water', 'Swim', LEAVE_OUT, LEAVE_OUT, LEAVE_OUT]);
+});
+
+test('the first habit without a name is the first in the order', () => {
+  const slots = open(SAMPLE_NAMES, [], '2013456789');
+  assert.equal(slots.firstNameless(['', '', '', 'D', 'E', 'F', '', '', '', '']), 2);
+  assert.equal(slots.firstNameless(['', '', 'C', 'D', 'E', 'F', '', '', '', '']), 0);
 });
 
 test('two habits removed and two added in one save all reach the message', () => {
@@ -165,6 +201,139 @@ test('page: a section\'s heading follows the name as it is typed', () => {
   assert.equal(env.heading(0), 'Read');
   env.type(0, 'Read more');
   assert.equal(env.heading(0), 'Read more');
+});
+
+test('page: the rows stand in the watch\'s order', () => {
+  const env = fakePage(SAMPLE_NAMES, '', undefined, {}, {}, { order: [2, 0, 1, 3, 4, 5, 6, 7, 8, 9] });
+  assert.deepEqual(env.slotsShown(), [2, 0, 1, 3, 4, 5]);
+  assert.deepEqual(seenRows(env).slice(0, 3), ['Stretch', 'Read', 'Meditate']);
+  assert.equal(env.status(), 'No changes');
+  assert.equal(env.save(), true);
+  assert.deepEqual(sentBy(env)[messageKeys.Order], [2, 0, 1, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test('page: Move up puts a habit above the one before it, Move down puts it back', () => {
+  const env = fakePage(['Read', 'Meditate', 'Stretch']);
+  env.openRow('Heading1');
+  assert.equal(env.shownText('PlaceNote1'), 'Place 2 of 3');
+  env.tap('MoveUp1');
+  assert.deepEqual(env.slotsShown(), [1, 0, 2]);
+  assert.deepEqual([env.shownText('PlaceNote1'), env.status()], ['Place 1 of 3', 'Unsaved changes']);
+  assert.deepEqual(env.openRows(), ['Heading1']);
+  env.tap('MoveDown1');
+  assert.deepEqual(env.slotsShown(), [0, 1, 2]);
+  assert.deepEqual([env.shownText('PlaceNote1'), env.status()], ['Place 2 of 3', 'No changes']);
+  env.tap('MoveUp1');
+  assert.equal(env.save(), true);
+  const msg = sentBy(env);
+  assert.deepEqual(msg[messageKeys.Order], [1, 0, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual([0, 1, 2].map((i) => msg[messageKeys.Name + i]), ['Read', 'Meditate', 'Stretch']); // in their slots
+});
+
+test('page: the last of four goes to the top with three taps, its row open and the focus on the button', () => {
+  const env = fakePage(['Read', 'Meditate', 'Stretch', 'Journal']);
+  env.openRow('Heading3');
+  const orders = [[0, 1, 3, 2], [0, 3, 1, 2], [3, 0, 1, 2]];
+  orders.forEach((order, i) => {
+    env.tap('MoveUp3');
+    assert.deepEqual(env.slotsShown(), order);
+    assert.deepEqual(env.openRows(), ['Heading3']);
+    assert.equal(env.document.activeElement, env.items.MoveUp3.$manipulatorTarget[0]);
+    assert.equal(env.shownText('PlaceNote3'), `Place ${3 - i} of 4`);
+  });
+  for (const order of [[0, 3, 1, 2], [0, 1, 3, 2], [0, 1, 2, 3]]) {
+    env.tap('MoveDown3');
+    assert.deepEqual(env.slotsShown(), order);
+    assert.deepEqual(env.openRows(), ['Heading3']);
+    assert.equal(env.document.activeElement, env.items.MoveDown3.$manipulatorTarget[0]);
+  }
+});
+
+test('page: a habit that moves stays where it is on the screen', () => {
+  const env = fakePage(['Read', 'Meditate', 'Stretch']);
+  const scroller = env.all('.middle')[0];
+  scroller.scrollTop = 250;
+  env.row('Heading2').getBoundingClientRect = () => ({ top: env.slotsShown().indexOf(2) * 50 - scroller.scrollTop });
+  env.openRow('Heading2');
+  scroller.scrollTop = 250;
+  env.tap('MoveUp2');
+  assert.equal(scroller.scrollTop, 200);
+  env.tap('MoveDown2');
+  assert.equal(scroller.scrollTop, 250);
+});
+
+test('page: at the ends a Move button is dimmed and does nothing, and keeps the focus', () => {
+  const env = fakePage(['Read', 'Meditate', 'Stretch']);
+  const dimmed = (id) => env.items[id].$manipulatorTarget[0].getAttribute('aria-disabled');
+  for (const [i, end, other] of [[0, 'MoveUp0', 'MoveDown0'], [2, 'MoveDown2', 'MoveUp2']]) {
+    env.openRow(`Heading${i}`);
+    assert.deepEqual([dimmed(end), dimmed(other)], ['true', 'false']);
+    env.tap(end);
+    assert.deepEqual(env.slotsShown(), [0, 1, 2]);
+    assert.deepEqual([env.status(), env.openRows()], ['No changes', [`Heading${i}`]]);
+    assert.equal(env.document.activeElement, env.items[end].$manipulatorTarget[0]);
+  }
+  env.tap('MoveUp2');
+  assert.deepEqual([dimmed('MoveUp2'), dimmed('MoveDown2'), dimmed('MoveDown1')], ['false', 'false', 'true']);
+});
+
+test('page: a single habit has no Move buttons and no place', () => {
+  const env = fakePage(['Read', 'Meditate']);
+  const MOVE = ['MoveUp0', 'MoveDown0', 'PlaceNote0'];
+  const seen = () => MOVE.filter((id) => env.isSeen(env.items[id].$element[0]));
+  env.openRow('Heading0');
+  assert.deepEqual(seen(), MOVE);
+  remove(env, 1);
+  env.openRow('Heading0');
+  assert.deepEqual(seen(), []);
+  env.tap('AddHabit');
+  env.openRow('Heading0');
+  assert.deepEqual(seen(), MOVE);
+});
+
+test('page: a tap on Move takes the question of Remove back', () => {
+  const env = fakePage(SAMPLE_NAMES);
+  env.openRow('Heading1');
+  env.tap('Remove1');
+  env.tap('MoveUp1');
+  assert.equal(env.items.Remove1.get(), 'Remove habit');
+  assert.deepEqual(env.slotsShown(), [1, 0, 2, 3, 4, 5]);
+});
+
+test('page: the place is written only when it changes, as a screen reader says it each time', () => {
+  const env = fakePage(SAMPLE_NAMES);
+  env.openRow('Heading1');
+  const note = env.items.PlaceNote1.$manipulatorTarget[0];
+  assert.equal(env.items.PlaceNote1.$element[0].parentNode.getAttribute('role'), 'status');
+  const { writes } = note;
+  env.type(1, 'Sit');
+  env.choose('WeekStart', '5');
+  assert.equal(note.writes, writes);
+});
+
+test('page: Add shows the new habit last, also in a slot above the others', () => {
+  const env = fakePage(TEN.map((name, i) => (i === 1 ? '' : name)));
+  env.tap('AddHabit');
+  assert.deepEqual(env.slotsShown(), [0, 2, 3, 4, 5, 6, 7, 8, 9, 1]);
+  assert.deepEqual(env.openRows(), ['Heading1']);
+  assert.equal(env.document.activeElement, env.nameField(1));
+  assert.equal(env.shownText('PlaceNote1'), 'Place 10 of 10');
+  env.type(1, 'Swim');
+  assert.equal(env.save(), true);
+  assert.deepEqual(sentBy(env)[messageKeys.Order], [0, 2, 3, 4, 5, 6, 7, 8, 9, 1]);
+});
+
+test('page: Save opens the first nameless habit in the order, and Remove goes to the next row that shows', () => {
+  const env = fakePage(SAMPLE_NAMES, '', undefined, {}, {}, { order: [2, 0, 1, 5, 3, 4, 6, 7, 8, 9] });
+  env.type(0, '');
+  env.type(5, '');
+  env.type(2, '');
+  assert.equal(env.save(), false);
+  assert.deepEqual(env.openRows(), ['Heading2']);
+  remove(env, 1);
+  assert.equal(env.document.activeElement, env.row('Heading5'));
+  remove(env, 4); // the last one
+  assert.equal(env.document.activeElement, env.items.AddHabit.$manipulatorTarget[0]);
 });
 
 test('page: Save writes the names to save into the fields before Clay reads them', () => {
@@ -609,21 +778,24 @@ test('page: Save with a checked backup still sends the settings, and restores no
 });
 
 test('what counts as a change: a habit without a name and a removed one do, a space around a name doesn\'t', () => {
-  const read = { name: 'Read', color: 'purple', steps: '2' };
+  const read = { slot: 0, name: 'Read', color: 'purple', steps: '2' };
+  const sit = { slot: 1, name: 'Sit', color: 'teal', steps: '1' };
   const settings = { Header: '0', TextSize: '0', WeekStart: '0', ListDays: '0' };
-  const changes = createChanges({ habits: [read, null], settings });
+  const changes = createChanges({ habits: [read, sit], settings });
   const NONE = { habits: false, settings: false };
   const HABITS = { habits: true, settings: false };
-  assert.deepEqual(changes({ habits: [read, null], settings: { ...settings } }), NONE);
-  assert.deepEqual(changes({ habits: [{ ...read, name: ' Read ' }, null], settings }), NONE);
-  assert.deepEqual(changes({ habits: [{ ...read, name: 'Reading' }, null], settings }), HABITS);
-  assert.deepEqual(changes({ habits: [{ ...read, name: '' }, null], settings }), HABITS);
-  assert.deepEqual(changes({ habits: [{ ...read, color: 'red' }, null], settings }), HABITS);
-  assert.deepEqual(changes({ habits: [{ ...read, steps: '1' }, null], settings }), HABITS);
-  assert.deepEqual(changes({ habits: [null, null], settings }), HABITS);
-  assert.deepEqual(changes({ habits: [read, { name: '', color: 'red', steps: '1' }], settings }), HABITS);
+  assert.deepEqual(changes({ habits: [read, sit], settings: { ...settings } }), NONE);
+  assert.deepEqual(changes({ habits: [{ ...read, name: ' Read ' }, sit], settings }), NONE);
+  assert.deepEqual(changes({ habits: [{ ...read, name: 'Reading' }, sit], settings }), HABITS);
+  assert.deepEqual(changes({ habits: [{ ...read, name: '' }, sit], settings }), HABITS);
+  assert.deepEqual(changes({ habits: [{ ...read, color: 'red' }, sit], settings }), HABITS);
+  assert.deepEqual(changes({ habits: [{ ...read, steps: '1' }, sit], settings }), HABITS);
+  assert.deepEqual(changes({ habits: [sit], settings }), HABITS);
+  assert.deepEqual(changes({ habits: [read, sit, { slot: 2, name: '', color: 'red', steps: '1' }], settings }), HABITS);
+  assert.deepEqual(changes({ habits: [sit, read], settings }), HABITS);
+  assert.deepEqual(changes({ habits: [read, { ...sit, slot: 2 }], settings }), HABITS); // one like it in another slot
   for (const [key, value] of [['Header', '1'], ['TextSize', '3'], ['WeekStart', '6'], ['ListDays', '1']]) {
-    assert.deepEqual(changes({ habits: [read, null], settings: { ...settings, [key]: value } }),
+    assert.deepEqual(changes({ habits: [read, sit], settings: { ...settings, [key]: value } }),
       { habits: false, settings: true });
   }
 });
@@ -848,7 +1020,7 @@ test('page: a habit that can\'t be read has a row that says so, with only its Re
   const env = fakePage(SAMPLE_NAMES, 'text', undefined, {}, {}, { unreadable: [6] });
   assert.equal(env.heading(6), 'Habit 7, Can\'t be read');
   env.openRow('Heading6');
-  const inRow = ['Name[6]', 'NameNote6', 'Color[6]', 'MaxLevel[6]', 'StepsNote6', 'Remove6', 'RemoveNote6'];
+  const inRow = ['Name[6]', 'NameNote6', 'Color[6]', 'MaxLevel[6]', 'StepsNote6', 'MoveUp6', 'MoveDown6', 'PlaceNote6', 'Remove6', 'RemoveNote6'];
   assert.deepEqual(inRow.filter((id) => env.isSeen(env.items[id].$element[0])), ['NameNote6', 'Remove6']);
   assert.equal(env.shownText('NameNote6'), 'The watch can\'t read this habit. Close Habity on your watch, open it ' +
     'again, then reopen this page. If that doesn\'t help, restore a backup or remove the habit.');
@@ -861,6 +1033,18 @@ test('page: a habit that can\'t be read has a row that says so, with only its Re
   const msg = sentBy(env);
   assert.ok(!(messageKeys.Name + 6 in msg) && !(messageKeys.Color + 6 in msg));
   assert.equal(msg[messageKeys.Name + 7], 'Swim');
+});
+
+test('page: a habit that can\'t be read has the place it opened with, no Move buttons, and lets others past', () => {
+  const env = fakePage(SAMPLE_NAMES, 'text', undefined, {}, {}, { unreadable: [6], order: [0, 6, 1, 2, 3, 4, 5, 7, 8, 9] });
+  assert.equal(env.heading(6), 'Habit 2, Can\'t be read');
+  env.openRow('Heading6');
+  for (const id of ['MoveUp6', 'MoveDown6', 'PlaceNote6']) assert.equal(env.isSeen(env.items[id].$element[0]), false, id);
+  env.openRow('Heading1');
+  assert.equal(env.shownText('PlaceNote1'), 'Place 3 of 7');
+  env.tap('MoveUp1');
+  assert.deepEqual(env.slotsShown(), [0, 1, 6, 2, 3, 4, 5]);
+  assert.equal(env.heading(6), 'Habit 2, Can\'t be read');
 });
 
 test('page: a habit that can\'t be read is removed like any other, after a question', () => {
@@ -1397,8 +1581,16 @@ function styleOf(selector) {
 }
 
 // The page opened on these habits. used: the slots that are taken without one.
-function open(names, used = []) {
-  return createHabitSlots(names, names.map((name, i) => name !== '' || used.includes(i)), [], LEAVE_OUT);
+// order: the slot at each place in the list, as digits.
+function open(names, used = [], order) {
+  return createHabitSlots(names, names.map((name, i) => name !== '' || used.includes(i)), [], LEAVE_OUT, order);
+}
+
+// The two taps on Remove, in the row of this slot.
+function remove(env, i) {
+  if (!env.isOpen(`Heading${i}`)) env.openRow(`Heading${i}`);
+  env.tap(`Remove${i}`);
+  env.tap(`Remove${i}`);
 }
 
 // A backup of one habit, unless `habits` says otherwise, whose last day is 18 December 2026.

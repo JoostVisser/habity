@@ -51,13 +51,18 @@ has only Add habit, Habity controls and, with a saved backup, a line that points
 A Save that the watch may not have yet counts too: `withSave` in `settings.js` lays the one that
 [waits](#the-phones-retry), or was made since the page opened, over the watch's answer.
 
-Underneath are ten fixed slots, in the watch's order; the page hides the empty ones
+Underneath are ten fixed slots, shown in the list's order; the page hides the empty ones
 (`src/pkjs/habits-page.js`, which runs inside the page):
 
-- **Add habit** opens an empty slot, below the last habit if there is one there, with "Done" and the first
-  colour no other habit has, in the slot colours' order (`SLOT_COLORS`: purple, teal, orange, blue, pink,
-  yellow, red, green), so habits added one after the other don't look alike. With every colour in use, it
-  is the first of those that the fewest habits have. With ten habits it gives way to a line saying so.
+- **Move up** and **Move down** swap a habit with the one above or below it, and a line under them says
+  "Place 2 of 6". Its row stays open and where it is on the screen, with the focus on the button, so several
+  taps in a row take it further: the page moves the other habit's row past it. At an end the button is dimmed
+  and does nothing. A single habit has neither. The order goes to the watch on Save, in a hidden field of Clay's.
+- **Add habit** opens an empty slot as the last habit: the next empty one in the order, or else one from higher
+  up, which then goes below the last habit. It starts with "Done" and the first colour no other habit has, in
+  the slot colours' order (`SLOT_COLORS`: purple, teal, orange, blue, pink, yellow, red, green), so habits added
+  one after the other don't look alike. With every colour in use, it is the first of those that the fewest
+  habits have. With ten habits it gives way to a line saying so.
 - **Remove habit** asks for a second tap, then hides the row. A line below the button says what
   goes: "Remove "Read"? All its days go, also those of earlier years. After Save this can't be
   undone." A new habit, which has no days yet, gets no line. The habit and its history go only on
@@ -66,16 +71,17 @@ Underneath are ten fixed slots, in the watch's order; the page hides the empty o
   when its name changes, so Add only takes slots that have nothing on the watch: no habit, none that can't be
   read, and none of which the removal failed or stopped halfway. When only such slots and removed ones are left,
   the page says to save first.
-- **A habit that can't be read** has a row too: its place, such as "Habit 3", with "Can't be read" beside it.
-  Opened, it says what to try and has only Remove habit. Save leaves the slot alone unless it was removed.
+- **A habit that can't be read** has a row too: its place when the page opened, such as "Habit 3", with "Can't
+  be read" beside it. Opened, it says what to try and has only Remove habit, but others can move past it. Save
+  leaves the slot alone unless it was removed.
 - **Every habit needs a name.** With a nameless one Save sends nothing: the page opens that habit and asks
   for its name. Only Remove removes a habit.
 
-The Save bar says "No changes" or "Unsaved changes", and a dot marks the tab that has them. The page
-compares what it shows now with what it showed when it opened, so a change that is undone is no change, nor
-is a space around a name. Save works without changes too: it sends everything again. With unsaved
-changes the backup row says that they aren't in it, and the restore row, once a text is checked, that they
-will be lost.
+The Save bar says "No changes" or "Unsaved changes", and a dot marks the tab that has them. The page compares
+what it shows now with what it showed when it opened, so a change that is undone is no change, as when a habit
+is moved and put back, nor is a space around a name. Save works without changes too: it sends everything again.
+With unsaved changes the backup row says that they aren't in it, and the restore row, once a text is checked,
+that they will be lost.
 
 Save doesn't put a backup back; only the restore row's own button does. What the check found is in a live
 region of the row, so a screen reader says it. That text and the bar's are written only when they change, as
@@ -225,8 +231,9 @@ its default; an older app says to update.
   month from the habit's first day to its anchor is there. A month that is left out has no days.
   `2` is a full day, also under `Steps: 1`. A `1` is a half day: under `Steps: 1` it shows as done, and
   as half once the steps are 2. It is put back as written.
-- `Habit 1` is the first place in the watch's list, whatever its slot, and a restore puts it in the first slot. An
-  empty slot keeps its place, so a number can be left out. `Colour` is a hue name, or `grey` for one the watch doesn't know.
+- `Habit 1` is the first place in the watch's list, whatever its slot, and a restore puts it in the first slot.
+  An empty slot keeps its place, so a number can be left out. `Colour` is a hue name, or `grey` for one the
+  watch doesn't know.
 - `Added` is the start day. `Streak before` gives the first day of the habit's window, then `carry` and
   `longest_before` (see [Storage](#storage)).
 - `Header` is `dots` or `none`.
@@ -368,8 +375,8 @@ Known:
 
 ### Putting a backup back
 
-A restore replaces every habit, every day, the header, the week start, the list's days, the text size and the order, never only
-a part ([0015](decisions/0015-restore-on-a-second-place.md)).
+A restore replaces every habit, every day, the header, the week start, the list's days, the text size and the
+order, never only a part ([0015](decisions/0015-restore-on-a-second-place.md)).
 
 **On the page**, which can't be opened again to tell what is wrong, so it checks the text itself:
 
@@ -1157,10 +1164,11 @@ yet". It is worked out each time, so clearing an earlier day needs nothing undon
 
 **What can't be read is never overwritten.** A habit's record with another version, an impossible size or a
 failed read is left out, and at the start a notice says "1 habit can't be read". The record stays until the
-habit is removed on the settings page, which has a row for it. A meta that can't be read gives the dots, Monday, the last 7 days, Auto and slot order;
-only choosing another header, week start, list, text size or order, or an import, writes it again. An unknown value of
-one of these five gives that same default, and the others stay. An unknown colour is
-drawn grey, a max level outside 1–2 is clamped, and a start day after the anchor reads as the anchor.
+habit is removed on the settings page, which has a row for it. A meta that can't be read gives the dots, Monday,
+the last 7 days, Auto and slot order; only choosing another header, week start, list, text size or order, or an
+import, writes it again. An unknown value of one of these five gives that same default, and the others stay. An
+unknown colour is drawn grey, a max level outside 1–2 is clamped, and a start day after the anchor reads as the
+anchor.
 
 **Which side counts without meta,** or with one that can't be read twice in a row: the one that has habits.
 When both have some, nothing tells which is right, and the storage counts as unreadable. Nothing is deleted
@@ -1208,8 +1216,8 @@ settings message tells it, though every save tries it again. When Stretch is rem
 its delete keeps failing, later presses feel normal and Stretch is back at the next start. The settings page
 then shows it again too, and until then never gives its place to a new habit.
 
-**A Save is two writes or more:** the habits, then meta. Known: when the app closes in between, the next start has the new
-names in the old order, until the next Save.
+**A Save is two writes or more:** the habits, then meta. Known: when the app closes in between, the next start
+has the new names in the old order, until the next Save.
 
 #### An import
 
@@ -1220,8 +1228,8 @@ A [restored backup](#putting-a-backup-back) replaces all of this, and one write 
    both sides. So it is after an import whose last write failed: that can have arrived all the same, and meta
    then names the side that is emptied here. Any failure means no import.
 2. **The parts** go to that side, a habit before its blocks, so a record always tells which blocks there are.
-3. **The end** writes meta, with that side, the backup's header, week start, list's days and text size, slot order, and the
-   import's id. Then the app loads again.
+3. **The end** writes meta, with that side, the backup's header, week start, list's days and text size, slot
+   order, and the import's id. Then the app loads again.
 
 Until that write a start finds the habits from before, whatever was cut off or failed, and after it nothing
 more has to go well. When the write itself fails, it can have arrived all the same. So meta is written again

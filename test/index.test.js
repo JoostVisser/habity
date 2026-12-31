@@ -128,12 +128,26 @@ test('a Save with another order that still waits is on the page', () => {
   phone.open(headOf(SIX, { order: [1, 0, 2, 3, 4, 5, 6, 7, 8, 9] }));
   const page = pageOf(phone.userData());
   assert.equal(page.items.Order.get(), '1023456789'); // the watch's
-  page.items.Order.set('2103456789');
+  page.openRow('Heading2');
+  page.tap('MoveUp2');
+  page.tap('MoveUp2');
   phone.close(saved(page));
   assert.deepEqual(phone.sent[0][10161], [2, 1, 0, 3, 4, 5, 6, 7, 8, 9]);
   assert.equal(pageOf(phone.open(headOf(SIX))).items.Order.get(), '2103456789');
   phone.ack();
   assert.equal(pageOf(phone.open(headOf(SIX))).items.Order.get(), '0123456789');
+});
+
+test('a new habit in a slot above the others is the last one, also on the watch after Save', () => {
+  const habits = [0, 2, 3, 4, 5, 6, 7, 8, 9].map((slot) => ({ slot, name: `Habit in ${slot}`, color: 2, maxLevel: 1 }));
+  const phone = loadPhone();
+  const page = pageOf(phone.open(headOf(habits)));
+  page.tap('AddHabit');
+  page.type(1, 'Swim');
+  phone.close(saved(page));
+  assert.equal(phone.sent[0][messageKeys.Name + 1], 'Swim');
+  assert.deepEqual(phone.sent[0][messageKeys.Order], [0, 2, 3, 4, 5, 6, 7, 8, 9, 1]);
+  assert.deepEqual(pageOf(phone.open(headOf(habits))).slotsShown(), [0, 2, 3, 4, 5, 6, 7, 8, 9, 1]);
 });
 
 test('a Save from one page is on the next one, also when that one was opened first and still waits', () => {
