@@ -2,7 +2,7 @@
 
 **Habity** is a habit tracker for Pebble watches. Mark your habits on your wrist, and see your streaks and your months.
 
-[picture: the list on the Round 2]
+![Six habits on the Pebble Round 2: the chosen one with its streak and last seven days, the others below it](docs/images/list-round-2.png)
 
 **Watches.** Pebble Round 2 and Pebble Time 2. The Time 2 version was only tried on the emulator, not on a real watch. Reports are welcome.
 
@@ -30,10 +30,10 @@ Marking a full day again clears it. A new day starts at 4:00 in the morning, so 
 
 **Back up and restore.** All of this is in Habity's settings, on the **Settings** tab.
 - **Make a backup** shows all your habits and days as text. Tap **Copy backup** and paste it somewhere safe, such as a note or an email to yourself.
-- **Saved backups** has up to two that your phone made by itself, once a day when you open Habity. They are on this phone only, and may be lost when you remove Habity. So copy one yourself now and then.
+- **Saved backups** has up to two that your phone made by itself, once a day when you open Habity. They are on this phone only, and are lost when you remove Habity. So copy one yourself now and then.
 - **Restore a backup**: paste a text and tap **Check backup**. It tells you what is in it. Then confirm twice. This replaces every habit and day on the watch and can't be undone, so copy your current backup first.
 
-**Privacy.** No account, and nothing is sent over the internet. See the [privacy policy: link].
+**Privacy.** No account, and nothing is sent over the internet. See the [privacy policy](PRIVACY.md).
 
 **Licences.** Habity: [MIT](LICENSE). The title font is Silkscreen, under the SIL Open Font License 1.1 ([its licence](resources/fonts/silkscreen/OFL.txt)). The settings page uses Clay (`@rebble/clay`), under the MIT licence.
 

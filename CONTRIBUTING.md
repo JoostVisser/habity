@@ -124,8 +124,10 @@ src/pkjs/backup-records.js     Turns the watch's records into habits and days, a
 src/pkjs/backup-text.js        Writes and reads the backup's text
 src/pkjs/backup-copies.js      The backups that the phone keeps by itself
 src/pkjs/restore.js            Puts a backup back, also when the app closes halfway
+docs/images/                   The README's picture
 demo/                          Demo habits, only in a build with HABITY_DEMO_DAYS
 resources/fonts/               The title font, its licence and source (README.md)
+resources/images/              The icon in the watch's app menu
 test/*.test.*                  Node tests: phone side, tools and message keys
 test/*_host.c                  C tests of src/c, on this computer
 test/fake-page.js              The settings page without a browser, for its tests

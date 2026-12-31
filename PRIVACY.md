@@ -1,0 +1,42 @@
+# Privacy policy for Habity
+
+Last changed: 31 December 2026
+
+Habity has no account, no ads and no analytics. It has no server. I can't see your habits.
+
+**On your watch.** Your habits (name, colour, steps and first day), the days you marked, and your settings. Days
+over a year old are kept too, until you remove the habit or restore a backup, which replaces everything. The
+watch's app menu shows how many habits you did today.
+
+**On your phone.** Inside the Pebble app, Habity keeps up to two backups. Each has your habits, days and settings
+as text. It also keeps the day of the last backup, a change or a restore that your watch hasn't confirmed yet, and
+a note when a restore failed.
+
+**What is sent.** Your watch and your phone send your habits, days and settings to each other. Habity sends nothing
+over the internet, to me or to anyone else. It doesn't ask for your location or health data.
+
+**The settings page.** It is made on your phone, not loaded from a website. Habity asks the Pebble app which watch
+is connected, to show how many habits fit on its screen. The tool that makes the page (Clay) also reads two codes
+that the Pebble app gives to apps, one for your account and one for your watch, and puts them in the page. Habity
+doesn't use, store or send them.
+
+**Your phone's own backup.** Your phone may back up the data of its apps, for example to Google or Apple. That may
+include the Pebble app's data, with your habits in it. I haven't checked this, and Habity has no setting for it:
+look in your phone's backup settings.
+
+**Backups you copy.** When you copy a backup, the text goes to your phone's clipboard. Where you paste it is up to
+you. A note or email service then has your habits too, under its own privacy policy.
+
+**Deleting your data**
+- One habit: open Habity's settings, choose the habit, tap **Remove habit** twice, then **Save**. Once your watch
+  has the change, the habit and all its days are deleted from it. They can still be in the backups on your phone.
+  A newer backup usually replaces the newest one, but the previous one can stay until you remove Habity.
+- Everything: remove Habity in the Pebble app. Your habits and days are deleted from your watch, and the backups
+  from your phone.
+- Backups you pasted somewhere, or that your phone made of its apps: delete those yourself.
+
+**Others.** The Pebble app and its store are not mine. They have their own privacy policies.
+
+**Changes and questions.** If this policy changes, the new text will be on this page. Questions? Open an
+[issue](https://github.com/JoostVisser/habity/issues). Everyone can read those, so leave out your own habits and
+backups.
