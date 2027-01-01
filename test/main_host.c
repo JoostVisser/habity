@@ -213,6 +213,14 @@ static void backup_read_during_a_celebration(void);
 static void backup_answer_fits(void);
 static void backup_answer_too_large(void);
 static void backup_read_with_a_busy_outbox(void);
+
+static void count_when_asked(void);
+static void count_after_each_change(void);
+static void count_is_zero_from_four(void);
+static void no_count_without_habits_or_unsaved(void);
+static void count_waits_for_the_outbox(void);
+static void count_not_delivered(void);
+static void ask_count(void);
 static void restored_from_an_open_month(void);
 static void restored_from_the_month_of_a_kept_slot(void);
 static void restored_during_a_celebration(void);
@@ -469,6 +477,12 @@ int main(void) {
   RUN(backup_answer_fits);
   RUN(backup_answer_too_large);
   RUN(backup_read_with_a_busy_outbox);
+  RUN(count_when_asked);
+  RUN(count_after_each_change);
+  RUN(count_is_zero_from_four);
+  RUN(no_count_without_habits_or_unsaved);
+  RUN(count_waits_for_the_outbox);
+  RUN(count_not_delivered);
   RUN(restored_from_an_open_month);
   RUN(restored_from_the_month_of_a_kept_slot);
   RUN(restored_during_a_celebration);
@@ -3331,6 +3345,91 @@ static void backup_read_with_a_busy_outbox(void) {
   sent.busy = false;
   ask_backup(0);
   CHECK_INT(sent.count, 1);
+}
+
+// Today's count, for the complication.
+
+// As the app menu has it: of six, two full and one half-done.
+static void count_when_asked(void) {
+  wait_ms(1000);
+  CHECK_INT(counted.count, 0);
+  ask_count();
+  CHECK_INT(counted.count, 1);
+  CHECK_INT(counted.done, 2);
+  CHECK_INT(counted.total, 6);
+  CHECK_INT(counted.until, december(19) * 86400L + 4 * 3600 - UTC_OFFSET_S);
+  CHECK_INT(sent.count, 0);
+  CHECK_STR(shown.notice, "");
+}
+
+static void count_after_each_change(void) {
+  press(SELECT);
+  CHECK_INT(counted.count, 1);
+  CHECK_INT(counted.done, 3);
+  press(DOWN); // changes nothing
+  CHECK_INT(counted.count, 1);
+  press(UP);
+  press(SELECT); // cleared
+  CHECK_INT(counted.count, 2);
+  CHECK_INT(counted.done, 2);
+  restore_two(); // both half-done
+  CHECK_INT(counted.count, 3);
+  CHECK_INT(counted.done, 0);
+  CHECK_INT(counted.total, 2);
+}
+
+static void count_is_zero_from_four(void) {
+  set_clock(december(19), 3, 59, 59);
+  wait_ms(1100);
+  CHECK_INT(counted.count, 1);
+  CHECK_INT(counted.done, 0);
+  CHECK_INT(counted.total, 6);
+  CHECK_INT(counted.until, december(20) * 86400L + 4 * 3600 - UTC_OFFSET_S);
+}
+
+static void no_count_without_habits_or_unsaved(void) {
+  s_failing_write = KEY_HABITS + READ;
+  press(SELECT);
+  CHECK_INT(counted.count, 1);
+  CHECK_INT(counted.total, 0);
+}
+
+// The newest one, and a backup answer that waits too goes first.
+static void count_waits_for_the_outbox(void) {
+  sent.busy = true;
+  press(SELECT);
+  press(SELECT);
+  press(SELECT);
+  ask_backup(0);
+  CHECK_INT(counted.count, 0);
+  CHECK_INT(sent.count, 0);
+  outbox_done(true);
+  CHECK_INT(sent.count, 1);
+  CHECK_INT(counted.count, 1);
+  CHECK_INT(counted.answers, 1);
+  CHECK_INT(counted.done, 2); // 3 after the first press
+  outbox_done(true);
+  CHECK_INT(sent.count, 1);
+  CHECK_INT(counted.count, 1);
+}
+
+// It goes again with the next minute, not at once.
+static void count_not_delivered(void) {
+  press(SELECT);
+  CHECK_INT(counted.count, 1);
+  outbox_done(false);
+  CHECK_INT(counted.count, 1);
+  wait_ms(60000);
+  CHECK_INT(counted.count, 2);
+  CHECK_INT(counted.done, 3);
+  outbox_done(true);
+  wait_ms(60000);
+  CHECK_INT(counted.count, 2);
+}
+
+static void ask_count(void) {
+  add_number(MESSAGE_KEY_CountAsk, TUPLE_INT, 4, 1);
+  send_message();
 }
 
 // The phone puts a backup back.

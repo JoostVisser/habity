@@ -1,6 +1,6 @@
 // Phone-side wiring: the Clay settings page and its message to the watch.
 // The logic is in settings.js, clay-config.js, habits-page.js, page-frame.js, backup-link.js,
-// backup-text.js, backup-copies.js and restore.js; the page's look is in page-style.js.
+// backup-text.js, backup-copies.js, restore.js and count.js; the page's look is in page-style.js.
 var Clay = require('@rebble/clay');
 var keys = require('message_keys');
 var settings = require('./settings');
@@ -13,6 +13,7 @@ var missingLines = require('./backup-text').missingLines;
 var createLink = require('./backup-link').createLink;
 var NO_ANSWER = require('./backup-link').NO_ANSWER;
 var createCopies = require('./backup-copies').createCopies;
+var createCount = require('./count').createCount;
 var createRestore = require('./restore').createRestore;
 
 var PAGE_WAIT_MS = 6000; // the phone app gives up on a page that isn't there within 10 s
@@ -46,6 +47,15 @@ var restore = createRestore({
   settled: backUpSoon
 });
 
+var count = createCount({
+  send: send,
+  schedule: schedule,
+  storage: localStorage,
+  keys: keys,
+  refresh: refreshComplication,
+  log: function (text) { console.log(text); }
+});
+
 function now() {
   return new Date();
 }
@@ -63,6 +73,7 @@ Pebble.addEventListener('ready', function () {
   // A save that waits stays where it is meanwhile (restore.js).
   if (restore.isWaiting()) restore.resume();
   else sender.resendPending();
+  count.ask();
   backUpSoon();
 });
 
@@ -80,8 +91,15 @@ function backUpSoon() {
 }
 
 Pebble.addEventListener('appmessage', function (e) {
-  link.received(e.payload);
+  if (!count.received(e.payload)) link.received(e.payload);
 });
+
+// Watchfaces that show the count read it again now, where the phone app has this call for an app's own code.
+function refreshComplication(source) {
+  var isThere = typeof Pebble.refreshSources === 'function';
+  console.log('Count: refreshSources ' + (isThere ? 'called' : 'not there'));
+  if (isThere) Pebble.refreshSources([source]);
+}
 
 // The page can't get anything once it is open, so the backup is made first. Of two taps on
 // Settings only the last one opens a page.

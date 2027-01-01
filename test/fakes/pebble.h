@@ -181,7 +181,11 @@ enum {
   MESSAGE_KEY_WeekStart = 10158,
   MESSAGE_KEY_ListDays = 10159,
   MESSAGE_KEY_TextSize = 10160,
-  MESSAGE_KEY_Order = 10161
+  MESSAGE_KEY_Order = 10161,
+  MESSAGE_KEY_CountAsk = 10162,
+  MESSAGE_KEY_CountDone = 10163,
+  MESSAGE_KEY_CountTotal = 10164,
+  MESSAGE_KEY_CountUntil = 10165,
 };
 
 typedef enum {
@@ -208,9 +212,12 @@ typedef struct __attribute__((__packed__)) {
 } Tuple;
 
 typedef struct DictionaryIterator DictionaryIterator;
-typedef enum { APP_MSG_OK = 0, APP_MSG_BUSY = 1 << 6 } AppMessageResult;
+typedef enum { APP_MSG_OK = 0, APP_MSG_SEND_TIMEOUT = 1 << 1, APP_MSG_BUSY = 1 << 6 } AppMessageResult;
 typedef enum { DICT_OK = 0, DICT_NOT_ENOUGH_STORAGE = 1 << 1 } DictionaryResult;
 typedef void (*AppMessageInboxReceived)(DictionaryIterator *iterator, void *context);
+typedef void (*AppMessageOutboxSent)(DictionaryIterator *iterator, void *context);
+typedef void (*AppMessageOutboxFailed)(DictionaryIterator *iterator, AppMessageResult reason,
+                                       void *context);
 
 Tuple *dict_find(const DictionaryIterator *iter, const uint32_t key);
 DictionaryResult dict_write_int32(DictionaryIterator *iter, const uint32_t key,
@@ -222,6 +229,8 @@ AppMessageResult app_message_outbox_send(void);
 AppMessageResult app_message_open(const uint32_t size_inbound, const uint32_t size_outbound);
 AppMessageInboxReceived app_message_register_inbox_received(
     AppMessageInboxReceived received_callback);
+AppMessageOutboxSent app_message_register_outbox_sent(AppMessageOutboxSent sent_callback);
+AppMessageOutboxFailed app_message_register_outbox_failed(AppMessageOutboxFailed failed_callback);
 
 // The app menu
 typedef uint32_t PublishedId;

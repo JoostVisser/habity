@@ -18,7 +18,8 @@ test('the numbers stay where they are', () => {
     BackupState: 10155, BackupResult: 10156, BackupData: 10157, WeekStart: 10158,
     ListDays: 10159,
     TextSize: 10160,
-    Order: 10161
+    Order: 10161,
+    CountAsk: 10162, CountDone: 10163, CountTotal: 10164, CountUntil: 10165
   });
 });
 

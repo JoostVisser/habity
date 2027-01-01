@@ -62,6 +62,7 @@ bool touch_listened;
 PreferredContentSize text_size = PreferredContentSizeLarge;
 AppMenu app_menu;
 Sent sent;
+Counted counted;
 
 static Layer s_root;
 static Layer s_layer;
@@ -87,7 +88,10 @@ static uint64_t s_buzz_end;
 static AppMessageInboxReceived s_on_message;
 static DictionaryIterator s_message;
 static uint32_t s_inbox_size; // 0 until the inbox is opened
+static DictionaryIterator s_outbox;
 static DictionaryIterator s_answer;
+static AppMessageOutboxSent s_on_sent;
+static AppMessageOutboxFailed s_on_failed;
 static uint32_t s_outbox_size;
 
 static void subscribe_buttons(void);
@@ -596,15 +600,43 @@ AppMessageResult app_message_open(const uint32_t size_inbound, const uint32_t si
 
 AppMessageResult app_message_outbox_begin(DictionaryIterator **iterator) {
   if (sent.busy) return APP_MSG_BUSY;
-  s_answer.size = 0;
-  *iterator = &s_answer;
+  s_outbox.size = 0;
+  *iterator = &s_outbox;
   return APP_MSG_OK;
 }
 
 AppMessageResult app_message_outbox_send(void) {
+  const Tuple *total = dict_find(&s_outbox, MESSAGE_KEY_CountTotal);
+  if (total) {
+    counted.count++;
+    counted.answers = sent.count;
+    counted.done = dict_find(&s_outbox, MESSAGE_KEY_CountDone)->value->int32;
+    counted.total = total->value->int32;
+    counted.until = dict_find(&s_outbox, MESSAGE_KEY_CountUntil)->value->int32;
+    return APP_MSG_OK;
+  }
+  s_answer = s_outbox;
   sent.count++;
   sent.size = MESSAGE_HEADER_BYTES + (int)s_answer.size;
   return APP_MSG_OK;
+}
+
+AppMessageOutboxSent app_message_register_outbox_sent(AppMessageOutboxSent sent_callback) {
+  AppMessageOutboxSent before = s_on_sent;
+  s_on_sent = sent_callback;
+  return before;
+}
+
+AppMessageOutboxFailed app_message_register_outbox_failed(AppMessageOutboxFailed failed_callback) {
+  AppMessageOutboxFailed before = s_on_failed;
+  s_on_failed = failed_callback;
+  return before;
+}
+
+void outbox_done(bool delivered) {
+  sent.busy = false;
+  if (delivered) s_on_sent(&s_outbox, NULL);
+  else s_on_failed(&s_outbox, APP_MSG_SEND_TIMEOUT, NULL);
 }
 
 DictionaryResult dict_write_int32(DictionaryIterator *iter, const uint32_t key,

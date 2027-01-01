@@ -42,7 +42,35 @@
       "WeekStart": 10158,
       "ListDays": 10159,
       "TextSize": 10160,
-      "Order": 10161
+      "Order": 10161,
+      "CountAsk": 10162,
+      "CountDone": 10163,
+      "CountTotal": 10164,
+      "CountUntil": 10165
+    },
+    "plugin": {
+      "description": "How many of today's habits are done in Habity, such as 2 of 6. The day starts at 04:00.",
+      "script": "src/plugin/index.js",
+      "sources": [
+        {
+          "category": "habits",
+          "items": [
+            "today"
+          ],
+          "properties": {
+            "name": [
+              "shortText"
+            ],
+            "done": [
+              "shortText",
+              "longText",
+              "numericValue"
+            ]
+          },
+          "supportsMultiple": false,
+          "suggestedRefreshIntervalSec": 300
+        }
+      ]
     },
     "resources": {
       "media": [

@@ -6,5 +6,6 @@
 
 // False, reading nothing, for any other message. The request's data stays the message's.
 bool backup_read(DictionaryIterator *message, BackupRequest *request);
-// Gives up when it can't be sent: the phone asks again.
-void backup_send(const BackupAnswer *answer);
+// False while another message is on its way: try again after it. Any other failure is given up: the phone
+// asks again.
+bool backup_send(const BackupAnswer *answer);

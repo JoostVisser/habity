@@ -4,6 +4,7 @@
 
 #include "backup.h"
 #include "backup_message.h"
+#include "count_message.h"
 #include "draw.h"
 #include "hzlog.h"
 #include "layout.h"
@@ -48,6 +49,9 @@ static Layer *s_screen;
 static const Metrics *s_watch_metrics; // of the watch's own text size, at the start
 static State s_state;
 
+static BackupAnswer s_answer; // the last one; too large for the stack
+static bool s_answer_waits;   // for the outbox
+
 static const char *s_notice; // or NULL
 static AppTimer *s_notice_timer;
 static AppTimer *s_quiet_timer; // only during a restore
@@ -84,6 +88,11 @@ static const Metrics *chosen_metrics(void);
 static void on_minute(struct tm *local, TimeUnits changed);
 static void on_message(DictionaryIterator *message, void *context);
 static bool answer_backup(DictionaryIterator *message);
+static void on_message_sent(DictionaryIterator *message, void *context);
+static void on_message_failed(DictionaryIterator *message, AppMessageResult reason, void *context);
+static void send_waiting_answer(void);
+static void update_count(void);
+static bool today_count(Count *count);
 static void wait_for_next(void);
 static void on_quiet(void *data);
 static void show_restored(void);
@@ -129,6 +138,8 @@ static void init(void) {
   motion_start(s_screen, &s_state);
   touch_start(&s_state, &SAVER, &TOUCH_ACTIONS);
   rebuild();
+  Count count;
+  if (today_count(&count)) count_start(count);
   window_stack_push(s_window, true);
 
   touch_service_subscribe(on_touch, NULL);
@@ -136,6 +147,8 @@ static void init(void) {
       (AppFocusHandlers){.will_focus = touch_on_will_focus, .did_focus = touch_on_did_focus});
   tick_timer_service_subscribe(MINUTE_UNIT, on_minute);
   app_message_register_inbox_received(on_message);
+  app_message_register_outbox_sent(on_message_sent);
+  app_message_register_outbox_failed(on_message_failed);
   AppMessageResult opened = app_message_open(INBOX_BYTES, OUTBOX_BYTES);
   if (opened != APP_MSG_OK) APP_LOG(APP_LOG_LEVEL_ERROR, "HZ1 error message code=%d", (int)opened);
 
@@ -306,6 +319,7 @@ static void carry_out(Press press, int step, Stopwatch pressed) {
   if (other_buttons) set_buttons();
   if (press.result == PRESS_LEAVE) window_stack_pop(true);
   if (press.has_buzz) play_buzz(press.buzz);
+  update_count();
 }
 
 // Only when the month opens or closes and when editing starts or stops: it also makes the firmware
@@ -358,15 +372,24 @@ static const Metrics *chosen_metrics(void) {
 // Nothing is saved when the day changes: a habit's record moves to today with its next level.
 static void on_minute(struct tm *local, TimeUnits changed) {
   int32_t today = local_habit_day();
-  if (today == s_state.today) return;
+  if (today == s_state.today) {
+    count_send_waiting(); // one that didn't arrive
+    return;
+  }
   touch_cancel();
   motion_end();
   s_state.today = today;
   rebuild();
+  update_count();
   hz_day();
 }
 
 static void on_message(DictionaryIterator *message, void *context) {
+  if (count_asked(message)) {
+    update_count();
+    count_send_again();
+    return;
+  }
   if (answer_backup(message)) return;
   SettingsMessage settings = settings_read(message);
   SettingsResult result = settings_apply(&s_state.store, &settings, s_state.today);
@@ -386,6 +409,7 @@ static void on_message(DictionaryIterator *message, void *context) {
   // doesn't differ from memory can still wait for storage.
   check_all_saved();
   rebuild();
+  update_count();
   APP_LOG(APP_LOG_LEVEL_INFO, "HZ1 settings applied added=%d removed=%d changed=%d", result.added,
           result.removed, result.changed);
   hz_store(persist_bytes(&s_state.store));
@@ -394,14 +418,47 @@ static void on_message(DictionaryIterator *message, void *context) {
 // False for any other message. Until the last one of a restore nothing changes on the screen, and a
 // running tween goes on.
 static bool answer_backup(DictionaryIterator *message) {
-  static BackupAnswer answer; // too large for the stack
   BackupRequest request;
   if (!backup_read(message, &request)) return false;
-  BackupEvent event = backup_answer(&request, &s_state.store, s_state.today, &answer);
-  backup_send(&answer);
+  BackupEvent event = backup_answer(&request, &s_state.store, s_state.today, &s_answer);
+  s_answer_waits = !backup_send(&s_answer);
   if (event == BACKUP_RESTORED) show_restored();
   if (event == BACKUP_NOT_RESTORED) show_notice("Not restored, try again");
   wait_for_next();
+  return true;
+}
+
+// The outbox holds one message: a backup answer goes before the count, as the phone waits for it.
+static void on_message_sent(DictionaryIterator *message, void *context) {
+  count_outbox_done(true);
+  send_waiting_answer();
+  count_send_waiting();
+}
+
+// A count that didn't arrive waits for the next minute or change: at once, it would go on without end
+// while the phone is away.
+static void on_message_failed(DictionaryIterator *message, AppMessageResult reason, void *context) {
+  APP_LOG(APP_LOG_LEVEL_WARNING, "HZ1 message not delivered code=%d", (int)reason);
+  count_outbox_done(false);
+  send_waiting_answer();
+}
+
+static void send_waiting_answer(void) {
+  if (s_answer_waits) s_answer_waits = !backup_send(&s_answer);
+}
+
+static void update_count(void) {
+  Count count;
+  if (today_count(&count)) count_update(count);
+}
+
+// The one in the app menu. False in the moment after 04:00 before on_minute. The time is taken first, as
+// in update_glance.
+static bool today_count(Count *count) {
+  count->until = clock_to_timestamp(TODAY, ROLLOVER_HOUR, 0);
+  if (local_habit_day() != s_state.today) return false;
+  count->done = full_habits(&s_state.overview);
+  count->total = persist_all_saved() ? s_state.overview.count : 0;
   return true;
 }
 
@@ -426,6 +483,7 @@ static void show_restored(void) {
   if (!load_store()) show_notice("Close and reopen the app");
   set_buttons();
   rebuild();
+  update_count();
   hz_store(persist_bytes(&s_state.store));
 }
 
