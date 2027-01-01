@@ -625,7 +625,7 @@ As settled on the real watch. Only "This week", the specks in the list, a select
 first one, a month with only specks and the larger text size (28 px names) have been on the emulator only.
 The regular one (24 px) has run on the real watch. Sizes are in screen pixels on the
 Round 2's 260×260 round screen; three with slashes, such as 28/32/38 px, are for the smaller, regular and larger
-text size. What differs on the Time 2's rectangle, which has only been on the emulator, is under
+text size. What differs on the Time 2's rectangle is under
 [The Time 2](#the-time-2).
 
 ### Fonts
