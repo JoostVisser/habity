@@ -217,7 +217,8 @@ static void backup_read_with_a_busy_outbox(void);
 static void count_when_asked(void);
 static void count_after_each_change(void);
 static void count_is_zero_from_four(void);
-static void no_count_without_habits_or_unsaved(void);
+static void no_count_without_habits(void);
+static void no_count_when_not_saved(void);
 static void count_waits_for_the_outbox(void);
 static void count_not_delivered(void);
 static void ask_count(void);
@@ -480,7 +481,8 @@ int main(void) {
   RUN(count_when_asked);
   RUN(count_after_each_change);
   RUN(count_is_zero_from_four);
-  RUN(no_count_without_habits_or_unsaved);
+  run((Test){"no_count_without_habits", nothing_stored, no_count_without_habits, menu_has_no_text});
+  RUN(no_count_when_not_saved);
   RUN(count_waits_for_the_outbox);
   RUN(count_not_delivered);
   RUN(restored_from_an_open_month);
@@ -3387,7 +3389,13 @@ static void count_is_zero_from_four(void) {
   CHECK_INT(counted.until, december(20) * 86400L + 4 * 3600 - UTC_OFFSET_S);
 }
 
-static void no_count_without_habits_or_unsaved(void) {
+static void no_count_without_habits(void) {
+  ask_count();
+  CHECK_INT(counted.count, 1);
+  CHECK_INT(counted.total, 0);
+}
+
+static void no_count_when_not_saved(void) {
   s_failing_write = KEY_HABITS + READ;
   press(SELECT);
   CHECK_INT(counted.count, 1);
