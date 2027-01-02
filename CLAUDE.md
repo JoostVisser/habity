@@ -1,7 +1,8 @@
 # Habity
 
 A habit tracker for the Pebble Round 2 (`gabbro`) and the Pebble Time 2 (`emery`): C on the watch
-(`src/c/`), JavaScript on the phone (`src/pkjs/`, the settings page). How the app is built is in
+(`src/c/`), JavaScript on the phone (`src/pkjs/`, the settings page; `src/plugin/`, the script for the
+complication, which runs apart, without `require` or timers). How the app is built is in
 `docs/architecture.md`, and its decisions are in `docs/decisions/`.
 
 - Message key numbers (`package.json`) are append-only: a number never moves and is never reused.
