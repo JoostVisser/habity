@@ -228,6 +228,7 @@ static void restore_goes_quiet_in_a_month(void);
 
 static void count_when_asked(void);
 static void count_after_each_change(void);
+static void count_after_a_save(void);
 static void count_is_zero_from_four(void);
 static void count_asked_just_after_four(void);
 static void no_count_without_habits(void);
@@ -236,6 +237,7 @@ static void count_after_a_later_save(void);
 static void count_waits_for_the_outbox(void);
 static void count_not_delivered(void);
 static void count_waits_after_a_lost_answer(void);
+static void answer_waits_after_a_lost_count(void);
 
 static void nothing_stored(void);
 static void first_start(void);
@@ -496,6 +498,7 @@ int main(void) {
 
   RUN(count_when_asked);
   RUN(count_after_each_change);
+  RUN(count_after_a_save);
   RUN(count_is_zero_from_four);
   RUN(count_asked_just_after_four);
   run((Test){"no_count_without_habits", nothing_stored, no_count_without_habits, menu_has_no_text});
@@ -504,6 +507,7 @@ int main(void) {
   RUN(count_waits_for_the_outbox);
   RUN(count_not_delivered);
   RUN(count_waits_after_a_lost_answer);
+  RUN(answer_waits_after_a_lost_count);
 
   RUN_WITH(nothing_stored, first_start);
   run((Test){"first_start_without_header", unwritable_header, first_start_without_header,
@@ -3563,6 +3567,9 @@ static void count_when_asked(void) {
 }
 
 static void count_after_each_change(void) {
+  press(DOWN); // changes nothing
+  press(UP);
+  CHECK_INT(counted.count, 0);
   press(SELECT);
   CHECK_INT(counted.count, 1);
   CHECK_INT(counted.done, 3);
@@ -3576,6 +3583,13 @@ static void count_after_each_change(void) {
   CHECK_INT(counted.count, 3);
   CHECK_INT(counted.done, 0);
   CHECK_INT(counted.total, 2);
+}
+
+static void count_after_a_save(void) {
+  send_name(READ, ""); // the half-done one
+  CHECK_INT(counted.count, 1);
+  CHECK_INT(counted.done, 2);
+  CHECK_INT(counted.total, 5);
 }
 
 static void count_is_zero_from_four(void) {
@@ -3676,6 +3690,17 @@ static void count_waits_after_a_lost_answer(void) {
   CHECK_INT(counted.count, 1);
   CHECK_INT(counted.done, 3);
   CHECK_INT(sent.count, 1);
+}
+
+static void answer_waits_after_a_lost_count(void) {
+  press(SELECT);
+  CHECK_INT(counted.count, 1);
+  sent.busy = true;
+  ask_backup(0);
+  CHECK_INT(sent.count, 0);
+  outbox_done(false);
+  CHECK_INT(sent.count, 1);
+  CHECK_INT(counted.count, 1);
 }
 
 // Start and close.
