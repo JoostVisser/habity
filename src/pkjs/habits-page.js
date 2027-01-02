@@ -22,6 +22,15 @@ function habitsPage() {
     1: 'Press Select once when it\'s done.',
     2: 'Press Select once for half, twice for full. Half counts for the streak.'
   };
+  var REMINDER_TIME = '20:00';
+  var REMINDER_NOTE = 'Pops up on your watch each day, unless the habit is already done. Open Habity at least ' +
+    'once a week to keep them coming.';
+  // By what the phone says of the timeline (reminders.js, state), each a list of lines. For the others the note alone.
+  var REMINDER_NOTES = {
+    prompt: [REMINDER_NOTE, 'The Pebble app asks if Habity may use your timeline. Choose Allow, or no reminders come.'],
+    denied: ['Please exit the settings and allow the "Add pins to your timeline" permission.'],
+    unsupported: ['Update the Pebble app to get reminders.']
+  };
   // The most habits that are whole on the watch's screen at once (metrics.c), below the dots or without a header.
   // By text size: Smaller, Regular, Larger. The Round 2's also count for a watch that isn't known: the smaller ones.
   var FIT_ROUND_2 = { dots: { 1: 5, 2: 4, 3: 3 }, none: { 1: 6, 2: 5, 3: 4 } };
@@ -162,6 +171,12 @@ function habitsPage() {
       section.name.$element[0].classList.add('field');
       section.nameNote.$element[0].classList.add('hint');
       section.stepsNote.$element[0].classList.add('hint');
+      section.reminder.$element[0].classList.add('field');
+      section.reminderTime.$element[0].classList.add('field');
+      section.reminderNote.$element[0].classList.add('hint');
+      section.reminderNote.$element[0].classList.toggle('warn', isRefused());
+      section.reminderNote.hide();
+      addLiveRegion([section.reminderNote]);
       section.movePair = putInPair(section.moveUp, section.moveDown);
       section.movePair.classList.add('field');
       section.placeNote.$element[0].classList.add('hint');
@@ -210,6 +225,11 @@ function habitsPage() {
     item.$element[0].classList.add(look);
   }
 
+  // The Pebble app adds no reminders as it is now.
+  function isRefused() {
+    return ['denied', 'unsupported'].indexOf(clayConfig.meta.userData.reminders) >= 0;
+  }
+
   function markChosen() {
     [].forEach.call(clayConfig.$rootContainer[0].querySelectorAll('.segments'), function (choice) {
       [].forEach.call(choice.querySelectorAll('label'), function (label) {
@@ -254,12 +274,12 @@ function habitsPage() {
     return chosen ? chosen.label : '';
   }
 
-  // Enter in a field, or on a radio button, is a Save to a browser. Here it only closes the keyboard.
+  // Enter in a field, on a radio button or on a switch, is a Save to a browser. Here it only closes the keyboard.
   // While it picks a word it has another keyCode.
   function keepFromSaving(event) {
     if (event.keyCode !== 13 || event.target.tagName !== 'INPUT') return;
     event.preventDefault();
-    if (event.target.type !== 'radio') event.target.blur();
+    if (event.target.type !== 'radio' && event.target.type !== 'checkbox') event.target.blur();
   }
 
   function settingsState() {
@@ -301,11 +321,18 @@ function habitsPage() {
       var section = sections[i];
       section.row.title.textContent = slots.heading(i, ''); // it stays "Habit 3"
       section.row.addNote('Can\'t be read');
-      [section.name, section.color, section.steps, section.stepsNote].forEach(function (item) { item.hide(); });
+      [section.name, section.color, section.steps, section.stepsNote, section.reminder, section.reminderTime
+      ].forEach(function (item) { item.hide(); });
       section.nameNote.set(UNREADABLE);
     });
 
     sections.forEach(function (section, i) {
+      // After update(), which shows the time and the note below the switch.
+      section.reminder.$manipulatorTarget[0].addEventListener('change', function () {
+        if (section.reminder.get()) bringIntoView(section.reminderNote);
+      });
+      // Not while it is being filled in: a picker's Clear empties it first.
+      section.reminderTime.$manipulatorTarget[0].addEventListener('blur', function () { fillTime(section); });
       section.moveUp.on('click', function () { move(i, -1); });
       section.moveDown.on('click', function () { move(i, 1); });
       section.remove.on('click', function () {
@@ -333,6 +360,8 @@ function habitsPage() {
       sections[i].name.set('');
       sections[i].color.set(newColor(i));
       sections[i].steps.set('1');
+      sections[i].reminder.set(false);
+      sections[i].reminderTime.set(REMINDER_TIME);
       update();
       sections[i].row.show(nameField(sections[i]));
     });
@@ -360,6 +389,7 @@ function habitsPage() {
       slots.namesToSave(typedNames()).forEach(function (name, i) {
         sections[i].name.set(name);
       });
+      sections.forEach(fillTime);
     }, true);
 
     return { render: render, state: state };
@@ -382,6 +412,10 @@ function habitsPage() {
       addElement.parentNode.insertBefore(sections[i].element, addElement);
     }
 
+    function fillTime(section) {
+      if (section.reminderTime.get() === '') section.reminderTime.set(REMINDER_TIME);
+    }
+
     function typedNames() {
       return sections.map(function (section) {
         return section.name.get();
@@ -391,7 +425,14 @@ function habitsPage() {
     function state() {
       return slots.shown().map(function (i) {
         var section = sections[i];
-        return { slot: i, name: section.name.get(), color: section.color.get(), steps: section.steps.get() };
+        return {
+          slot: i,
+          name: section.name.get(),
+          color: section.color.get(),
+          steps: section.steps.get(),
+          reminder: section.reminder.get(),
+          time: section.reminderTime.get() || REMINDER_TIME
+        };
       });
     }
 
@@ -434,6 +475,7 @@ function habitsPage() {
         section.nameNote.$element[0].classList.toggle('warn', nameless === i);
         nameField(section).setAttribute('aria-invalid', String(nameless === i));
         section.stepsNote.set(STEPS_NOTES[section.steps.get()]);
+        renderReminder(section);
       });
       var state = slots.addState();
       addNote.set(NOTES[state]);
@@ -444,6 +486,13 @@ function habitsPage() {
         addButton.hide();
         addNote.show();
       }
+    }
+
+    function renderReminder(section) {
+      var isOn = section.reminder.get();
+      if (isOn) section.reminderTime.show();
+      else section.reminderTime.hide();
+      tell(section.reminderNote, isOn ? REMINDER_NOTES[userData.reminders] || [REMINDER_NOTE] : []);
     }
 
     // At an end the button is only dimmed, so that it keeps the focus. A single habit has none.
@@ -770,6 +819,9 @@ function habitsPage() {
         color: clayConfig.getItemByMessageKey('Color[' + i + ']'),
         steps: clayConfig.getItemByMessageKey('MaxLevel[' + i + ']'),
         stepsNote: clayConfig.getItemById('StepsNote' + i),
+        reminder: clayConfig.getItemByMessageKey('Reminder[' + i + ']'),
+        reminderTime: clayConfig.getItemByMessageKey('ReminderTime[' + i + ']'),
+        reminderNote: clayConfig.getItemById('ReminderNote' + i),
         moveUp: clayConfig.getItemById('MoveUp' + i),
         moveDown: clayConfig.getItemById('MoveDown' + i),
         placeNote: clayConfig.getItemById('PlaceNote' + i),

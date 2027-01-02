@@ -26,6 +26,13 @@
     "capabilities": [
       "configurable"
     ],
+    "usesPermissions": [
+      {
+        "name": "Timeline",
+        "reason": "To remind you of a habit at the time you choose",
+        "required": false
+      }
+    ],
     "messageKeys": {
       "Name": 10100,
       "Color": 10116,
@@ -46,7 +53,8 @@
       "CountAsk": 10162,
       "CountDone": 10163,
       "CountTotal": 10164,
-      "CountUntil": 10165
+      "CountUntil": 10165,
+      "CountSlots": 10166
     },
     "plugin": {
       "description": "How many of today's habits are done in Habity, such as 2 of 6. The day starts at 04:00.",

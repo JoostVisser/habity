@@ -71,6 +71,7 @@ typedef struct {
   int done;  // of the last one, as the next two
   int total;
   time_t until;
+  int slots; // a bit for each full one
   int answers; // sent.count before it
 } Counted;
 extern Counted counted;

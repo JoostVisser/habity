@@ -228,6 +228,7 @@ static void restore_goes_quiet_in_a_month(void);
 
 static void count_when_asked(void);
 static void count_after_each_change(void);
+static void count_tells_which_are_full(void);
 static void count_after_a_save(void);
 static void count_is_zero_from_four(void);
 static void count_asked_just_after_four(void);
@@ -498,6 +499,7 @@ int main(void) {
 
   RUN(count_when_asked);
   RUN(count_after_each_change);
+  RUN(count_tells_which_are_full);
   RUN(count_after_a_save);
   RUN(count_is_zero_from_four);
   RUN(count_asked_just_after_four);
@@ -3585,6 +3587,26 @@ static void count_after_each_change(void) {
   CHECK_INT(counted.total, 2);
 }
 
+// A bit for each slot, by which the phone knows whose reminder can stay away.
+static void count_tells_which_are_full(void) {
+  ask_count();
+  CHECK_INT(counted.slots, 1 << NO_SOCIAL_MEDIA | 1 << WATER); // Read is half-done
+  press(SELECT);
+  CHECK_INT(counted.slots, 1 << READ | 1 << NO_SOCIAL_MEDIA | 1 << WATER);
+  // Clearing one and filling another before the count can go: as many as before, others.
+  sent.busy = true;
+  press(SELECT);
+  press(DOWN);
+  press_times(SELECT, 2);
+  outbox_done(true);
+  CHECK_INT(counted.count, 3);
+  CHECK_INT(counted.done, 3);
+  CHECK_INT(counted.slots, 1 << MEDITATE | 1 << NO_SOCIAL_MEDIA | 1 << WATER);
+  outbox_done(true);
+  set_clock(december(19), 4, 0, 0);
+  CHECK_INT(counted.slots, 0);
+}
+
 static void count_after_a_save(void) {
   send_name(READ, ""); // the half-done one
   CHECK_INT(counted.count, 1);
@@ -3629,6 +3651,7 @@ static void no_count_when_not_saved(void) {
   press(SELECT);
   CHECK_INT(counted.count, 1);
   CHECK_INT(counted.total, 0);
+  CHECK_INT(counted.slots, 0);
 }
 
 // Reading a backup tries again what isn't saved.

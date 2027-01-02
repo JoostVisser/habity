@@ -19,7 +19,7 @@ test('the numbers stay where they are', () => {
     ListDays: 10159,
     TextSize: 10160,
     Order: 10161,
-    CountAsk: 10162, CountDone: 10163, CountTotal: 10164, CountUntil: 10165
+    CountAsk: 10162, CountDone: 10163, CountTotal: 10164, CountUntil: 10165, CountSlots: 10166
   });
 });
 

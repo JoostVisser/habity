@@ -617,6 +617,7 @@ AppMessageResult app_message_outbox_send(void) {
     counted.done = dict_find(&s_outbox, MESSAGE_KEY_CountDone)->value->int32;
     counted.total = total->value->int32;
     counted.until = dict_find(&s_outbox, MESSAGE_KEY_CountUntil)->value->int32;
+    counted.slots = dict_find(&s_outbox, MESSAGE_KEY_CountSlots)->value->int32;
     return APP_MSG_OK;
   }
   s_answer = s_outbox;

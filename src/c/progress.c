@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 
+static bool is_full(const OverviewHabit *habit);
+
 Buzz buzz_for_level(int level, int max_level, bool saved) {
   if (!saved) return BUZZ_NOT_SAVED;
   if (level == 0) return BUZZ_NONE;
@@ -21,8 +23,19 @@ bool all_full(const Overview *overview) {
 
 int full_habits(const Overview *overview) {
   int full = 0;
-  for (int i = 0; i < overview->count; i++) {
-    full += overview->habits[i].level == overview->habits[i].max_level;
-  }
+  for (int i = 0; i < overview->count; i++) full += is_full(&overview->habits[i]);
   return full;
+}
+
+uint16_t full_slots(const Overview *overview) {
+  uint16_t slots = 0;
+  for (int i = 0; i < overview->count; i++) {
+    const OverviewHabit *habit = &overview->habits[i];
+    if (is_full(habit)) slots |= (uint16_t)(1u << habit->id);
+  }
+  return slots;
+}
+
+static bool is_full(const OverviewHabit *habit) {
+  return habit->level == habit->max_level;
 }

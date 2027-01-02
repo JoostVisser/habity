@@ -320,10 +320,32 @@ test('a restore that arrived makes a backup due before it is done; one that fail
   assert.deepEqual([waiting.ended, waiting.storage.getItem('habity-backup-day')], [[], '2026-12-28']);
 });
 
+test('the reminders get the backup\'s habits once it arrived, before it is done, and not when it failed or waits', () => {
+  const arrived = start();
+  arrived.restore.start(BACKUP);
+  assert.deepEqual(arrived.restored, [{ names: ["Read $' more", 'Swim'], slots: [1, 8], isWaiting: true }]);
+
+  const again = start(); // the app stops before the last step
+  again.stopAfter(2);
+  assert.throws(() => again.restore.start(BACKUP), /stopped/);
+  const next = again.reopen(MINUTE);
+  next.ready();
+  assert.deepEqual(next.restored.map(({ slots }) => slots), [[1, 8]]);
+
+  const failed = start();
+  failed.watch.fail = { step: END, result: 4 };
+  failed.restore.start(BACKUP);
+  const waiting = start();
+  waiting.watch.loseAnswers = () => true;
+  waiting.restore.start(BACKUP);
+  waiting.wait(60000);
+  assert.deepEqual([failed.restored, waiting.restored], [[], []]);
+});
+
 // A phone with this storage and a watch with other habits. watch: loseAnswers(message, count) says whether
 // the answer to it gets lost, fail: {step, result} refuses one, offline delivers nothing. asked: the
 // backup's messages by name; saves: the others; ended: at each `settled`, whether a restore still
-// waits. reopen(ms) is the same phone and watch with the app started again that much later; its ready()
+// waits; restored: what the reminders got. reopen(ms) is the same phone and watch with the app started again that much later; its ready()
 // does what index.js does.
 function start(stored = {}, before = null) {
   const names = Object.fromEntries(Object.entries(messageKeys).map(([name, number]) => [number, name]));
@@ -332,6 +354,7 @@ function start(stored = {}, before = null) {
   const saves = before ? before.saves : [];
   const asked = [];
   const ended = [];
+  const restored = [];
   let time = before ? before.time : NOW;
   let timers = [];
   let writesLeft = Infinity;
@@ -391,10 +414,14 @@ function start(stored = {}, before = null) {
   const sender = createSender({ send, schedule, storage });
   const makeBackupDue = () => storage.removeItem('habity-backup-day');
   const settled = () => { ended.push(restore.isWaiting()); };
-  const restore = createRestore({ storage, link, sender, now, makeBackupDue, settled });
+  const restore = createRestore({ storage, link, sender, now, makeBackupDue, settled,
+    restored: (habits) => restored.push({
+      names: habits.map(({ name }) => name), slots: habits.map(({ slot }) => slot), isWaiting: restore.isWaiting()
+    }) });
   return {
     restore,
     ended,
+    restored,
     sender,
     storage,
     watch,

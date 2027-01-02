@@ -22,5 +22,7 @@ Buzz buzz_for_level(int level, int max_level, bool saved);
 bool all_full(const Overview *overview);
 // How many habits are full today; half-done doesn't count.
 int full_habits(const Overview *overview);
+// Which those are, a bit for each slot.
+uint16_t full_slots(const Overview *overview);
 // False, leaving `texts` alone, without habits or when storage doesn't hold the overview.
 bool glance_texts(const Overview *overview, bool stored, GlanceTexts *texts);

@@ -513,12 +513,115 @@ test('a count is stored for the complication, also in the middle of a backup', (
   const phone = loadPhone();
   phone.show();
   phone.receive({ [messageKeys.CountDone]: 2, [messageKeys.CountTotal]: 6, [messageKeys.CountUntil]: 1797645600 });
-  assert.deepEqual(JSON.parse(phone.storage()['habity-count']), { done: 2, total: 6, until: 1797645600 });
+  assert.deepEqual(JSON.parse(phone.storage()['habity-count']), { done: 2, total: 6, until: 1797645600, slots: 0 });
   phone.receive({ CountDone: 3, CountTotal: 6, CountUntil: 1797645600 }); // some phone apps give the names
   assert.equal(JSON.parse(phone.storage()['habity-count']).done, 3);
   phone.answer(headOf(SIX));
   phone.wait(6000);
   assert.equal(phone.opened(), 1);
+});
+
+test('a reminder gives the phone its pins, and the watch the same message as without it', async (t) => {
+  const phone = phoneWithPins(t);
+  const page = pageOf(phone.open(headOf(SIX)));
+  phone.close(saved(page));
+  await phone.settle();
+  assert.equal(phone.app.size, 0);
+  page.openRow('Heading0');
+  page.flip(0);
+  phone.close(saved(page));
+  await phone.settle();
+  assert.deepEqual([...phone.app.keys()], [18, 19, 20, 21, 22, 23, 24, 25].map((day) => `reminder-0-2026-12-${day}`));
+  assert.deepEqual(phone.sent[1], phone.sent[0]);
+  const { values } = shownBy(phone.open(headOf(SIX)));
+  assert.deepEqual([values['Reminder[0]'], values['ReminderTime[0]'], values['Reminder[1]']], [true, '20:00', false]);
+  assert.equal(phone.userData().reminders, 'granted');
+  const renamed = SIX.map((habit) => (habit.slot === 0 ? { ...habit, name: 'Books' } : habit));
+  phone.ack();
+  phone.ready(); // or the Save counts as not yet on the watch
+  assert.equal(shownBy(phone.open(headOf(renamed))).values['Reminder[0]'], false);
+});
+
+test('a Save removes the reminder of a habit the watch no longer has, and leaves that of one it can\'t read', async (t) => {
+  const reminder = { choices: [{ slot: 2, name: 'Draw', time: '20:00' }, { slot: 7, name: 'Chess', time: '20:00' }], pins: {} };
+  const phone = phoneWithPins(t, { 'habity-reminders': JSON.stringify(reminder) });
+  const page = pageOf(phone.open(headOf(SIX.filter(({ slot }) => slot !== 2), { unreadable: [2] })));
+  await phone.settle();
+  assert.equal(phone.app.size, 16);
+  phone.close(saved(page));
+  await phone.settle();
+  assert.deepEqual(JSON.parse(phone.storage()['habity-reminders']).choices, [reminder.choices[0]]);
+  assert.equal(phone.app.size, 8);
+});
+
+test('a Save after the phone\'s script started again while the page was open still does the reminders', async (t) => {
+  const reminder = { choices: [{ slot: 7, name: 'Chess', time: '20:00' }], pins: {} };
+  const phone = phoneWithPins(t, { 'habity-reminders': JSON.stringify(reminder) });
+  const answer = { 'Name[0]': { value: 'Read' }, 'Reminder[0]': { value: true }, 'ReminderTime[0]': { value: '20:00' } };
+  phone.close({ ...names([]), ...answer, 'Name[7]': { value: settings.LEAVE_OUT } });
+  await phone.settle();
+  assert.equal(phone.sent.length, 1);
+  assert.deepEqual(JSON.parse(phone.storage()['habity-reminders']).choices.map(({ name }) => name), ['Read', 'Chess']);
+  assert.equal(phone.app.size, 16);
+});
+
+test('a count with the habit full deletes today\'s pin before anything else runs, and one without it brings it back', async (t) => {
+  const phone = phoneWithPins(t);
+  phone.open(headOf(SIX));
+  phone.close({ ...names(['Read']), 'Reminder[0]': { value: true }, 'ReminderTime[0]': { value: '20:00' } });
+  await phone.settle();
+  const until = Date.parse('2026-12-19T04:00:00') / 1000;
+  const TODAY = 'reminder-0-2026-12-18';
+  phone.receive({ CountDone: 1, CountTotal: 6, CountUntil: until, CountSlots: 2 });
+  await phone.settle();
+  assert.equal(phone.app.has(TODAY), true);
+  phone.receive({ [messageKeys.CountDone]: 1, [messageKeys.CountTotal]: 6, [messageKeys.CountUntil]: until, [messageKeys.CountSlots]: 1 });
+  assert.deepEqual([phone.app.has(TODAY), phone.app.size], [false, 7]);
+  phone.receive({ CountDone: 0, CountTotal: 6, CountUntil: until, CountSlots: 0 });
+  await phone.settle();
+  assert.deepEqual([phone.app.has(TODAY), phone.app.size], [true, 8]);
+});
+
+test('each start adds the days that are new', async (t) => {
+  const reminder = { choices: [{ slot: 0, name: 'Read', time: '20:00' }], pins: {} };
+  const phone = phoneWithPins(t, { 'habity-reminders': JSON.stringify(reminder) });
+  phone.ready();
+  await phone.settle();
+  assert.equal(phone.app.size, 8);
+  t.mock.timers.setTime(Date.parse('2026-12-20T10:00:00'));
+  phone.ready();
+  await phone.settle();
+  assert.equal(phone.app.size, 10);
+});
+
+test('opening the settings looks at the permission again, as the user can have changed it', async (t) => {
+  const reminder = { choices: [{ slot: 0, name: 'Read', time: '20:00' }], pins: {} };
+  const phone = phoneWithPins(t, { 'habity-reminders': JSON.stringify(reminder) });
+  phone.show();
+  await phone.settle();
+  phone.answer(headOf(SIX), 1);
+  phone.wait(6000);
+  assert.deepEqual([phone.userData().reminders, phone.app.size], ['granted', 8]);
+});
+
+test('with a Pebble app without pins a Save works as before, and the page gets to know it', () => {
+  const phone = loadPhone();
+  const answer = saved(pageOf(phone.open(headOf(SIX))));
+  assert.equal(phone.userData().reminders, 'unsupported');
+  phone.close({ ...answer, 'Reminder[0]': { value: true }, 'ReminderTime[0]': { value: '20:00' } });
+  assert.equal(phone.sent[0][messageKeys.Name], SIX[0].name);
+});
+
+test('a restore takes the reminder along to its habit\'s new slot', async (t) => {
+  const [, { name }] = shared.habits; // in slot 3
+  const reminder = { choices: [{ slot: 5, name, time: '20:00' }], pins: {} };
+  const phone = phoneWithPins(t, { 'habity-reminders': JSON.stringify(reminder) });
+  phone.openPage(shared.recordsAnswer);
+  phone.closeWith(JSON.stringify({ Import: phone.text() }));
+  phone.answerAll();
+  await phone.settle();
+  assert.deepEqual(JSON.parse(phone.storage()['habity-reminders']).choices, [{ slot: 3, name, time: '20:00' }]);
+  assert.equal(phone.app.size, 8);
 });
 
 test('1 s after the app starts, a backup is made and kept, once a day', () => {
@@ -715,6 +818,28 @@ test('both copies come through the real Clay as they are, whatever a habit\'s na
   assert.equal(page.scriptEnds, loadPhone({}, realClay).openPage().scriptEnds);
 });
 
+// A phone on Friday 18 December 2026, 10:00, whose Pebble app may add pins: app has them by id. settle() runs
+// what the reminders still have to do.
+function phoneWithPins(t, stored = {}) {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-18T10:00:00') });
+  const app = new Map();
+  const phone = loadPhone(stored, null, {
+    insertTimelinePin: (pin) => app.set(pin.id, pin),
+    deleteTimelinePin: (id) => app.delete(id),
+    permissions: { query: () => Promise.resolve('granted') }
+  });
+  const settle = async () => {
+    await new Promise((resolve) => { setImmediate(resolve); });
+    phone.wait(0);
+  };
+  return Object.assign(phone, { app, settle });
+}
+
+// The habits and settings that the page gets, decoded.
+function shownBy(userData) {
+  return JSON.parse(decodeURIComponent(userData.habits));
+}
+
 // The storage of a phone that made its last automatic backup on that day.
 function copiedOn(day) {
   const phone = loadPhone();
@@ -796,8 +921,8 @@ function habitRecord(name) {
 // answerExport(records, id) is a watch that sends its habits, copy(name) a saved backup, storage() all of it.
 // After fill() the storage has no room for anything.
 // show() only taps Settings: answer(data, next) is then the watch's answer to the last question
-// (asked: all of them), and wait(ms) runs the timers.
-function loadPhone(stored = {}, loadClay = null) {
+// (asked: all of them), and wait(ms) runs the timers. pebble: more of the Pebble object.
+function loadPhone(stored = {}, loadClay = null, pebble = {}) {
   const store = new Map(Object.entries(stored));
   const listeners = {};
   const sent = [];
@@ -823,6 +948,7 @@ function loadPhone(stored = {}, loadClay = null) {
 
   const globals = {
     Pebble: {
+      ...pebble,
       addEventListener: (type, handler) => { listeners[type] = handler; },
       openURL: (url) => opened.push(url),
       sendAppMessage: (msg, onAck, onNack) => {

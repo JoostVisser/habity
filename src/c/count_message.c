@@ -13,7 +13,10 @@ void count_start(Count count) {
 }
 
 void count_update(Count count) {
-  if (count.done == s_newest.done && count.total == s_newest.total && count.until == s_newest.until) return;
+  if (count.done == s_newest.done && count.total == s_newest.total && count.until == s_newest.until &&
+      count.slots == s_newest.slots) {
+    return;
+  }
   s_newest = count;
   count_send_again();
 }
@@ -45,5 +48,6 @@ static bool send_count(const Count *count) {
   dict_write_int32(message, MESSAGE_KEY_CountDone, count->done);
   dict_write_int32(message, MESSAGE_KEY_CountTotal, count->total);
   dict_write_int32(message, MESSAGE_KEY_CountUntil, (int32_t)count->until);
+  dict_write_int32(message, MESSAGE_KEY_CountSlots, count->slots);
   return app_message_outbox_send() == APP_MSG_OK;
 }

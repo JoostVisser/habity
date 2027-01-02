@@ -24,6 +24,11 @@ test('the count is there as short text, long text and a number with its range', 
   }]);
 });
 
+test('which habits are full, kept for the reminders, is never told', () => {
+  const withSlots = JSON.stringify({ ...JSON.parse(COUNT), slots: 48 });
+  assert.deepEqual(ask(withSlots, FOUR - 1), ask(COUNT, FOUR - 1));
+});
+
 test('the count is valid until 04:00', () => {
   assert.equal(ask(COUNT, FOUR - 1).validUntilMs, FOUR * 1000);
 });
