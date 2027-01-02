@@ -159,6 +159,7 @@ var FIELDS = [
   '#main-form .component-toggle label { position: relative; display: flex; align-items: center;',
   '  justify-content: space-between; min-height: 44px; }',
   '#main-form .component-toggle .label { padding: 0; font-size: 15px; color: #bdbdbd; }',
+  '#main-form .component-toggle + .component-input { margin-top: 2px; }', // the switch's row has room of its own
   '#main-form .component-toggle .input { flex: none; margin: 0; }',
   '#main-form .component-toggle input { position: absolute; display: block; opacity: 0; }',
   '#main-form .component-toggle .graphic { display: block; }',
