@@ -1137,7 +1137,7 @@ test('page: the note says what to do when the reminders can\'t come yet, or not 
   assert.deepEqual(noteOf('granted'), [REMINDER_NOTE, false]);
   assert.deepEqual(noteOf(''), [REMINDER_NOTE, false]); // no answer yet
   assert.deepEqual(noteOf('prompt'), [REMINDER_NOTE +
-    'The Pebble app asks if Habity may use your timeline. Choose Allow, or no reminders come.', false]);
+    'Requires timeline permission. Allow it on the watch after saving.', false]);
   assert.deepEqual(noteOf('denied'), ['Please exit the settings and allow the "Add pins to your timeline" permission.', true]);
   assert.deepEqual(noteOf('unsupported'), ['Update the Pebble app to get reminders.', true]);
 });
@@ -1805,8 +1805,7 @@ test('the page loads nothing from Ko-fi: its address is only in the script, not 
 });
 
 const REMINDER_ROWS = (i) => [`Reminder[${i}]`, `ReminderTime[${i}]`, `ReminderNote${i}`];
-const REMINDER_NOTE = 'Pops up on your watch each day, unless the habit is already done. Open Habity at least once a ' +
-  'week to keep them coming.';
+const REMINDER_NOTE = 'The reminder will be skipped if it\'s done.';
 
 function seenReminder(env, i) {
   return REMINDER_ROWS(i).map((id) => env.isSeen(env.items[id].$element[0]));

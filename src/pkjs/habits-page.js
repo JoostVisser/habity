@@ -23,11 +23,10 @@ function habitsPage() {
     2: 'Press Select once for half, twice for full. Half counts for the streak.'
   };
   var REMINDER_TIME = '20:00';
-  var REMINDER_NOTE = 'Pops up on your watch each day, unless the habit is already done. Open Habity at least ' +
-    'once a week to keep them coming.';
+  var REMINDER_NOTE = 'The reminder will be skipped if it\'s done.';
   // By what the phone says of the timeline (reminders.js, state), each a list of lines. For the others the note alone.
   var REMINDER_NOTES = {
-    prompt: [REMINDER_NOTE, 'The Pebble app asks if Habity may use your timeline. Choose Allow, or no reminders come.'],
+    prompt: [REMINDER_NOTE, 'Requires timeline permission. Allow it on the watch after saving.'],
     denied: ['Please exit the settings and allow the "Add pins to your timeline" permission.'],
     unsupported: ['Update the Pebble app to get reminders.']
   };
