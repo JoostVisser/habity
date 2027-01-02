@@ -504,12 +504,11 @@ test('the count is asked for at the start, and again when that isn\'t delivered'
   assert.equal(phone.countAsks.length, 3);
 });
 
-test('a count is stored for the complication, which is told, also in the middle of a backup', () => {
+test('a count is stored for the complication, also in the middle of a backup', () => {
   const phone = loadPhone();
   phone.show();
   phone.receive({ [messageKeys.CountDone]: 2, [messageKeys.CountTotal]: 6, [messageKeys.CountUntil]: 1797645600 });
   assert.deepEqual(JSON.parse(phone.storage()['habity-count']), { done: 2, total: 6, until: 1797645600 });
-  assert.deepEqual(phone.refreshed, ['habits/today']);
   phone.receive({ CountDone: 3, CountTotal: 6, CountUntil: 1797645600 }); // some phone apps give the names
   assert.equal(JSON.parse(phone.storage()['habity-count']).done, 3);
   phone.answer(headOf(SIX));
@@ -799,7 +798,6 @@ function loadPhone(stored = {}, loadClay = null) {
   const sent = [];
   const asked = [];
   const countAsks = []; // what each does when it isn't delivered
-  const refreshed = [];
   const opened = [];
   let timers = [];
   let time = 0;
@@ -821,7 +819,6 @@ function loadPhone(stored = {}, loadClay = null) {
   const globals = {
     Pebble: {
       addEventListener: (type, handler) => { listeners[type] = handler; },
-      refreshSources: (sources) => refreshed.push(...sources),
       openURL: (url) => opened.push(url),
       sendAppMessage: (msg, onAck, onNack) => {
         if (messageKeys.CountAsk in msg) return countAsks.push(onNack);
@@ -916,7 +913,6 @@ function loadPhone(stored = {}, loadClay = null) {
     sent,
     asked,
     countAsks,
-    refreshed,
     receive: (payload) => listeners.appmessage({ payload }),
     show,
     answer,

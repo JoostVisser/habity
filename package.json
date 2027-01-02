@@ -55,7 +55,7 @@
         {
           "category": "habits",
           "items": [
-            "today"
+            "progress_today"
           ],
           "properties": {
             "name": [

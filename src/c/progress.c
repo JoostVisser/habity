@@ -2,7 +2,6 @@
 
 #include <stdio.h>
 
-
 Buzz buzz_for_level(int level, int max_level, bool saved) {
   if (!saved) return BUZZ_NOT_SAVED;
   if (level == 0) return BUZZ_NONE;

@@ -436,10 +436,14 @@ void wait_ms(uint32_t ms) {
 }
 
 void set_clock(int32_t date, int hour, int minute, int second) {
-  int64_t local = (int64_t)date * DAY_S + hour * 3600 + minute * 60 + second;
-  s_clock_ms = (local - UTC_OFFSET_S) * 1000;
+  move_clock(date, hour, minute, second);
   tick();
   draw();
+}
+
+void move_clock(int32_t date, int hour, int minute, int second) {
+  int64_t local = (int64_t)date * DAY_S + hour * 3600 + minute * 60 + second;
+  s_clock_ms = (local - UTC_OFFSET_S) * 1000;
 }
 
 static void tick(void) {

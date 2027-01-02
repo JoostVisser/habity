@@ -17,6 +17,8 @@ Get it from the [Pebble store](https://apps.repebble.com/0fbe21dc02cb44948c76b9e
   to start. Inspired by [CGP Grey's Theme Journal](https://youtu.be/fSwpe8r50_o?t=95).
 - **Month view.** Look back at your months, and fill in a day you forgot.
 - **Export and import** your habit data as text, in case you move phones or watches.
+- **Today's count on your watchface**, such as 2/6, if the watchface supports complications. In the Pebble app, go to
+  Settings → Plugins → Complications and pick **Habits: progress today**.
 - Supports **touch controls**.
 - Works locally **without a phone** after setup.
 
@@ -77,8 +79,8 @@ made with AI are welcome too, under the same rule.
 
 ## Privacy
 
-Habity itself sends nothing over the internet. The details, also about the Pebble app, are in the
-[privacy policy](PRIVACY.md).
+Habity itself sends nothing over the internet. Other Pebble apps can read today's count, but not your habits' names
+or days. The details, also about the Pebble app, are in the [privacy policy](PRIVACY.md).
 
 ## Support
 

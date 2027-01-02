@@ -43,6 +43,8 @@ void regain_focus(void);
 
 // Jumps to a time on a calendar day (a day number). Timers don't notice.
 void set_clock(int32_t date, int hour, int minute, int second);
+// The same, before the app gets the minute's tick.
+void move_clock(int32_t date, int hour, int minute, int second);
 
 // A message from the phone, field by field.
 void add_text(uint32_t key, const char *text);

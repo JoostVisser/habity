@@ -14,6 +14,8 @@ A habit tracker for the Pebble Round 2 (`gabbro`) and the Pebble Time 2 (`emery`
   default; an older app says to update.
 - A stored value keeps its meaning. A new colour goes at the end of `PALETTE`, on the watch and in
   `settings.js`: a habit is stored with its colour's place in it. It is a new value in the backup's text too.
+- The complication's category, item, properties and `instanceId` (`package.json`, `src/plugin/index.js`) never change:
+  watchfaces and users' choices refer to them.
 - The app's UUID never changes: a new one starts without the user's habits. A build that deletes habits (demo
   habits) always has the demo app's UUID and name, set in the `wscript`.
 - A message about a failure says what to do next.

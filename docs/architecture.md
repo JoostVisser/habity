@@ -147,6 +147,10 @@ the backup wasn't there in time.
 | `ListDays` | 10159 | int | 0 last 7 days, 1 this week |
 | `TextSize` | 10160 | int | 0 auto, 1 smaller, 2 regular, 3 larger |
 | `Order` | 10161 | bytes | the slot at each place in the list: 10 B, 0 to 9 once each |
+| `CountAsk` | 10162 | int | 1: the phone asks for [today's count](#todays-count-on-watchfaces) |
+| `CountDone` | 10163 | int | from the watch: the habits that are full today |
+| `CountTotal` | 10164 | int | from the watch: all habits, or 0 when there is nothing to show |
+| `CountUntil` | 10165 | int | from the watch: the next 04:00, in s since 1970 |
 
 A field with a value per slot has 16 numbers set aside, and slot i has the field's first number
 plus i, so the slots can grow without moving a key. From here on the numbers are append-only: one
@@ -162,7 +166,8 @@ key a 7-byte header and its value. Ten names of 48 bytes plus the terminating ze
 
 ### On the watch
 
-- A message without `Format` = 1 is ignored.
+- A message without `Format` = 1 is ignored, except a question for a [backup](#messages) (`BackupStep`) or for
+  [today's count](#todays-count-on-watchfaces) (`CountAsk`).
 - A habit is its slot:
   - A changed name, colour or steps keeps that slot's history. The steps can change both ways without
     changing a day: a done day is stored as a full one, whatever the steps (see [Storage](#storage)).
@@ -186,7 +191,8 @@ key a 7-byte header and its value. Ten names of 48 bytes plus the terminating ze
 ### The phone's retry
 
 What the phone keeps for the app is under `habity-…` in its localStorage: a Save or a restore that waits, why
-a restore failed until a page has told it (`habity-import-failed`), and the saved backups.
+a restore failed until a page has told it (`habity-import-failed`), the saved backups, and today's count
+(`habity-count`).
 
 The phone keeps the message in its localStorage (`habity-pending`) from the save until the
 watch acknowledges it, and tries to send it up to 3 times, 1 s apart. A message still there
@@ -1017,6 +1023,40 @@ Known limits:
 - After a crash or a forced stop, the old text stays until the next normal close.
 - When the firmware removes the app from its cache, the text goes with it, until the next close.
 
+### Today's count on watchfaces
+
+Watchfaces that support complications can show today's count, "2/6". The Pebble app calls it "Habits: progress
+today". Its names never change, and every app may read it: [0018](decisions/0018-todays-count-is-open.md).
+
+1. **The watch** (`count_message`) sends how many habits are full today, of how many, and the next 04:00. It counts
+   as the app menu does. It sends this when the phone asks, and by itself after each change of one of the three: a
+   press, a Save, a restore, the new day at 04:00.
+2. **The phone** (`src/pkjs/count.js`) asks each time the app starts, up to 3 times, 1 s apart, while that isn't
+   delivered. It stores each count it gets under `habity-count` in its localStorage.
+3. **The plugin script** (`src/plugin/index.js`) answers from there. The Pebble app runs it by itself for each
+   request, also when Habity is closed. It asks when a watchface starts, as on closing Habity, and every 5 minutes.
+
+The reading `habits/progress_today` has the property `name`, "Habits", and the property `done`: "2/6", "2 of 6
+habits", and 2 on a scale of 0 to 6. It is valid until that 04:00 (`validUntilMs`). From then on the script answers
+0 of the same total, without an end, until the watch sends another count.
+
+There is no reading before the first count, without habits, or when something isn't saved: the watch then sends a
+total of 0. When a later try saves it after all, also the one for a [backup](#messages), the count goes again.
+
+The watch's outbox holds one message. A backup's answer goes first, as the phone waits for it, and then the newest
+count. A count that isn't delivered goes again at the next minute, change, question or other delivered message, not at
+once: with the phone out of reach that would go on without end.
+
+Known limits:
+
+- Nothing can be sent once the app is closed. A mark made just before closing can be missed, above all a quick second
+  one while the first is still on its way, and so are marks made while the phone is out of reach. The count is right
+  again when Habity is next opened with the phone connected.
+- When the storage can't be read at the start, AppMessage stays closed. The old count then stays until 04:00, and
+  is 0 after it.
+- The change to 0 at 04:00 can show up to 5 minutes late.
+- After a time zone change, the count goes back to 0 at 04:00 of the old zone, until the app is opened.
+
 ## Layout
 
 "Pure" modules don't use the Pebble SDK, so their tests run on the computer. The whole app,
@@ -1048,6 +1088,7 @@ shown and felt. Drawing isn't part of that.
 | `settings_message` | Reads a settings message | no |
 | `backup` | The answer to the phone's question for a backup (see [Backup](#backup)) | yes |
 | `backup_message` | Reads that question and sends the answer | no |
+| `count_message` | Sends today's count to the phone (see [Today's count](#todays-count-on-watchfaces)) | no |
 | `storage_error` | The fixed screen when the storage can't be read | no |
 | `stopwatch` | Milliseconds since a press, for the tween | yes |
 | `moment` | A stopwatch on the watch's own clock | no |
@@ -1080,6 +1121,8 @@ src/pkjs/backup-records.js     Turns the watch's records into habits and days, a
 src/pkjs/backup-text.js        Writes and reads the backup's text
 src/pkjs/backup-copies.js      The backups that the phone keeps by itself
 src/pkjs/restore.js            Puts a backup back, also when the app closes halfway
+src/pkjs/count.js              Asks the watch for today's count and stores it
+src/plugin/index.js            Answers watchfaces with that count; run by the Pebble app, apart from src/pkjs
 docs/images/                   The README's pictures
 demo/                          Demo habits, only in a build with HABITY_DEMO_DAYS
 resources/fonts/               The title font, its licence and source (README.md)

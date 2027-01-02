@@ -3,13 +3,17 @@
 var COUNT_KEY = 'habity-count';
 
 Pebble.registerSourceHandler(function (request, respond) {
-  console.log('Count: asked for ' + request.category + '/' + request.item);
-  if (request.category !== 'habits' || request.item !== 'today') return respond.error('PLUGIN_UNAVAILABLE');
-  var count = storedCount();
-  var instances = count && count.total > 0 ? [reading(doneNow(count), count.total)] : [];
-  console.log('Count: answered ' + JSON.stringify(instances));
-  respond.data({ instances: instances });
+  if (request.category !== 'habits' || request.item !== 'progress_today') return respond.error('PLUGIN_UNAVAILABLE');
+  respond.data(answer(storedCount(), Date.now()));
 });
+
+// From 04:00 on, nothing is done until the watch says so, however long that takes.
+function answer(count, now) {
+  if (!count || !(count.total > 0)) return { instances: [] };
+  var untilMs = count.until * 1000;
+  if (now >= untilMs) return { instances: [reading(0, count.total)] };
+  return { instances: [reading(count.done, count.total)], validUntilMs: untilMs };
+}
 
 // Or null: the watch hasn't sent one yet.
 function storedCount() {
@@ -18,11 +22,6 @@ function storedCount() {
   } catch (e) {
     return null;
   }
-}
-
-// From 04:00 on, nothing is done until the watch says so.
-function doneNow(count) {
-  return Date.now() < count.until * 1000 ? count.done : 0;
 }
 
 function reading(done, total) {

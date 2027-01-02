@@ -423,6 +423,7 @@ static bool answer_backup(DictionaryIterator *message) {
   BackupEvent event = backup_answer(&request, &s_state.store, s_state.today, &s_answer);
   s_answer_waits = !backup_send(&s_answer);
   if (event == BACKUP_RESTORED) show_restored();
+  update_count(); // other habits, or a read that saved after all what wasn't
   if (event == BACKUP_NOT_RESTORED) show_notice("Not restored, try again");
   wait_for_next();
   return true;
@@ -438,7 +439,6 @@ static void on_message_sent(DictionaryIterator *message, void *context) {
 // A count that didn't arrive waits for the next minute or change: at once, it would go on without end
 // while the phone is away.
 static void on_message_failed(DictionaryIterator *message, AppMessageResult reason, void *context) {
-  APP_LOG(APP_LOG_LEVEL_WARNING, "HZ1 message not delivered code=%d", (int)reason);
   count_outbox_done(false);
   send_waiting_answer();
 }
@@ -483,7 +483,6 @@ static void show_restored(void) {
   if (!load_store()) show_notice("Close and reopen the app");
   set_buttons();
   rebuild();
-  update_count();
   hz_store(persist_bytes(&s_state.store));
 }
 

@@ -32,7 +32,6 @@ void count_send_waiting(void) {
   if (!s_waits || !send_count(&s_newest)) return;
   s_waits = false;
   s_on_its_way = true;
-  APP_LOG(APP_LOG_LEVEL_INFO, "HZ1 count sent done=%d total=%d", s_newest.done, s_newest.total);
 }
 
 void count_outbox_done(bool delivered) {

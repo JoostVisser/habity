@@ -52,7 +52,6 @@ var count = createCount({
   schedule: schedule,
   storage: localStorage,
   keys: keys,
-  refresh: refreshComplication,
   log: function (text) { console.log(text); }
 });
 
@@ -93,13 +92,6 @@ function backUpSoon() {
 Pebble.addEventListener('appmessage', function (e) {
   if (!count.received(e.payload)) link.received(e.payload);
 });
-
-// Watchfaces that show the count read it again now, where the phone app has this call for an app's own code.
-function refreshComplication(source) {
-  var isThere = typeof Pebble.refreshSources === 'function';
-  console.log('Count: refreshSources ' + (isThere ? 'called' : 'not there'));
-  if (isThere) Pebble.refreshSources([source]);
-}
 
 // The page can't get anything once it is open, so the backup is made first. Of two taps on
 // Settings only the last one opens a page.
