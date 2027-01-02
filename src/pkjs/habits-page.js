@@ -28,8 +28,7 @@ function habitsPage() {
   // By what the phone says of the timeline (reminders.js, state), each a list of lines. For the others the note alone.
   var REMINDER_NOTES = {
     prompt: [REMINDER_NOTE, 'The Pebble app asks if Habity may use your timeline. Choose Allow, or no reminders come.'],
-    denied: ['Reminders can\'t come: Habity may not use your timeline. In the Pebble app, open Habity\'s page and ' +
-      'allow Timeline under Permissions.'],
+    denied: ['Please exit the settings and allow the "Add pins to your timeline" permission.'],
     unsupported: ['Update the Pebble app to get reminders.']
   };
   // The most habits that are whole on the watch's screen at once (metrics.c), below the dots or without a header.

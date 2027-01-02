@@ -1138,8 +1138,7 @@ test('page: the note says what to do when the reminders can\'t come yet, or not 
   assert.deepEqual(noteOf(''), [REMINDER_NOTE, false]); // no answer yet
   assert.deepEqual(noteOf('prompt'), [REMINDER_NOTE +
     'The Pebble app asks if Habity may use your timeline. Choose Allow, or no reminders come.', false]);
-  assert.deepEqual(noteOf('denied'), ['Reminders can\'t come: Habity may not use your timeline. In the Pebble app, ' +
-    'open Habity\'s page and allow Timeline under Permissions.', true]);
+  assert.deepEqual(noteOf('denied'), ['Please exit the settings and allow the "Add pins to your timeline" permission.', true]);
   assert.deepEqual(noteOf('unsupported'), ['Update the Pebble app to get reminders.', true]);
 });
 
