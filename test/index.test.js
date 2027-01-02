@@ -493,14 +493,19 @@ test('a second page that still waits for its backup doesn\'t stop a restore', ()
   assert.equal(phone.steps().at(-1), 4);
 });
 
-test('the count is asked for at the start, and again when that isn\'t delivered', () => {
+test('the count is asked for at the start, and again 1 s later when that isn\'t delivered, three times in all', () => {
   const phone = loadPhone();
   phone.ready();
   assert.equal(phone.countAsks.length, 1);
-  for (let i = 0; i < 5; i++) {
+  for (const asks of [2, 3]) {
     phone.countAsks.at(-1)();
-    phone.wait(1000);
+    phone.wait(999);
+    assert.equal(phone.countAsks.length, asks - 1);
+    phone.wait(1);
+    assert.equal(phone.countAsks.length, asks);
   }
+  phone.countAsks.at(-1)();
+  phone.wait(60000);
   assert.equal(phone.countAsks.length, 3);
 });
 
