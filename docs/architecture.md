@@ -22,6 +22,9 @@ The page has two tabs, **Habits** and **Settings**, and one bar with **Save** be
 - Name: at most 24 characters.
 - Colour: one of the eight hue names of [0008](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/0008-colors-are-hue-names.md), as dots.
 - "A day can be": "Done" (max level 1) or "Half or fully done" (max level 2).
+- "Reminder": a switch, off for a new habit. Only when it is on there is a time, 20:00 to start with, and a line that
+  says what to expect, or what to do when the reminders can't come (see [Reminders](#reminders)). An emptied time is
+  20:00 again when the field is left, and at Save.
 
 **Settings** has the settings of the watch, then "Make a backup", "Saved backups" and "Restore a
 backup" as closed rows (see [Backup](#backup)). **Header** chooses what stands above the list on the watch: "Dots" (the default)
@@ -83,11 +86,11 @@ Underneath are ten fixed slots, shown in the list's order; the page hides the em
 - **Every habit needs a name.** With a nameless one Save sends nothing: the page opens that habit and asks
   for its name. Only Remove removes a habit.
 
-The Save bar says "No changes" or "Unsaved changes", and a dot marks the tab that has them. The page compares
-what it shows now with what it showed when it opened, so a change that is undone is no change, as when a habit
-is moved and put back, nor is a space around a name. Save works without changes too: it sends everything again.
-With unsaved changes the backup row says that they aren't in it, and the restore row, once a text is checked,
-that they will be lost.
+The Save bar says "No changes" or "Unsaved changes", and a dot marks the tab that has them. The page compares what it
+shows now with what it showed when it opened, so a change that is undone is no change, as when a habit is moved and
+put back, nor is a space around a name, nor the time of a reminder that is off. Save works without changes too: it
+sends everything again. With unsaved changes the backup row says that they aren't in it, and the restore row, once a
+text is checked, that they will be lost.
 
 Save doesn't put a backup back; only the restore row's own button does. What the check found is in a live
 region of the row, so a screen reader says it. That text and the bar's are written only when they change, as
@@ -110,7 +113,7 @@ habit that was removed on the page, and for a slot that the watch has in use wit
 finishes a removal that failed. Free slots, and habits that can't be read, are left out: the page puts a mark
 (`LEAVE_OUT`) in place of their name, so this also holds when the phone's script started again meanwhile. A name
 is cut on the phone to 24 characters and 48 UTF-8 bytes, at a character boundary, so the page and the watch show
-the same name.
+the same name. A habit's reminder isn't in that message: it stays on the phone.
 
 "Make a backup" holds the text of the [backup](#backup) and a button that copies it, and "Restore a backup"
 a field to [put one back](#putting-a-backup-back). "Saved backups" between them lists the
@@ -151,6 +154,7 @@ the backup wasn't there in time.
 | `CountDone` | 10163 | int | from the watch: the habits that are full today |
 | `CountTotal` | 10164 | int | from the watch: all habits, or 0 when there is nothing to show |
 | `CountUntil` | 10165 | int | from the watch: the next 04:00, in s since 1970 |
+| `CountSlots` | 10166 | int | from the watch: the habits that are full today, a bit per slot |
 
 A field with a value per slot has 16 numbers set aside, and slot i has the field's first number
 plus i, so the slots can grow without moving a key. From here on the numbers are append-only: one
@@ -191,8 +195,8 @@ key a 7-byte header and its value. Ten names of 48 bytes plus the terminating ze
 ### The phone's retry
 
 What the phone keeps for the app is under `habity-…` in its localStorage: a Save or a restore that waits, why
-a restore failed until a page has told it (`habity-import-failed`), the saved backups, and today's count
-(`habity-count`).
+a restore failed until a page has told it (`habity-import-failed`), the saved backups, today's count
+(`habity-count`), and the reminders (`habity-reminders`).
 
 The phone keeps the message in its localStorage (`habity-pending`) from the save until the
 watch acknowledges it, and tries to send it up to 3 times, 1 s apart. A message still there
@@ -464,10 +468,11 @@ isn't cut off. Without a lost message it takes seconds. If every message gets th
 five years up to 159 s. So only a large restore over a very bad connection, cut off after those 2 minutes, is
 dropped even when the app opens again at once.
 
-Once it has arrived the phone drops a save that still waits, makes a [backup](#saved-backups) due, and removes the
-text. Each step can be done again, so a stop halfway ends the same. A grey habit gets its slot's own colour on the
-page, which has no grey, and a next Save sends that. A save waits as long as the text is there, and is sent after all when
-the restore failed. A page opened meanwhile says only that a backup is being restored.
+Once it has arrived the phone drops a save that still waits, lets each [reminder](#reminders) follow its habit's name,
+makes a [backup](#saved-backups) due, and removes the text. Each step can be done again, so a stop halfway ends the
+same. A grey habit gets its slot's own colour on the page, which has no grey, and a next Save sends that. A save waits
+as long as the text is there, and is sent after all when the restore failed. A page opened meanwhile says only that a
+backup is being restored.
 
 ## Measuring frames
 
@@ -1028,11 +1033,12 @@ Known limits:
 Watchfaces that support complications can show today's count, "2/6". The Pebble app calls it "Habits: progress
 today". Its names never change, and every app may read it: [0018](decisions/0018-todays-count-is-open.md).
 
-1. **The watch** (`count_message`) sends how many habits are full today, of how many, and the next 04:00. It counts
-   as the app menu does. It sends this when the phone asks, and by itself after each change of one of the three: a
+1. **The watch** (`count_message`) sends how many habits are full today, of how many, which ones, and the next 04:00.
+   It counts as the app menu does. It sends this when the phone asks, and by itself after each change of one of these: a
    press, a Save, a restore, the new day at 04:00.
 2. **The phone** (`src/pkjs/count.js`) asks each time the app starts, up to 3 times, 1 s apart, while that isn't
-   delivered. It stores each count it gets under `habity-count` in its localStorage.
+   delivered. It stores each count it gets under `habity-count` in its localStorage, and then looks at the
+   [reminders](#reminders), the only thing that uses which habits are full.
 3. **The plugin script** (`src/plugin/index.js`) answers from there. The Pebble app runs it by itself for each
    request, also when Habity is closed. It asks when a watchface starts, as on closing Habity, and every 5 minutes.
 
@@ -1056,6 +1062,45 @@ Known limits:
   is 0 after it.
 - The change to 0 at 04:00 can show up to 5 minutes late.
 - After a time zone change, the count goes back to 0 at 04:00 of the old zone, until the app is opened.
+
+### Reminders
+
+A habit can have a reminder: each day at the chosen time its name pops up on the watch, with "Habit reminder" below
+it, unless the habit is already done. The phone makes them, not the watch:
+[0019](decisions/0019-reminders-are-kept-on-the-phone.md).
+
+- **A pin a day.** For each reminder `src/pkjs/reminders.js` gives the Pebble app a pin on the watch's timeline, for
+  today and each of the next 7 days. The Pebble app keeps them and sends each to the watch from 5 days before its time
+  (read in its public source), also while Habity is closed.
+- **What it keeps** is under `habity-reminders`: what was chosen (slot, name and time) and the pins that it added.
+  Each look compares the pins that should be there with that list, and adds or deletes only the difference. So a pin
+  that the user removed on the watch stays away.
+- **When it looks:** as the app starts, after Save, after a restore, when the settings are opened, and when a count
+  comes in. Deleting goes at once: Habity can be closed the next moment, and then nothing that waits runs any more.
+  Adding goes a day at a time, the nearest first, as each pin holds up the phone's script for about 30 ms. What a stop
+  halfway leaves is done at the next start.
+- **Times** are the phone's own, by the calendar, so they stay right when the clock changes. A pin whose time has passed
+  is never added, as the watch would show it at once, nor deleted: it is the timeline's past.
+- **Done** is full, as in today's count; half done isn't. It holds until the next 04:00, so a reminder at 03:00 still
+  belongs to the day before. A habit that is cleared again gets its reminder back, if its time is still to come.
+- **Which habit:** a slot with a name. With another name in that slot, as on a second watch, the page shows the reminder
+  as off. After a restore a reminder follows its habit's name, in its own slot if it can; the others go.
+- **The Pebble app asks the user first,** at the first pin (`usesPermissions` in `package.json`). Without an answer it
+  drops that pin without an error, so Habity looks for an answer every 5 s, for 2 minutes, and again at each start. When
+  the user refuses, nothing is added and the pins still to come are deleted. An app from before it asked adds them
+  without a question, and with one that has no pins at all the page says to update it.
+
+Known limits:
+
+- Without opening Habity the reminders stop after a week. In another time zone they keep the old one's time until then.
+- The watch has those of the next 5 days at most while the phone is away.
+- A mark that the phone doesn't get doesn't stop that day's reminder: one made just before closing, or with the phone
+  away.
+- "Done" goes by slot: with two watches, a habit that is full on one also holds back today's reminder of another habit in
+  that slot.
+- Each reminder is on the watch's timeline too. An app can't hide it there.
+- They aren't in a backup, so a new phone starts without them.
+- The page shows what the Pebble app last said: one opened within 5 s of the user's answer can still show the old one.
 
 ## Layout
 
@@ -1122,6 +1167,7 @@ src/pkjs/backup-text.js        Writes and reads the backup's text
 src/pkjs/backup-copies.js      The backups that the phone keeps by itself
 src/pkjs/restore.js            Puts a backup back, also when the app closes halfway
 src/pkjs/count.js              Asks the watch for today's count and stores it
+src/pkjs/reminders.js          Keeps each habit's reminder, and its pins on the watch's timeline
 src/plugin/index.js            Answers watchfaces with that count; run by the Pebble app, apart from src/pkjs
 docs/images/                   The README's pictures
 demo/                          Demo habits, only in a build with HABITY_DEMO_DAYS

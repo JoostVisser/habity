@@ -12,10 +12,11 @@ rejected. They stay short and are not rewritten once accepted.
 - [0016](0016-touch-from-raw-events.md): The watch app reads raw touch events, not the firmware's touch navigation or recognizers. Accepted.
 - [0017](0017-the-order-beside-the-slots.md): The order of the habits is stored beside their slots, and the backup's text has them in that order. Accepted.
 - [0018](0018-todays-count-is-open.md): Today's count is open to other Pebble apps, under names that never change. Accepted.
+- [0019](0019-reminders-are-kept-on-the-phone.md): Reminders are timeline pins that the phone makes a week ahead, and the choice is stored on the phone only. Accepted.
 
 Habity started in [habit-tracker](https://github.com/JoostVisser/habit-tracker), which holds the
 [other numbers](https://github.com/JoostVisser/habit-tracker/blob/main/docs/decisions/README.md).
-The next one here is 0019.
+The next one here is 0020.
 
 ## When to write one
 
