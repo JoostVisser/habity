@@ -43,6 +43,8 @@ void regain_focus(void);
 
 // Jumps to a time on a calendar day (a day number). Timers don't notice.
 void set_clock(int32_t date, int hour, int minute, int second);
+// The same, before the app gets the minute's tick.
+void move_clock(int32_t date, int hour, int minute, int second);
 
 // A message from the phone, field by field.
 void add_text(uint32_t key, const char *text);
@@ -53,7 +55,7 @@ void add_field(uint32_t key, TupleType type, const void *value, size_t length);
 int message_size(void);
 void send_message(void);
 
-// What the app sent to the phone.
+// What the app sent to the phone, other than counts.
 typedef struct {
   int count; // since the start
   int size;  // of the last one, in bytes
@@ -62,6 +64,18 @@ typedef struct {
 extern Sent sent;
 // A field of the last one, or NULL.
 const Tuple *sent_field(uint32_t key);
+
+// The counts it sent.
+typedef struct {
+  int count; // since the start
+  int done;  // of the last one, as the next two
+  int total;
+  time_t until;
+  int answers; // sent.count before it
+} Counted;
+extern Counted counted;
+// The last message, of either kind, has arrived or not: the outbox is free again.
+void outbox_done(bool delivered);
 
 typedef enum { NOTHING, LIST, OPENING, MONTH, STORAGE_ERROR } View; // OPENING: closing too
 

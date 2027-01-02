@@ -18,17 +18,19 @@ bool backup_read(DictionaryIterator *message, BackupRequest *request) {
   return true;
 }
 
-void backup_send(const BackupAnswer *answer) {
+bool backup_send(const BackupAnswer *answer) {
   DictionaryIterator *message;
   AppMessageResult result = app_message_outbox_begin(&message);
+  if (result == APP_MSG_BUSY) return false;
   if (result != APP_MSG_OK) {
     log_error(result);
-    return;
+    return true;
   }
   DictionaryResult written = write_answer(message, answer);
   if (written != DICT_OK) log_error(written);
   result = app_message_outbox_send();
   if (result != APP_MSG_OK) log_error(result);
+  return true;
 }
 
 static DictionaryResult write_answer(DictionaryIterator *message, const BackupAnswer *answer) {

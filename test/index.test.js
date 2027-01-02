@@ -493,6 +493,34 @@ test('a second page that still waits for its backup doesn\'t stop a restore', ()
   assert.equal(phone.steps().at(-1), 4);
 });
 
+test('the count is asked for at the start, and again 1 s later when that isn\'t delivered, three times in all', () => {
+  const phone = loadPhone();
+  phone.ready();
+  assert.equal(phone.countAsks.length, 1);
+  for (const asks of [2, 3]) {
+    phone.countAsks.at(-1)();
+    phone.wait(999);
+    assert.equal(phone.countAsks.length, asks - 1);
+    phone.wait(1);
+    assert.equal(phone.countAsks.length, asks);
+  }
+  phone.countAsks.at(-1)();
+  phone.wait(60000);
+  assert.equal(phone.countAsks.length, 3);
+});
+
+test('a count is stored for the complication, also in the middle of a backup', () => {
+  const phone = loadPhone();
+  phone.show();
+  phone.receive({ [messageKeys.CountDone]: 2, [messageKeys.CountTotal]: 6, [messageKeys.CountUntil]: 1797645600 });
+  assert.deepEqual(JSON.parse(phone.storage()['habity-count']), { done: 2, total: 6, until: 1797645600 });
+  phone.receive({ CountDone: 3, CountTotal: 6, CountUntil: 1797645600 }); // some phone apps give the names
+  assert.equal(JSON.parse(phone.storage()['habity-count']).done, 3);
+  phone.answer(headOf(SIX));
+  phone.wait(6000);
+  assert.equal(phone.opened(), 1);
+});
+
 test('1 s after the app starts, a backup is made and kept, once a day', () => {
   const phone = loadPhone();
   phone.ready();
@@ -774,6 +802,7 @@ function loadPhone(stored = {}, loadClay = null) {
   const listeners = {};
   const sent = [];
   const asked = [];
+  const countAsks = []; // what each does when it isn't delivered
   const opened = [];
   let timers = [];
   let time = 0;
@@ -797,6 +826,7 @@ function loadPhone(stored = {}, loadClay = null) {
       addEventListener: (type, handler) => { listeners[type] = handler; },
       openURL: (url) => opened.push(url),
       sendAppMessage: (msg, onAck, onNack) => {
+        if (messageKeys.CountAsk in msg) return countAsks.push(onNack);
         (messageKeys.BackupStep in msg ? asked : sent).push(msg);
         nackLast = onNack;
         if (!(messageKeys.BackupStep in msg)) ackSave = onAck;
@@ -887,6 +917,8 @@ function loadPhone(stored = {}, loadClay = null) {
   return {
     sent,
     asked,
+    countAsks,
+    receive: (payload) => listeners.appmessage({ payload }),
     show,
     answer,
     refuse,
