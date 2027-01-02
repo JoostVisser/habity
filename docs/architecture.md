@@ -1085,7 +1085,9 @@ it, unless the habit is already done. The phone makes them, not the watch:
   belongs to the day before. A habit that is cleared again gets its reminder back, if its time is still to come.
 - **Which habit:** a slot with a name. With another name in that slot, as on a second watch, the page shows the reminder
   as off. A Save removes the reminder of a slot that the watch has nothing in, as after a reset; that of a habit that
-  can't be read stays. After a restore a reminder follows its habit's name, in its own slot if it can; the others go.
+  can't be read stays. When the phone's script started again while the page was open, it can't tell the two apart, and
+  both stay until the next Save. After a restore a reminder follows its habit's name, in its own slot if it can; the
+  others go.
 - **The Pebble app asks the user first,** at the first pin (`usesPermissions` in `package.json`). Without an answer it
   drops that pin without an error, so Habity looks for an answer every 5 s, for 2 minutes, and again at each start;
   another Save makes it ask again. When the user refuses, nothing is added and the pins still to come are deleted. An
