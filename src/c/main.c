@@ -458,7 +458,9 @@ static bool today_count(Count *count) {
   count->until = clock_to_timestamp(TODAY, ROLLOVER_HOUR, 0);
   if (local_habit_day() != s_state.today) return false;
   count->done = full_habits(&s_state.overview);
-  count->total = persist_all_saved() ? s_state.overview.count : 0;
+  bool saved = persist_all_saved();
+  count->total = saved ? s_state.overview.count : 0;
+  count->slots = saved ? full_slots(&s_state.overview) : 0;
   return true;
 }
 

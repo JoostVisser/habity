@@ -7,6 +7,7 @@ typedef struct {
   int done;     // the full habits
   int total;    // 0: nothing to show
   time_t until; // the next 04:00, when `done` is 0 again
+  uint16_t slots; // the full habits, a bit for each slot
 } Count;
 
 // At the start, before the phone asks: sends nothing, and after it only another count goes by itself.

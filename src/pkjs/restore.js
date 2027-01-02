@@ -12,7 +12,7 @@ var KEEP_MS = 120000; // an older one would replace days that the user has set s
 var ID_MAX = 2147483647;
 
 // storage: localStorage. link: backup-link.js. sender: settings.js, createSender. now(): the time, a Date.
-// makeBackupDue(): backup-copies.js, makeDue. settled(): called when a restore has ended, well or not, and
+// makeBackupDue(): backup-copies.js, makeDue. restored(habits): reminders.js. settled(): called when a restore has ended, well or not, and
 // nothing of it is left to do here.
 function createRestore(deps) {
   var busy = false; // waiting for the watch
@@ -39,7 +39,7 @@ function createRestore(deps) {
       busy = false;
       if (error) return;
       var age = deps.now().getTime() - stored.time;
-      if (head.id === stored.id) arrived();
+      if (head.id === stored.id) arrived(stored.backup);
       else if (age >= 0 && age < KEEP_MS) send(stored.id, stored.backup);
       else failed(stored.id, LATE);
     });
@@ -49,16 +49,17 @@ function createRestore(deps) {
     busy = true;
     deps.link.importAll(id, backup, function (error) {
       busy = false;
-      if (!error) arrived();
+      if (!error) arrived(backup);
       else if (error !== NO_ANSWER) failed(id, REFUSED);
     });
   }
 
   // Each step can be done again: when the app stops halfway, the next start does them all. So what tells
   // it to goes last.
-  function arrived() {
+  function arrived(backup) {
     deps.storage.removeItem(FAILED_KEY);
     deps.sender.dropPending();
+    deps.restored(backup.habits);
     deps.makeBackupDue();
     deps.storage.removeItem(IMPORT_KEY);
     deps.settled();

@@ -186,6 +186,7 @@ enum {
   MESSAGE_KEY_CountDone = 10163,
   MESSAGE_KEY_CountTotal = 10164,
   MESSAGE_KEY_CountUntil = 10165,
+  MESSAGE_KEY_CountSlots = 10166,
 };
 
 typedef enum {

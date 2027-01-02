@@ -1,6 +1,7 @@
 // Phone-side wiring: the Clay settings page and its message to the watch.
 // The logic is in settings.js, clay-config.js, habits-page.js, page-frame.js, backup-link.js,
-// backup-text.js, backup-copies.js, restore.js and count.js; the page's look is in page-style.js.
+// backup-text.js, backup-copies.js, restore.js, count.js and reminders.js; the page's look is in
+// page-style.js.
 var Clay = require('@rebble/clay');
 var keys = require('message_keys');
 var settings = require('./settings');
@@ -14,6 +15,7 @@ var createLink = require('./backup-link').createLink;
 var NO_ANSWER = require('./backup-link').NO_ANSWER;
 var createCopies = require('./backup-copies').createCopies;
 var createCount = require('./count').createCount;
+var createReminders = require('./reminders').createReminders;
 var createRestore = require('./restore').createRestore;
 
 var PAGE_WAIT_MS = 6000; // the phone app gives up on a page that isn't there within 10 s
@@ -38,25 +40,41 @@ var link = createLink({
 
 var copies = createCopies({ storage: localStorage, now: now });
 
+var count = createCount({
+  send: send,
+  schedule: schedule,
+  storage: localStorage,
+  keys: keys,
+  log: log,
+  changed: function () { reminders.sync(); }
+});
+
+var reminders = createReminders({
+  timeline: Pebble,
+  schedule: schedule,
+  storage: localStorage,
+  now: now,
+  keys: keys,
+  count: count.stored,
+  log: log
+});
+
 var restore = createRestore({
   storage: localStorage,
   link: link,
   sender: sender,
   now: now,
   makeBackupDue: copies.makeDue,
+  restored: reminders.restored,
   settled: backUpSoon
-});
-
-var count = createCount({
-  send: send,
-  schedule: schedule,
-  storage: localStorage,
-  keys: keys,
-  log: function (text) { console.log(text); }
 });
 
 function now() {
   return new Date();
+}
+
+function log(text) {
+  console.log(text);
 }
 
 function send(msg, onAck, onNack) {
@@ -72,6 +90,7 @@ Pebble.addEventListener('ready', function () {
   // A save that waits stays where it is meanwhile (restore.js).
   if (restore.isWaiting()) restore.resume();
   else sender.resendPending();
+  reminders.sync(); // before anything that waits: many open Habity for a second only
   count.ask();
   backUpSoon();
 });
@@ -104,6 +123,7 @@ Pebble.addEventListener('showConfiguration', function () {
   var own = ++opening;
   report = null;
   lastSave = sender.pending();
+  reminders.sync(); // the user can have changed the permission in the Pebble app since
   if (restore.isWaiting()) {
     if (!restore.isBusy()) restore.resume();
     openPage('', [], false);
@@ -160,6 +180,7 @@ function openPage(backup, missing, notSavedToday) {
     missingLines: missingLines,
     describeBackup: page.describeBackup,
     restoring: isRestoring,
+    reminders: reminders.state(),
     restoreFailed: hasForm ? restore.takeFailure() : '',
     watch: connectedWatch()
   };
@@ -171,7 +192,7 @@ function openPage(backup, missing, notSavedToday) {
 function shownHabits() {
   var shown = settings.withSave(report, lastSave, keys);
   return encodeURIComponent(JSON.stringify({
-    values: settings.pageValues(shown),
+    values: Object.assign(settings.pageValues(shown), reminders.pageValues(shown.habits)),
     used: shown.used,
     unreadable: shown.unreadable
   }));
@@ -199,4 +220,5 @@ Pebble.addEventListener('webviewclosed', function (e) {
   if (!hasForm || restore.isWaiting()) return;
   lastSave = settings.toMessage(answer, keys);
   sender.save(lastSave);
+  reminders.saved(answer, lastSave);
 });

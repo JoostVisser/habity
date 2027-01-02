@@ -61,7 +61,8 @@ function habitsPage() {
       ? { values: {}, used: [], unreadable: [] }
       : JSON.parse(decodeURIComponent(userData.habits));
     Object.keys(watch.values).forEach(function (key) {
-      clayConfig.getItemByMessageKey(key).set(watch.values[key]);
+      var item = clayConfig.getItemByMessageKey(key);
+      if (item) item.set(watch.values[key]); // the reminders' values have no field yet
     });
     clayConfig.getItemByMessageKey('Order').hide();
     var sections = findSections();
