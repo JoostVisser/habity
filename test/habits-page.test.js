@@ -838,7 +838,7 @@ test('page: Save with a checked backup still sends the settings, and restores no
 });
 
 test('what counts as a change: a habit without a name and a removed one do, a space around a name doesn\'t', () => {
-  const read = { slot: 0, name: 'Read', color: 'purple', steps: '2' };
+  const read = { slot: 0, name: 'Read', color: 'purple', steps: '2', reminder: false, time: '20:00' };
   const sit = { slot: 1, name: 'Sit', color: 'teal', steps: '1' };
   const settings = { Header: '0', TextSize: '0', WeekStart: '0', ListDays: '0' };
   const changes = createChanges({ habits: [read, sit], settings });
@@ -854,6 +854,8 @@ test('what counts as a change: a habit without a name and a removed one do, a sp
   assert.deepEqual(changes({ habits: [read, sit, { slot: 2, name: '', color: 'red', steps: '1' }], settings }), HABITS);
   assert.deepEqual(changes({ habits: [sit, read], settings }), HABITS);
   assert.deepEqual(changes({ habits: [read, { ...sit, slot: 2 }], settings }), HABITS); // one like it in another slot
+  assert.deepEqual(changes({ habits: [{ ...read, reminder: true, time: '20:00' }, sit], settings }), HABITS);
+  assert.deepEqual(changes({ habits: [{ ...read, reminder: false, time: '07:30' }, sit], settings }), NONE);
   for (const [key, value] of [['Header', '1'], ['TextSize', '3'], ['WeekStart', '6'], ['ListDays', '1']]) {
     assert.deepEqual(changes({ habits: [read, sit], settings: { ...settings, [key]: value } }),
       { habits: false, settings: true });
@@ -1076,11 +1078,109 @@ test('page: no answer from the watch: only what to do, the saved backups and Res
   assert.match(env.location.href, /^back#/);
 });
 
+test('page: a reminder shows its time and a note only when it is on', () => {
+  const env = fakePage(SAMPLE_NAMES, '', undefined, {}, { 'Reminder[0]': true, 'ReminderTime[0]': '07:30' });
+  env.openRow('Heading0');
+  assert.deepEqual([env.reminderOf(0), seenReminder(env, 0)], [[true, '07:30'], [true, true, true]]);
+  assert.equal(env.shownText('ReminderNote0'), REMINDER_NOTE);
+  env.openRow('Heading1');
+  assert.deepEqual([env.reminderOf(1), seenReminder(env, 1)], [[false, '20:00'], [true, false, false]]);
+  assert.equal(env.status(), 'No changes');
+  env.flip(1);
+  assert.deepEqual([env.reminderOf(1), seenReminder(env, 1)], [[true, '20:00'], [true, true, true]]);
+  assert.equal(env.shownText('ReminderNote1'), REMINDER_NOTE);
+  assert.equal(env.status(), 'Unsaved changes');
+  env.setTime(1, '21:15');
+  env.flip(1); // its time doesn't count now
+  assert.deepEqual(seenReminder(env, 1), [true, false, false]);
+  assert.equal(env.status(), 'No changes');
+});
+
+test('page: turning a reminder on scrolls its note into view, turning it off scrolls nothing', () => {
+  const env = fakePage(SAMPLE_NAMES);
+  env.openRow('Heading0');
+  env.flip(0);
+  assert.deepEqual(env.scrolled, ['ReminderNote0']);
+  env.flip(0);
+  assert.deepEqual(env.scrolled, ['ReminderNote0']);
+});
+
+test('page: another time is an unsaved change', () => {
+  const env = fakePage(SAMPLE_NAMES, '', undefined, {}, { 'Reminder[0]': true, 'ReminderTime[0]': '07:30' });
+  env.openRow('Heading0');
+  env.setTime(0, '07:31');
+  assert.equal(env.status(), 'Unsaved changes');
+  env.setTime(0, '07:30');
+  assert.equal(env.status(), 'No changes');
+});
+
+test('page: an emptied time becomes 20:00, when the field is left and at Save', () => {
+  const env = fakePage(SAMPLE_NAMES);
+  env.openRow('Heading0');
+  env.flip(0);
+  env.setTime(0, '');
+  env.items['ReminderTime[0]'].$manipulatorTarget[0].blur();
+  assert.deepEqual(env.reminderOf(0), [true, '20:00']);
+  env.setTime(0, '');
+  assert.deepEqual(env.reminderOf(0), [true, '']); // not while it is being filled in
+  const submit = env.form.dispatch('submit'); // as Enter in a field, which doesn't leave it
+  assert.equal(submit.defaultPrevented, false);
+  assert.deepEqual(env.reminderOf(0), [true, '20:00']);
+});
+
+test('page: the note says what to do when the reminders can\'t come yet, or not at all', () => {
+  const noteOf = (reminders) => {
+    const env = fakePage(SAMPLE_NAMES, '', undefined, { reminders }, { 'Reminder[0]': true });
+    env.openRow('Heading0');
+    return [env.shownText('ReminderNote0'), env.items.ReminderNote0.$element[0].classList.contains('warn')];
+  };
+  assert.deepEqual(noteOf('granted'), [REMINDER_NOTE, false]);
+  assert.deepEqual(noteOf(''), [REMINDER_NOTE, false]); // no answer yet
+  assert.deepEqual(noteOf('prompt'), [REMINDER_NOTE +
+    'The Pebble app asks if Habity may use your timeline. Choose Allow, or no reminders come.', false]);
+  assert.deepEqual(noteOf('denied'), ['Reminders can\'t come: Habity may not use your timeline. In the Pebble app, ' +
+    'open Habity\'s page and allow Timeline under Permissions.', true]);
+  assert.deepEqual(noteOf('unsupported'), ['Update the Pebble app to get reminders.', true]);
+});
+
+test('page: a screen reader hears the note when the reminder is turned on, once', () => {
+  const env = fakePage(SAMPLE_NAMES);
+  env.openRow('Heading0');
+  const note = env.items.ReminderNote0;
+  assert.equal(note.$element[0].parentNode.getAttribute('role'), 'status');
+  env.flip(0);
+  const writes = note.$manipulatorTarget[0].writes;
+  env.type(0, 'Reading');
+  env.setTime(0, '21:00');
+  assert.equal(note.$manipulatorTarget[0].writes, writes);
+});
+
+test('page: a new habit starts without a reminder, also in the slot of one that had it', () => {
+  const env = fakePage(SAMPLE_NAMES, '', undefined, {}, { 'Reminder[6]': true, 'ReminderTime[6]': '07:30' });
+  env.tap('AddHabit');
+  assert.deepEqual([env.reminderOf(6), seenReminder(env, 6)], [[false, '20:00'], [true, false, false]]);
+  env.flip(6);
+  env.setTime(6, '09:00');
+  remove(env, 6);
+  env.tap('AddHabit');
+  assert.deepEqual([env.reminderOf(6), seenReminder(env, 6)], [[false, '20:00'], [true, false, false]]);
+});
+
+test('page: Enter on the switch doesn\'t save and keeps the focus', () => {
+  const env = fakePage(SAMPLE_NAMES);
+  env.openRow('Heading0');
+  const input = env.items['Reminder[0]'].$manipulatorTarget[0];
+  input.focus();
+  assert.equal(env.press(input, 'Enter', 13).defaultPrevented, true);
+  assert.equal(env.document.activeElement, input);
+});
+
 test('page: a habit that can\'t be read has a row that says so, with only its Remove button', () => {
   const env = fakePage(SAMPLE_NAMES, 'text', undefined, {}, {}, { unreadable: [6] });
   assert.equal(env.heading(6), 'Habit 7, Can\'t be read');
   env.openRow('Heading6');
-  const inRow = ['Name[6]', 'NameNote6', 'Color[6]', 'MaxLevel[6]', 'StepsNote6', 'MoveUp6', 'MoveDown6', 'PlaceNote6', 'Remove6', 'RemoveNote6'];
+  const inRow = ['Name[6]', 'NameNote6', 'Color[6]', 'MaxLevel[6]', 'StepsNote6',
+    ...REMINDER_ROWS(6), 'MoveUp6', 'MoveDown6', 'PlaceNote6', 'Remove6', 'RemoveNote6'];
   assert.deepEqual(inRow.filter((id) => env.isSeen(env.items[id].$element[0])), ['NameNote6', 'Remove6']);
   assert.equal(env.shownText('NameNote6'), 'The watch can\'t read this habit. Close Habity on your watch, open it ' +
     'again, then reopen this page. If that doesn\'t help, restore a backup or remove the habit.');
@@ -1704,6 +1804,14 @@ test('the page loads nothing from Ko-fi: its address is only in the script, not 
   assert.deepEqual(script.match(/https?:[^']*/g), ['https://ko-fi.com/joostvisser']);
   assert.equal(script.match(/\bKOFI\b/g).length, 2); // where it is set, and openUrl
 });
+
+const REMINDER_ROWS = (i) => [`Reminder[${i}]`, `ReminderTime[${i}]`, `ReminderNote${i}`];
+const REMINDER_NOTE = 'Pops up on your watch each day, unless the habit is already done. Open Habity at least once a ' +
+  'week to keep them coming.';
+
+function seenReminder(env, i) {
+  return REMINDER_ROWS(i).map((id) => env.isSeen(env.items[id].$element[0]));
+}
 
 function openSupport(openUrl) {
   const env = fakePage(SAMPLE_NAMES, '', undefined, {}, {}, { pebble: { openUrl } });

@@ -523,11 +523,13 @@ test('a count is stored for the complication, also in the middle of a backup', (
 
 test('a reminder gives the phone its pins, and the watch the same message as without it', async (t) => {
   const phone = phoneWithPins(t);
-  const answer = saved(pageOf(phone.open(headOf(SIX))));
-  phone.close(answer);
+  const page = pageOf(phone.open(headOf(SIX)));
+  phone.close(saved(page));
   await phone.settle();
   assert.equal(phone.app.size, 0);
-  phone.close({ ...answer, 'Reminder[0]': { value: true }, 'ReminderTime[0]': { value: '20:00' } });
+  page.openRow('Heading0');
+  page.flip(0);
+  phone.close(saved(page));
   await phone.settle();
   assert.deepEqual([...phone.app.keys()], [18, 19, 20, 21, 22, 23, 24, 25].map((day) => `reminder-0-2026-12-${day}`));
   assert.deepEqual(phone.sent[1], phone.sent[0]);

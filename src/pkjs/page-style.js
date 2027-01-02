@@ -119,6 +119,7 @@ var FIELDS = [
   '#main-form .component-input input, #main-form textarea { display: block; box-sizing: border-box;',
   '  width: 100%; min-height: 48px; padding: 11px 12px; border: 1px solid #8a8a8a; border-radius: 6px;',
   '  background: #1f1f1f; color: #f4f4f4; font: inherit; }',
+  '#main-form input[type="time"] { height: 48px; color-scheme: dark; -webkit-appearance: none; }',
   // Two rules: a view that doesn't know one of the names drops the whole rule.
   '#main-form input::-webkit-input-placeholder { color: #a4a4a4; }',
   '#main-form input::placeholder { color: #a4a4a4; }',
@@ -154,6 +155,22 @@ var FIELDS = [
   '  height: auto; border-radius: 6px; }',
   '#main-form .segments input:checked + i { border: 1px solid #8a8a8a; background: #595959; }',
 
+  // A switch in Clay's shape. Its checkbox is there, but not seen, so that it can have the focus.
+  '#main-form .component-toggle label { position: relative; display: flex; align-items: center;',
+  '  justify-content: space-between; min-height: 44px; }',
+  '#main-form .component-toggle .label { padding: 0; font-size: 15px; color: #bdbdbd; }',
+  '#main-form .component-toggle .input { flex: none; margin: 0; }',
+  '#main-form .component-toggle input { position: absolute; display: block; opacity: 0; }',
+  '#main-form .component-toggle .graphic { display: block; }',
+  '#main-form .component-toggle .slide { box-sizing: border-box; width: 52px; height: 30px;',
+  '  border: 1px solid #8a8a8a; border-radius: 15px; background: #1f1f1f; }',
+  '#main-form .component-toggle .marker { top: 4px; left: 4px; width: 22px; height: 22px;',
+  '  background: #bdbdbd; box-shadow: none; }',
+  '#main-form .component-toggle input:checked + .graphic .slide { border-color: var(--hue);',
+  '  background: var(--hue); }',
+  '#main-form .component-toggle input:checked + .graphic .marker { background: #111;',
+  '  -webkit-transform: translateX(22px); transform: translateX(22px); }',
+
   // The circles of "Done" and "Half or fully done", as the watch draws them.
   '#main-form .circles { display: block; height: 14px; margin: 4px 0 3px; }',
   '#main-form .circles b { display: inline-block; box-sizing: border-box; width: 14px; height: 14px;',
@@ -164,6 +181,8 @@ var FIELDS = [
   // Last, to win from the rules above. A view without :focus-visible also shows the ring after a tap.
   '#main-form :focus, #main-form .radio-group input:focus + i { outline: 3px solid #fff; outline-offset: -3px; }',
   '#main-form .dots input:focus + i { outline-offset: 7px; }',
+  '#main-form .component-toggle input:focus + .graphic .slide { outline: 3px solid #fff; outline-offset: 2px; }',
+  '#main-form .component-toggle input:focus:not(:focus-visible) + .graphic .slide { outline: none; }',
   '#main-form .save-bar button:focus, #main-form .habit [aria-expanded="true"]:focus,',
   '#main-form button.primary:focus { outline-color: #111; }',
   '#main-form :focus:not(:focus-visible),',

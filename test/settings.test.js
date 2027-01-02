@@ -117,13 +117,14 @@ test('steps "2" and "1" pass, anything else is 1; an unknown colour is the slot 
   assert.deepEqual([msg[10116], msg[10122], msg[10117]], ['purple', 'red', 'pink']);
 });
 
-test('buildConfig: a line on top, ten habit sections with name, colour, steps, Move up, Move down, Remove and their lines, then the line about a backup, Add, the help, Header, text size and its line, week start, list and its example, Backup, Saved backups and Restore, Support, the order, Save', () => {
+test('buildConfig: a line on top, ten habit sections with name, colour, steps, reminder, Move up, Move down, Remove and their lines, then the line about a backup, Add, the help, Header, text size and its line, week start, list and its example, Backup, Saved backups and Restore, Support, the order, Save', () => {
   const [top, ...config] = buildConfig(SLOT_COLORS, PALETTE);
   assert.deepEqual([top.type, top.id], ['text', 'TopNote']);
   const sections = config.slice(0, 10);
   assert.ok(sections.every((item) => item.type === 'section'));
   sections.forEach((section, i) => {
-    const [heading, name, nameNote, color, steps, stepsNote, up, down, placeNote, remove, removeNote] = section.items;
+    const [heading, name, nameNote, color, steps, stepsNote, reminder, time, reminderNote, up, down, placeNote, remove,
+      removeNote] = section.items;
     assert.equal(heading.id, `Heading${i}`);
     assert.deepEqual([up.type, up.id, up.defaultValue], ['button', `MoveUp${i}`, 'Move up']);
     assert.deepEqual([down.type, down.id, down.defaultValue], ['button', `MoveDown${i}`, 'Move down']);
@@ -135,6 +136,11 @@ test('buildConfig: a line on top, ten habit sections with name, colour, steps, M
     assert.deepEqual([name.attributes.autocomplete, name.attributes.enterkeyhint], ['off', 'done']);
     assert.deepEqual([nameNote.id, nameNote.defaultValue], [`NameNote${i}`, 'Short names fit best on the watch.']);
     assert.equal(stepsNote.id, `StepsNote${i}`);
+    assert.deepEqual([reminder.type, reminder.messageKey, reminder.label, reminder.defaultValue],
+      ['toggle', `Reminder[${i}]`, 'Reminder', false]);
+    assert.deepEqual([time.type, time.messageKey, time.label, time.defaultValue, time.attributes],
+      ['input', `ReminderTime[${i}]`, 'Time', '20:00', { type: 'time' }]);
+    assert.equal(reminderNote.id, `ReminderNote${i}`);
     assert.deepEqual([color.type, color.messageKey, color.defaultValue], ['radiogroup', `Color[${i}]`, SLOT_COLORS[i]]);
     assert.deepEqual(color.options.map((o) => o.value), PALETTE);
     assert.equal(words(color.options[0].label), 'Red');

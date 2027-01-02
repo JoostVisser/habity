@@ -220,7 +220,7 @@ function createFrame(document, form, tabs, saveElement) {
 }
 
 // What differs from the page as it opened. opened, and what the returned function gets: {habits: {slot, name,
-// color, steps} of each one that shows, from top to bottom, settings: {Header: '0', ...}}. So a habit added
+// color, steps, reminder, time} of each one that shows, from top to bottom, settings: {Header: '0', ...}}. So a habit added
 // and removed again is no change, nor is one moved and put back, and one without a name is.
 function createChanges(opened) {
   var before = comparable(opened);
@@ -232,7 +232,7 @@ function createChanges(opened) {
   function comparable(state) {
     return {
       habits: JSON.stringify(state.habits.map(function (habit) {
-        return [habit.slot, habit.name.trim(), habit.color, habit.steps];
+        return [habit.slot, habit.name.trim(), habit.color, habit.steps, habit.reminder ? habit.time : ''];
       })),
       settings: JSON.stringify(state.settings)
     };

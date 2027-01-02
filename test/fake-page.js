@@ -17,7 +17,7 @@ const SAMPLE_STEPS = [2, 2, 2, 2, 1, 1, 1, 1, 1, 1];
 // the page, such as backupMissing. values: other values from the watch, {'Color[0]': 'red', ...}. used: the slots
 // that are taken without a habit that shows, unreadable: those with a habit that can't be read. order: the slot at each place in the list.
 // tap() is what a finger does on an element or on an item's button, choose() on a radio button; type()
-// fills in a habit's name, answer() is what Clay sends of the fields after Save, paste() the field to put a backup back, press() a key in a field. Every
+// fills in a habit's name, flip() and setTime() its reminder, answer() is what Clay sends of the fields after Save, paste() the field to put a backup back, press() a key in a field. Every
 // function here goes through the page's own events. copied: what the page copied. scrolled: the ids of
 // the items that were scrolled into view. location is the window's. restoreRowAt: how far below the top
 // the restore row stands. pebble: what the Pebble app gives the page, as window.Pebble; older ones give nothing.
@@ -46,7 +46,7 @@ function fakePage(names, backup = '', copy = () => true, userData = {}, values =
       describeBackup: fromSource(page.describeBackup), habits: encodeURIComponent(JSON.stringify(shown)), leaveOut: LEAVE_OUT,
       slotColors: SLOT_COLORS,
       backup: encodeURIComponent(backup), backupMissing: [], copies: [], notSavedToday: false, readBackup, missingLines,
-      restoring: false, restoreFailed: '', watch: '', ...userData } },
+      restoring: false, restoreFailed: '', watch: '', reminders: 'granted', ...userData } },
     getItemById: (id) => items[id],
     getItemByMessageKey: (key) => byKey[key],
     on: (event, handler) => handler()
@@ -87,6 +87,22 @@ function fakePage(names, backup = '', copy = () => true, userData = {}, values =
       input.dispatch('click');
       input.dispatch('change'); // older web views send no 'input' for a radio button
     },
+    // The switch of a habit's reminder, and its time, as typed or picked ('' after the picker's Clear).
+    flip(i) {
+      const input = byKey[`Reminder[${i}]`].$manipulatorTarget[0];
+      input.checked = !input.checked;
+      tap(input);
+      input.dispatch('change');
+    },
+    setTime(i, time) {
+      const input = byKey[`ReminderTime[${i}]`].$manipulatorTarget[0];
+      input.focus();
+      assert.equal(document.activeElement, input, 'only a field that shows can be filled in');
+      input.value = time;
+      input.dispatch('input');
+    },
+    // What Save would send of it.
+    reminderOf: (i) => ['Reminder', 'ReminderTime'].map((field) => byKey[`${field}[${i}]`].get()),
     press: (element, key, keyCode) => element.dispatch('keydown', { key, keyCode }),
     // The Save button; true when the page lets Clay send its values.
     save: () => !tap('Save').defaultPrevented,
@@ -165,13 +181,14 @@ function buildItems(document, form, scrolled) {
   return { items, byKey };
 }
 
-const TARGETS = { heading: 'h4', text: 'p', input: 'input', button: 'button', submit: 'button', radiogroup: 'div' };
+const TARGETS = { heading: 'h4', text: 'p', input: 'input', button: 'button', submit: 'button', radiogroup: 'div', toggle: 'input' };
 
 function fakeItem(document, config) {
   assert.ok(config.type in TARGETS, config.type);
   const element = document.createElement('div');
   const target = element.appendChild(document.createElement(TARGETS[config.type]));
   if (config.type === 'button' || config.type === 'submit') target.setAttribute('type', config.type);
+  if (config.type === 'toggle') target.setAttribute('type', 'checkbox');
   (config.type === 'radiogroup' ? config.options : []).forEach((option) => {
     const label = target.appendChild(document.createElement('label'));
     const input = label.appendChild(document.createElement('input'));
@@ -182,6 +199,7 @@ function fakeItem(document, config) {
   const checked = () => element.querySelectorAll('input').find((input) => input.checked);
   const access = {
     input: [() => target.value, (value) => { target.value = value; }],
+    toggle: [() => target.checked, (value) => { target.checked = Boolean(value); }],
     // A value that no button has checks none and leaves the one that was.
     radiogroup: [() => (checked() ? checked().getAttribute('value') : undefined), (value) => {
       const inputs = element.querySelectorAll('input');
@@ -315,7 +333,11 @@ class FakeElement {
     const canFocus = ['INPUT', 'TEXTAREA', 'BUTTON'].includes(this.tagName) || 'tabindex' in this.attributes;
     if (canFocus && isSeen(this)) this.document.activeElement = this;
   }
-  blur() { if (this.document.activeElement === this) this.document.activeElement = this.document.body; }
+  blur() {
+    if (this.document.activeElement !== this) return;
+    this.document.activeElement = this.document.body;
+    this.dispatch('blur');
+  }
   setSelectionRange(from, to) { this.document.selected = this.value.slice(from, to); }
   scrollIntoView() {}
   getBoundingClientRect() { return { top: 0, bottom: 0, height: 0 }; }

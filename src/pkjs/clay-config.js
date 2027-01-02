@@ -44,6 +44,16 @@ function buildConfig(colors, palette, nameMax) {
           ]
         },
         { type: 'text', id: 'StepsNote' + i, defaultValue: '' },
+        // These two stay on the phone (reminders.js): no number in package.json.
+        { type: 'toggle', messageKey: 'Reminder[' + i + ']', label: 'Reminder', defaultValue: false },
+        {
+          type: 'input',
+          messageKey: 'ReminderTime[' + i + ']',
+          label: 'Time',
+          defaultValue: '20:00',
+          attributes: { type: 'time' }
+        },
+        { type: 'text', id: 'ReminderNote' + i, defaultValue: '' },
         { type: 'button', id: 'MoveUp' + i, defaultValue: 'Move up' },
         { type: 'button', id: 'MoveDown' + i, defaultValue: 'Move down' },
         { type: 'text', id: 'PlaceNote' + i, defaultValue: '' },
