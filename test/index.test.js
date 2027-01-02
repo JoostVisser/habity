@@ -569,6 +569,16 @@ test('each start adds the days that are new', async (t) => {
   assert.equal(phone.app.size, 10);
 });
 
+test('opening the settings looks at the permission again, as the user can have changed it', async (t) => {
+  const reminder = { choices: [{ slot: 0, name: 'Read', time: '20:00' }], pins: {} };
+  const phone = phoneWithPins(t, { 'habity-reminders': JSON.stringify(reminder) });
+  phone.show();
+  await phone.settle();
+  phone.answer(headOf(SIX), 1);
+  phone.wait(6000);
+  assert.deepEqual([phone.userData().reminders, phone.app.size], ['granted', 8]);
+});
+
 test('with a Pebble app without pins a Save works as before, and the page gets to know it', () => {
   const phone = loadPhone();
   const answer = saved(pageOf(phone.open(headOf(SIX))));

@@ -12,8 +12,8 @@ var KEEP_MS = 120000; // an older one would replace days that the user has set s
 var ID_MAX = 2147483647;
 
 // storage: localStorage. link: backup-link.js. sender: settings.js, createSender. now(): the time, a Date.
-// makeBackupDue(): backup-copies.js, makeDue. restored(habits): reminders.js. settled(): called when a restore has ended, well or not, and
-// nothing of it is left to do here.
+// makeBackupDue(): backup-copies.js, makeDue. restored(habits): reminders.js. settled():
+// called when a restore has ended, well or not, and nothing of it is left to do here.
 function createRestore(deps) {
   var busy = false; // waiting for the watch
 

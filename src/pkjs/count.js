@@ -1,6 +1,8 @@
 // Today's count, which the watch sends when asked and after each change: stored for the complication
-// (src/plugin/index.js), which runs apart from this, and for the reminders (reminders.js). Pure CommonJS with no Pebble globals, like settings.js.
-var COUNT_KEY = 'habity-count'; // {done, total, until: in s since 1970, slots: a bit for each full one}; also in src/plugin/index.js
+// (src/plugin/index.js), which runs apart from this, and for the reminders (reminders.js). Pure
+// CommonJS with no Pebble globals, like settings.js.
+// {done, total, until: in s since 1970, slots: a bit for each full one}; also in src/plugin/index.js
+var COUNT_KEY = 'habity-count';
 var TRIES = 3;
 var RETRY_MS = 1000;
 

@@ -409,6 +409,9 @@ function start({ at = MORNING, permission = 'granted', stored = {}, hasPins = tr
     timeline.insertTimelinePin = (pin) => {
       if (hasPermissions && phone.permission !== 'granted') return phone.asked++;
       assert.ok(new Date(pin.time) > time, 'a pin in the past would pop up at once');
+      const listed = phone.stored().pins[pin.id];
+      assert.ok(!listed || listed.at !== new Date(pin.time).getTime() || listed.title !== pin.layout.title,
+        'listed before it is there: a stop in between would lose it');
       added.push(pin.id);
       phone.app.set(pin.id, pin);
     };
