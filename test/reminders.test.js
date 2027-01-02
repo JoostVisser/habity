@@ -197,6 +197,11 @@ test('another Save while it waits for an answer makes the app ask again', async 
   assert.equal(phone.asked, 1);
   await phone.save([READ]);
   assert.equal(phone.asked, 2);
+  phone.permission = 'granted'; // since the last look
+  await phone.save([READ]);
+  assert.deepEqual(phone.ids(), []); // or it is there and not listed
+  await phone.wait(5000);
+  assert.equal(phone.pins().length, 8);
 });
 
 test('no answer within 2 minutes: it looks again at the next start; nothing to add asks nothing', async () => {

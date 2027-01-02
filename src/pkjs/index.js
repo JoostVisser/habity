@@ -223,8 +223,10 @@ Pebble.addEventListener('webviewclosed', function (e) {
   reminders.saved(answer, lastSave, slotsInUse());
 });
 
-// On the watch, once it has the last Save: those with a habit, also one that can't be read.
+// On the watch, once it has the last Save: those with a habit, also one that can't be read. Without a report,
+// as when this script started again while the page was open, any slot can have one.
 function slotsInUse() {
+  if (!report) return settings.SLOT_COLORS.map(function (color, slot) { return slot; });
   var shown = settings.withSave(report, lastSave, keys);
   return shown.habits.map(function (habit) { return habit.slot; }).concat(shown.unreadable);
 }

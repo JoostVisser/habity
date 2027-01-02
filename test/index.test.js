@@ -554,6 +554,17 @@ test('a Save removes the reminder of a habit the watch no longer has, and leaves
   assert.equal(phone.app.size, 8);
 });
 
+test('a Save after the phone\'s script started again while the page was open still does the reminders', async (t) => {
+  const reminder = { choices: [{ slot: 7, name: 'Chess', time: '20:00' }], pins: {} };
+  const phone = phoneWithPins(t, { 'habity-reminders': JSON.stringify(reminder) });
+  const answer = { 'Name[0]': { value: 'Read' }, 'Reminder[0]': { value: true }, 'ReminderTime[0]': { value: '20:00' } };
+  phone.close({ ...names([]), ...answer, 'Name[7]': { value: settings.LEAVE_OUT } });
+  await phone.settle();
+  assert.equal(phone.sent.length, 1);
+  assert.deepEqual(JSON.parse(phone.storage()['habity-reminders']).choices.map(({ name }) => name), ['Read', 'Chess']);
+  assert.equal(phone.app.size, 16);
+});
+
 test('a count with the habit full deletes today\'s pin before anything else runs, and one without it brings it back', async (t) => {
   const phone = phoneWithPins(t);
   phone.open(headOf(SIX));

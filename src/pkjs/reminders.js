@@ -193,8 +193,16 @@ function createReminders(deps) {
     var stored = read();
     stored.choices = choices;
     write(stored);
-    if (isAdding && permission === 'prompt') askUser(); // once more: the question may have been closed
+    if (isAdding && permission === 'prompt') askAgain();
     sync();
+  }
+
+  // The user may have closed the question. Not after an Allow that isn't known here yet: that insert would
+  // add a pin that isn't listed.
+  function askAgain() {
+    queryPermission(function () {
+      if (permission === 'prompt') askUser();
+    });
   }
 
   // The page's values. habits: what it shows, [{slot, name}, ...]. Another habit in the slot than the one that
