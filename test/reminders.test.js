@@ -87,8 +87,16 @@ test('a Save that leaves a habit out, or says nothing of its reminder, leaves th
   const phone = await withRead();
   assert.deepEqual(await phone.save([SWIM]).then(({ deleted }) => deleted), []);
   assert.deepEqual(phone.stored().choices, [READ, SWIM]);
-  phone.reminders.saved({}, { [messageKeys.Name]: 'Read' });
+  phone.reminders.saved({}, { [messageKeys.Name]: 'Read' }, [0, 1]);
   assert.deepEqual(phone.stored().choices, [READ, SWIM]);
+});
+
+test('a habit that the watch no longer has: a Save removes its reminder, though it leaves the slot out', async () => {
+  const phone = await withRead();
+  phone.choose([SWIM], [1]);
+  await phone.settle();
+  assert.deepEqual(phone.stored().choices, [SWIM]);
+  assert.ok(phone.ids().every((id) => id.startsWith('reminder-1-')));
 });
 
 test('an empty or odd time becomes 20:00', async () => {
@@ -179,6 +187,16 @@ test('the user hasn\'t answered yet: one insert makes the app ask, and the pins 
   assert.deepEqual([phone.asked, phone.pins().length], [1, 8]);
   assert.equal(phone.reminders.state(), 'granted');
   assert.deepEqual(await phone.startAt(MORNING), none());
+});
+
+test('another Save while it waits for an answer makes the app ask again', async () => {
+  const phone = start({ permission: 'prompt' });
+  await phone.save([READ]);
+  await phone.wait(5000);
+  phone.counted([], '2026-12-19T04:00'); // not a Save
+  assert.equal(phone.asked, 1);
+  await phone.save([READ]);
+  assert.equal(phone.asked, 2);
 });
 
 test('no answer within 2 minutes: it looks again at the next start; nothing to add asks nothing', async () => {
@@ -363,7 +381,7 @@ function start({ at = MORNING, permission = 'granted', stored = {}, hasPins = tr
       phone.count = { done: slots.length, total: 6, until: seconds(until), slots: slots.reduce((mask, slot) => mask | (1 << slot), 0) };
       phone.reminders.sync();
     },
-    choose(list) {
+    choose(list, inUse = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
       const answer = {};
       const msg = {};
       for (const { slot, name, time: clock, isOn = true } of list) {
@@ -371,7 +389,7 @@ function start({ at = MORNING, permission = 'granted', stored = {}, hasPins = tr
         answer[`ReminderTime[${slot}]`] = { value: clock };
         msg[messageKeys.Name + slot] = name;
       }
-      phone.reminders.saved(answer, msg);
+      phone.reminders.saved(answer, msg, inUse);
     },
     async save(list) {
       phone.forget();

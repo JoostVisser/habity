@@ -542,6 +542,18 @@ test('a reminder gives the phone its pins, and the watch the same message as wit
   assert.equal(shownBy(phone.open(headOf(renamed))).values['Reminder[0]'], false);
 });
 
+test('a Save removes the reminder of a habit the watch no longer has, and leaves that of one it can\'t read', async (t) => {
+  const reminder = { choices: [{ slot: 2, name: 'Draw', time: '20:00' }, { slot: 7, name: 'Chess', time: '20:00' }], pins: {} };
+  const phone = phoneWithPins(t, { 'habity-reminders': JSON.stringify(reminder) });
+  const page = pageOf(phone.open(headOf(SIX.filter(({ slot }) => slot !== 2), { unreadable: [2] })));
+  await phone.settle();
+  assert.equal(phone.app.size, 16);
+  phone.close(saved(page));
+  await phone.settle();
+  assert.deepEqual(JSON.parse(phone.storage()['habity-reminders']).choices, [reminder.choices[0]]);
+  assert.equal(phone.app.size, 8);
+});
+
 test('a count with the habit full deletes today\'s pin before anything else runs, and one without it brings it back', async (t) => {
   const phone = phoneWithPins(t);
   phone.open(headOf(SIX));

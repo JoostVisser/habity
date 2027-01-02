@@ -220,5 +220,11 @@ Pebble.addEventListener('webviewclosed', function (e) {
   if (!hasForm || restore.isWaiting()) return;
   lastSave = settings.toMessage(answer, keys);
   sender.save(lastSave);
-  reminders.saved(answer, lastSave);
+  reminders.saved(answer, lastSave, slotsInUse());
 });
+
+// On the watch, once it has the last Save: those with a habit, also one that can't be read.
+function slotsInUse() {
+  var shown = settings.withSave(report, lastSave, keys);
+  return shown.habits.map(function (habit) { return habit.slot; }).concat(shown.unreadable);
+}

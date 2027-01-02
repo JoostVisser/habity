@@ -152,15 +152,17 @@ function createReminders(deps) {
   }
 
   // A Save. answer: the page's (settings.js, readAnswer), msg: what the watch gets of it (toMessage), with
-  // the names as they are stored. A slot that one of them leaves out keeps its reminder.
-  function saved(answer, msg) {
+  // the names as they are stored. A slot that one of them leaves out keeps its reminder, unless the watch
+  // has no habit there, as after a reset. inUse: the slots that do have one, also one that can't be read.
+  function saved(answer, msg, inUse) {
     var before = read().choices;
     var choices = [];
     for (var slot = 0; slot < SLOTS; slot++) {
       var name = msg[deps.keys.Name + slot];
       var isOn = valueOf(answer, 'Reminder[' + slot + ']');
-      if (name === undefined || (name !== '' && isOn === undefined)) choices = choices.concat(before.filter(isIn(slot)));
-      else if (name !== '' && isOn === true) {
+      if (name === undefined ? inUse.indexOf(slot) >= 0 : name !== '' && isOn === undefined) {
+        choices = choices.concat(before.filter(isIn(slot)));
+      } else if (name && isOn === true) {
         choices.push({ slot: slot, name: name, time: cleanTime(valueOf(answer, 'ReminderTime[' + slot + ']')) });
       }
     }
@@ -191,6 +193,7 @@ function createReminders(deps) {
     var stored = read();
     stored.choices = choices;
     write(stored);
+    if (isAdding && permission === 'prompt') askUser(); // once more: the question may have been closed
     sync();
   }
 

@@ -23,7 +23,7 @@ read your habits' names or days from it.
 **Reminders.** When you turn on a reminder, Habity keeps the habit's name and the time on your phone. It gives the
 Pebble app a timeline pin for today and each of the next 7 days, with the habit's name and the time. The Pebble app
 keeps those and sends them to your watch. They show on the watch's timeline and pop up, so someone who sees your watch
-can read them. The Pebble app asks you first if Habity may do this.
+can read them. Newer versions of the Pebble app ask you first if Habity may do this.
 
 **The Pebble app's log.** The Pebble app passes these messages on. Its source code shows that it also writes at
 least those from phone to watch in its own log: the names, colours, steps and settings when you save, and all your
